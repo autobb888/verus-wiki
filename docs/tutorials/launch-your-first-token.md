@@ -196,7 +196,7 @@ You have 1000 of your tokens from the preallocation.
 **Example:**
 ```bash
 ./verus -testnet sendcurrency "*" '[{
-  "address": "<redacted-R-address-09>",
+  "address": "<R-address>",
   "amount": 10,
   "currency": "mytoken"
 }]'
@@ -225,7 +225,7 @@ Since you used `proofprotocol: 2`, you can create new tokens anytime:
 **Example:**
 ```bash
 ./verus -testnet sendcurrency "mytoken@" '[{
-  "address": "<redacted-R-address-09>",
+  "address": "<R-address>",
   "amount": 5000,
   "currency": "mytoken",
   "mintnew": true
