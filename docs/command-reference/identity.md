@@ -665,6 +665,7 @@ curl -s -u rpcuser:rpcpassword \
 |-------|-------|---------|
 | `Identity not found` | Name doesn't exist | Verify name with `@` suffix |
 | Empty history array | No updates in the specified range | Widen the block range |
+| `Identity not found` (with a range) | The whole range lies before the identity was registered | Use a range that includes or follows the registration block |
 
 **Related Commands**
 - [getidentity](identity.md#getidentity) — Get current identity state only
@@ -672,7 +673,7 @@ curl -s -u rpcuser:rpcpassword \
 
 **Notes**
 - Each entry in the `history` array represents a complete snapshot of the identity at that block height. You can see exactly what changed between updates by diffing consecutive entries.
-- The first entry is always the identity registration (creation) transaction.
+- Without `heightstart`, the first entry is the identity registration (creation) transaction. With a `heightstart` the list begins at the first update at or after that height, so the registration is not included.
 - Multiple updates can occur at the same block height — for example, if an identity has a key rotation and a content update in the same block.
 - For identities with many updates, the response can be large. Use `heightstart`/`heightend` to limit scope.
 
@@ -1649,7 +1650,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 | Bound hashes | ✅ | ❌ |
 | Hash type selection | ✅ | ❌ (SHA256 only) |
 | MMR support | ✅ | ❌ |
-| Verification | `verifysignature` (use `datahash`) | `verifymessage` |
+| Verification | `verifysignature` (with `message` or `datahash`) | `verifymessage` |
 
 **Common Errors**
 | Error | Cause | Solution |
@@ -1659,13 +1660,13 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 | Identity not found | Invalid identity name or address | Verify the identity exists |
 
 **Related Commands**
-- [`verifysignature`](#verifysignature) — Verify a signdata signature (use `datahash` from output)
+- [`verifysignature`](#verifysignature) — Verify a signdata signature (with `message` or the `datahash` from the output)
 - [`signmessage`](#signmessage) — Simpler message signing (v1 signatures)
 - [`signfile`](#signfile) — Simple file signing
 
 **Notes**
 - Returns **signature version 2** which includes system context in the hash — this means the hash differs from a simple SHA256 of the message
-- To verify with `verifysignature`, use the `datahash` field from `signdata` output, NOT the original message (the message-based verification won't match due to v2 hashing)
+- To verify with `verifysignature`, pass either the original `message` or the `hash` field from the `signdata` output as `datahash`: both verify. `verifysignature` hashes `message` the same way `signdata` did, so the message must be given exactly as signed (and with the same `hashtype` and `prefixstring`, if you set them)
 - The `signaturedata` field contains the raw serialized signature data
 - `signatureheight` records the block height at signing time, used for identity state verification
 - Supports multisig via the `signature` parameter — pass partial signatures for accumulation
@@ -1741,6 +1742,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 **Notes**
 - The hash returned is **SHA256** (not SHA256D, despite using SHA256D internally for signing)
 - The file must be accessible to the **daemon process**, not just the CLI
+- The daemon must be started with `-enablefileencryption=1`. Without it every call fails with `Cannot read file: <path> for data output`, before the file is looked at (`src/rpc/misc.cpp:726-734`)
 - Use `verifyfile` with the same file path and signature to verify
 - Supports multisig accumulation via the `cursig` parameter
 - The signature encodes the block height at signing time for identity state verification
@@ -2009,6 +2011,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 **Notes**
 - The file must be accessible to the **daemon process**
+- Like `signfile`, it needs the daemon to be started with `-enablefileencryption=1`; otherwise it fails with `Cannot read file: <path> for data output` (`src/rpc/misc.cpp:726-734`)
 - By default, verification checks against the identity state at the **signing height** (recorded in the signature)
 - Use `checklatest: true` to verify against the **current** identity state — useful if keys have been rotated
 - If the identity was updated (key rotation) after signing, default verification still succeeds (checks historical state)
@@ -2213,7 +2216,7 @@ verus verifysignature '{"address":"id@", "signature":"base64sig", ...}'
 
 **Examples**
 
-**Verify Using datahash (Recommended for signdata signatures)**
+**Verify Using datahash**
 ```bash
 ## Use the "hash" field from signdata output as "datahash"
 ./verus -testnet verifysignature '{"address":"myid@", "datahash":"ecd71870d1963316a97e3ac3408c9835ad8cf0f3c1bc703527c30265534f75ae", "signature":"AgXtJA4AAUEgXgBD28607ExvUtwYN788OyIboWOewNh5VS62b6iLhlM2fE1FFu3T793hVo4thSLPlDMLPjzyeZqQIgbafkrzGQ=="}'
@@ -2234,15 +2237,13 @@ verus verifysignature '{"address":"id@", "signature":"base64sig", ...}'
 }
 ```
 
-**⚠️ Important: Message-Based Verification with signdata**
+**Verify Using the Original Message**
 ```bash
-## This will NOT work — signdata v2 signatures include system context in the hash:
-./verus -testnet verifysignature '{"address":"myid@", "message":"test123", "signature":"..."}'
-## Result: signaturestatus: "invalid"
+## Pass the exact message that was given to signdata (same hashtype and prefixstring, if any)
+./verus -testnet verifysignature '{"address":"myid@", "message":"<message given to signdata>", "signature":"<signature from signdata>"}'
+## Result: signaturestatus: "verified"; the "hash" field equals the one signdata returned
 
-## Instead, use the "hash" from signdata output as "datahash":
-./verus -testnet verifysignature '{"address":"myid@", "datahash":"hash_from_signdata", "signature":"..."}'
-## Result: signaturestatus: "verified"
+## A different message gives a different hash and the result is signaturestatus: "invalid"
 ```
 
 **RPC (curl)**
@@ -2258,7 +2259,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 **Common Errors**
 | Error | Cause | Solution |
 |-------|-------|---------|
-| signaturestatus: "invalid" | Hash mismatch or wrong parameters | Use `datahash` from `signdata` output, not the original message |
+| signaturestatus: "invalid" | Hash mismatch or wrong parameters | Give the exact message that was signed, or the `hash` from `signdata` output as `datahash`; check `hashtype` and `prefixstring` |
 | Identity not found | Invalid identity | Check name/address |
 | Missing signature | No signature provided | Include the `signature` field |
 
@@ -2268,7 +2269,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 - [`verifyhash`](#verifyhash) — Simple hash verification for `signmessage`/`signfile`
 
 **Notes**
-- **Critical:** `signdata` produces v2 signatures that include system context in the hash. Passing the original `message` to `verifysignature` will compute a different hash and return "invalid". Always use the `datahash` (the `hash` field from `signdata` output) for verification.
+- `signdata` produces v2 signatures whose hash includes system context, so it differs from a plain SHA256 of the message. `verifysignature` computes that same hash from `message`, so verifying by `message` and by `datahash` (the `hash` field from `signdata` output) both work.
 - Returns rich JSON with `signaturestatus` (`"verified"`, `"partial"` for an incomplete multisig signature, `"empty"` for a signature with no data, or `"invalid"`) instead of simple true/false
 - Includes `height` (current block) and `signatureheight` (block at signing time)
 - For simple `signmessage`/`signfile` signatures, use `verifymessage`/`verifyfile`/`verifyhash` instead
