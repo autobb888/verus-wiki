@@ -35,6 +35,7 @@ None.
 | chainid         | string  | Blockchain currency i-address |
 | notarychainid   | string  | Notary chain i-address |
 | name            | string  | Chain name (e.g., VRSCTEST) |
+| notarizedroot   | object  | Latest confirmed notarized proof root: `version`, `type`, `systemid`, `height`, `stateroot`, `blockhash`, `power` |
 | walletversion   | numeric | The wallet version |
 | blocks          | numeric | Current number of blocks processed |
 | longestchain    | numeric | Longest known chain height |
@@ -58,7 +59,7 @@ None.
 | rpcport         | numeric | RPC server port |
 | magic           | numeric | Network magic number |
 | premine         | numeric | Premine amount (0 for VRSC) |
-| eras            | numeric | Number of emission eras |
+| eras            | numeric | Number of emission eras. Present only when the chain has more than one era (VRSC: `3`); absent on VRSCTEST |
 | reward          | string  | Comma-separated reward per era (satoshis) |
 | halving         | string  | Comma-separated halving interval per era (blocks) |
 | decay           | string  | Comma-separated decay rate per era |
@@ -74,26 +75,48 @@ verus -testnet getinfo
 **Testnet output:**
 ```json
 {
-  "VRSCversion": "1.2.14-2",
+  "VRSCversion": "1.3.0",
   "version": 2000753,
   "protocolversion": 170010,
   "chainid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
   "notarychainid": "iCtawpxUiCc2sEupt7Z4u8SDAncGZpgSKm",
   "name": "VRSCTEST",
+  "notarizedroot": {
+    "version": 1,
+    "type": 1,
+    "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "height": 1205932,
+    "stateroot": "0eaad4d8a98067e5eaf9d35890d632020d9c372668b39dee454f775c364cac01",
+    "blockhash": "000000009217605c197f611315123f7524cd706719831f755e3697e57e0c99a0",
+    "power": "000000000000009dff3f12e322fff5850000000000000000000b6f3636e10eac"
+  },
   "walletversion": 60000,
-  "blocks": 926996,
-  "longestchain": 926996,
-  "timeoffset": 0,
-  "connections": 5,
-  "tls_established": 5,
-  "tls_verified": 0,
-  "difficulty": 49081785917.1893,
+  "blocks": 1356292,
+  "longestchain": 1356292,
+  "timeoffset": -26,
+  "tiptime": 1797007540,
+  "nextblocktime": 1797007726,
+  "connections": 2,
+  "proxy": "",
+  "difficulty": 22209070.40210752,
   "testnet": true,
-  "keypoololdest": 1770405903,
+  "keypoololdest": 1772822402,
   "keypoolsize": 101,
-  "paytxfee": 0.00000000,
+  "paytxfee": 0.00010000,
+  "tls_established": 1,
+  "tls_verified": 0,
   "relayfee": 0.00000100,
-  "errors": ""
+  "errors": "",
+  "CCid": 1,
+  "p2pport": 18842,
+  "rpcport": 18843,
+  "magic": -596868954,
+  "premine": 5000000000000000,
+  "reward": "600000000",
+  "halving": "1051924",
+  "decay": "0",
+  "endsubsidy": "0",
+  "veruspos": 50
 }
 ```
 
@@ -116,7 +139,69 @@ None typical.
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356292 | Version: v1.3.0
+
+---
+
+## getmemoryinfo
+
+> **Category:** Control | **Version:** verified on v1.3.0
+
+Returns an object containing information about memory usage.
+
+**Syntax**
+
+```
+getmemoryinfo
+```
+
+**Parameters**
+
+None.
+
+**Result**
+
+| Field              | Type    | Description |
+|--------------------|---------|-------------|
+| locked             | object  | Information about the locked memory manager |
+| locked.used        | numeric | Number of bytes used |
+| locked.free        | numeric | Number of bytes available in current arenas |
+| locked.total       | numeric | Total number of bytes managed |
+| locked.locked      | numeric | Amount of bytes that succeeded locking. If this is smaller than `total`, locking pages failed at some point and key data could be swapped to disk |
+| locked.chunks_used | numeric | Number of allocated chunks |
+| locked.chunks_free | numeric | Number of unused chunks |
+
+**Examples**
+
+```bash
+verus -testnet getmemoryinfo
+```
+
+**Testnet output:**
+```json
+{
+  "locked": {
+    "used": 18880,
+    "free": 243264,
+    "total": 262144,
+    "locked": 262144,
+    "chunks_used": 590,
+    "chunks_free": 3
+  }
+}
+```
+
+**Common Errors**
+
+None typical.
+
+**Related Commands**
+
+- [`getinfo`](#getinfo) — General node info
+
+**Tested On**
+
+- **VRSCTEST** — Block height: 1356292 | Version: v1.3.0
 
 ---
 
@@ -156,7 +241,7 @@ verus -testnet help getinfo
 
 **Common Errors**
 
-None typical. Unknown commands return an error message.
+None typical. An unknown command name does not raise an RPC error: the call succeeds and returns the text `help: unknown command: <name>`.
 
 **Related Commands**
 
@@ -170,7 +255,7 @@ None typical. Unknown commands return an error message.
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356292 | Version: v1.3.0
 
 ---
 
@@ -192,7 +277,7 @@ None.
 
 **Result**
 
-The server begins shutting down. Returns a confirmation message.
+The server begins shutting down. Returns the string `<chain name> server stopping` (for example `VRSCTEST server stopping`).
 
 **Examples**
 
@@ -218,4 +303,4 @@ None typical.
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2 (documented from help only; **not executed**)
+- **VRSCTEST** — Version: v1.3.0 (documented from help text and source only; **not executed**)
