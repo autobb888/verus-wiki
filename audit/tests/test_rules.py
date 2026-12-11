@@ -166,6 +166,18 @@ class Misc(unittest.TestCase):
         self.assertIsNotNone(check(["z_getoperationresult", "[]"]))
         self.assertIsNone(check(["z_getoperationresult", '["opid-1"]']))
 
+    def test_converter_amount_search_needs_slippage(self):
+        # E001112 (2026-12-11): this form never returned and froze the node.
+        hang = '{"convertto":"USD","fromcurrency":[{"currency":"VRSCTEST"}],"amount":10}'
+        self.assertIn("slippage", check(["getcurrencyconverters", hang]))
+        self.assertIn("slippage", rules.check("mainnet", ["getcurrencyconverters", hang], POLICY, SANDBOX, FakeChain()))
+        zero = '{"convertto":"USD","fromcurrency":"VRSCTEST","amount":10,"slippage":0}'
+        self.assertIn("slippage", check(["getcurrencyconverters", zero]))
+        ok = '{"convertto":"USD","fromcurrency":"VRSCTEST","amount":10,"slippage":0.01}'
+        self.assertIsNone(check(["getcurrencyconverters", ok]))
+        self.assertIsNone(check(["getcurrencyconverters", "VRSCTEST", "USD"]))
+        self.assertIsNone(check(["getcurrencyconverters", '{"convertto":"USD","fromcurrency":"VRSCTEST"}']))
+
     def test_merge_needs_sandbox_sources(self):
         self.assertIsNone(check(["z_mergetoaddress", json.dumps([SB]), "zs1x"]))
         self.assertIsNotNone(check(["z_mergetoaddress", json.dumps([SB, FOREIGN]), "zs1x"]))

@@ -64,6 +64,16 @@ def check(net, argv, policy, sandbox, chain):
                 if s in wildcards:
                     return f"wildcard {s!r} inside the JSON of argument {i}"
 
+    # v1.3.0: getcurrencyconverters with "amount" and no (or zero) "slippage" never
+    # returns and holds the main lock: it froze the testnet node on 2026-12-11 (E001112).
+    # Refused on every network. See audit/upstream-issues.md 1.1.
+    if cmd == "getcurrencyconverters":
+        for arg in args:
+            decoded = _json(arg)
+            if isinstance(decoded, dict) and decoded.get("amount") and not decoded.get("slippage"):
+                return ("getcurrencyconverters with \"amount\" and no \"slippage\" hangs the v1.3.0 "
+                        "daemon; add a non-zero slippage or leave amount out")
+
     if net == "mainnet":
         if cmd in policy["mainnet_read"]:
             return None
