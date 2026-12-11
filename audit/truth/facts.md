@@ -59,7 +59,11 @@ The release notes do not use the name "2.3"; the source does.
 | Bridge contract upgrade | Not yet voted. v1.3.0 "does not include the specific hash required to vote"; an announcement or minor release will follow | release notes, "Verus Ethereum Bridge Contract Update" |
 | Conversion algorithm | New iterative conversion closes the gap between conversion price and via price; active after the cleanup window opens | release notes, "DeFi Advances" |
 | Max reserve currencies per basket | 20 in v1.3.0 source (was 10). Release notes: allowed for "new currency definitions after the cleanup window closes" | `src/pbaas/reserves.h:1414`, `src/pbaas/crosschainrpc.h:537`; release notes, "DeFi Advances" |
-| Does `definecurrency` succeed on testnet right now | **unknown** until the sandbox is funded (plan Task 11) | — |
+| Does a currency definition succeed on testnet right now | **No.** `definecurrency` builds the transaction, but broadcasting it fails with `16: bad-txns-failed-precheck`; the daemon log says "All DeFi functions temporarily disabled for security alert by notification oracle. Import rejected." This applied to a plain centralized token (`options` 32, `proofprotocol` 2), not just baskets. Tested 2026-12-11 at VRSCTEST height ~1356302 | E000655 (definition built), E000660 (broadcast rejected); `src/pbaas/pbaas.cpp:505-513` (imports), `:1533-1536` (exports) |
+| What the switch is | A notification-oracle upgrade key (`DisableDeFiKey`). While it is active, every transaction with a cross-chain import or export output is rejected, which includes currency launches and conversions | `src/pbaas/pbaas.cpp:505`, `:7475-7513` |
+| What still works on testnet while DeFi is disabled | Identity registration, plain transfers (`sendcurrency` of VRSCTEST to addresses and identities) | E000314, E000334, E000425 |
+| `definecurrency` return value | `{"tx": {…decoded…}, "hex": "…"}`. No top-level `txid`; the id is `tx.txid`. Nothing is broadcast until `sendrawtransaction` | E000655 |
+| Cost of a token definition (from the built transaction) | Identity paid 200 of its 250: 100 as a reserve deposit output and 100 as fee; 50 returned to the identity | E000655 |
 
 ## Commands
 

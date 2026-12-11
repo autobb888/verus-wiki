@@ -32,7 +32,7 @@ import extract as extract_mod  # noqa: E402
 VERDICTS = ("confirmed", "fixed", "flagged", "norun", "pending-fixture")
 KINDS = ("example", "syntax", "claim")
 NORUN_REASONS = ("wildcard-rule", "never-list", "needs-idindex", "needs-other-chain", "mainnet-write",
-                 "daemon-startup", "gui-or-mobile", "illustrative")
+                 "daemon-startup", "gui-or-mobile", "illustrative", "defi-disabled")
 EXTRA_PAGES = ("docs/llms.txt", "docs/openapi.yaml", "docs/agent-index.json", "docs/ai-plugin.json")
 EVIDENCE_REF = re.compile(r"^(E\d{6}|help/[a-z_0-9]+\.txt|facts\.md|release-notes/[\w.\-]+|src/[\w./\-]+:\d+(-\d+)?|repo/[\w./\-]+:\d+(-\d+)?)$")
 MAX_EXCERPT_LINES = 40
