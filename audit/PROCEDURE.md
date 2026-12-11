@@ -35,11 +35,18 @@ You may be given a file from `suggestions/` or the text of a pull request that t
 
 ## What "pass A" means
 
-There is no sandbox identity yet (funds are in transit). In pass A you do
-everything that needs no identity and no spend. An example that needs a sandbox
-identity, a spend, a token, an offer, or anything else in `audit/fixtures.md`
-marked *pending* gets verdict `pending-fixture`. You still check its syntax
-against the help text now. Pass B will run it later.
+You do pass A. In pass A you run everything that is read-only, plus signing
+and verifying with sandbox addresses and sandbox identities (`signmessage`,
+`verifymessage`, `signdata`, `verifysignature`), which change nothing on chain.
+The sandbox identities `wikiaudit@` and `wikiaudit2@` exist and can be looked
+up (`audit/fixtures.md`).
+
+You do **not** spend, register, update, revoke, recover, make or take offers,
+or broadcast anything, even where the wrapper would allow it: several auditors
+work at once and their transactions would collide. An example that needs one
+of those gets verdict `pending-fixture` with the reason. You still check its
+syntax and arguments against the help text now. The lead auditor runs those
+serially in pass B.
 
 ## Steps
 
