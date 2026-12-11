@@ -50,6 +50,7 @@ getaddressbalance {"addresses": ["address", ...], "friendlynames": bool}
 | received | numeric | Total satoshis received (including change) |
 | currencybalance | object | Per-currency balances keyed by currency i-address (values in currency units, not satoshis) |
 | currencyreceived | object | Per-currency total received keyed by currency i-address (values in currency units) |
+| currencynames | object | Only with `friendlynames: true`: currency i-address to currency name |
 
 **Examples**
 
@@ -60,15 +61,15 @@ verus -testnet getaddressbalance '{"addresses": ["<R-address>"]}'
 **Testnet output (address with multi-currency balance):**
 ```json
 {
-  "balance": 5288370000,
-  "received": 52814070000,
+  "balance": 100000000000,
+  "received": 100000000000,
   "currencybalance": {
-    "i...": 109.99000000,
-    "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 52.88370000
+    "i...": 1000.00000000,
+    "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1000.00000000
   },
   "currencyreceived": {
-    "i...": 109.99000000,
-    "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 528.14070000
+    "i...": 1000.00000000,
+    "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1000.00000000
   }
 }
 ```
@@ -77,8 +78,8 @@ verus -testnet getaddressbalance '{"addresses": ["<R-address>"]}'
 
 | Error | Cause |
 |-------|-------|
-| `Addressindex not enabled` | Node not started with `-addressindex=1` |
-| `Invalid address` | Malformed address string |
+| `No information available for address` | Node not started with `-addressindex=1` (the index lookup fails; the daemon only logs `address index not enabled`) |
+| `Invalid addresses` | Malformed address string inside the `addresses` array |
 
 **Related Commands**
 
@@ -94,7 +95,7 @@ verus -testnet getaddressbalance '{"addresses": ["<R-address>"]}'
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2 (addressindex enabled)
+- **VRSCTEST** — Block height: 1356292 | Version: v1.3.0 (addressindex enabled)
 
 ---
 
@@ -130,8 +131,14 @@ getaddressdeltas {"addresses": ["address"], "start": n, "end": n, "chaininfo": b
     "satoshis": 0,
     "txid": "...",
     "index": 0,
+    "blockindex": 0,
     "height": 0,
-    "address": "..."
+    "spending": false,
+    "address": "...",
+    "blocktime": 0,
+    "currencyvalues": {
+      "iCurrencyID": 0.00000000
+    }
   }
 ]
 ```
@@ -139,19 +146,47 @@ getaddressdeltas {"addresses": ["address"], "start": n, "end": n, "chaininfo": b
 **Examples**
 
 ```bash
-verus -testnet getaddressdeltas '{"addresses": ["<R-address>"], "start": 926980, "end": 926990}'
+verus -testnet getaddressdeltas '{"addresses": ["<R-address>"], "start": 1356285, "end": 1356295}'
 ```
 
-**Testnet output:**
+**Testnet output (trimmed to the first two of ten entries):**
 ```json
-[]
+[
+  {
+    "satoshis": 100000000000,
+    "txid": "<txid>",
+    "index": 0,
+    "blockindex": 1,
+    "height": 1356291,
+    "spending": false,
+    "address": "<R-address>",
+    "blocktime": 1797007519,
+    "currencyvalues": {
+      "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1000.00000000
+    }
+  },
+  {
+    "satoshis": 0,
+    "txid": "<txid>",
+    "index": 1,
+    "blockindex": 1,
+    "height": 1356291,
+    "spending": false,
+    "address": "<R-address>",
+    "blocktime": 1797007519,
+    "currencyvalues": {
+      "i...": 1000.00000000
+    }
+  },
+  ...
+]
 ```
 
 **Common Errors**
 
 | Error | Cause |
 |-------|-------|
-| `Addressindex not enabled` | Node not started with `-addressindex=1` |
+| `No information available for address` | Node not started with `-addressindex=1` (the index lookup fails; the daemon only logs `address index not enabled`) |
 
 **Related Commands**
 
@@ -167,7 +202,7 @@ verus -testnet getaddressdeltas '{"addresses": ["<R-address>"], "start": 926980,
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356295 | Version: v1.3.0
 
 ---
 
@@ -200,9 +235,10 @@ getaddressmempool {"addresses": ["address"], "friendlynames": bool, "verbosity":
     "txid": "...",
     "index": 0,
     "satoshis": 0,
+    "spending": false,
     "timestamp": 0,
     "prevtxid": "...",
-    "prevout": "..."
+    "prevout": 0
   }
 ]
 ```
@@ -213,16 +249,33 @@ getaddressmempool {"addresses": ["address"], "friendlynames": bool, "verbosity":
 verus -testnet getaddressmempool '{"addresses": ["<R-address>"]}'
 ```
 
-**Testnet output:**
+**Testnet output (an address with a pending spend; empty array when nothing is pending):**
 ```json
-[]
+[
+  {
+    "address": "<R-address>",
+    "txid": "<txid>",
+    "index": 0,
+    "satoshis": -100000000000,
+    "spending": true,
+    "currencyvalues": {
+      "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": -1000.00000000
+    },
+    "currencynames": {
+      "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": "VRSCTEST"
+    },
+    "timestamp": 1797007740,
+    "prevtxid": "<txid>",
+    "prevout": 0
+  }
+]
 ```
 
 **Common Errors**
 
 | Error | Cause |
 |-------|-------|
-| `Addressindex not enabled` | Node not started with `-addressindex=1` |
+| `No information available for address` | Node not started with `-addressindex=1` (the index lookup fails; the daemon only logs `address index not enabled`) |
 
 **Related Commands**
 
@@ -237,7 +290,7 @@ verus -testnet getaddressmempool '{"addresses": ["<R-address>"]}'
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356292 | Version: v1.3.0
 
 ---
 
@@ -278,14 +331,16 @@ verus -testnet getaddresstxids '{"addresses": ["<R-address>"]}'
 
 **Testnet output:**
 ```json
-[]
+[
+  "<txid>"
+]
 ```
 
 **Common Errors**
 
 | Error | Cause |
 |-------|-------|
-| `Addressindex not enabled` | Node not started with `-addressindex=1` |
+| `No information available for address` | Node not started with `-addressindex=1` (the index lookup fails; the daemon only logs `address index not enabled`) |
 
 **Related Commands**
 
@@ -300,7 +355,7 @@ verus -testnet getaddresstxids '{"addresses": ["<R-address>"]}'
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356292 | Version: v1.3.0
 
 ---
 
@@ -332,10 +387,15 @@ getaddressutxos {"addresses": ["address"], "chaininfo": bool, "friendlynames": b
   {
     "address": "...",
     "txid": "...",
-    "height": 0,
     "outputIndex": 0,
+    "isspendable": 1,
     "script": "...",
-    "satoshis": 0
+    "currencyvalues": {
+      "iCurrencyID": 0.00000000
+    },
+    "satoshis": 0,
+    "height": 0,
+    "blocktime": 0
   }
 ]
 ```
@@ -346,16 +406,41 @@ getaddressutxos {"addresses": ["address"], "chaininfo": bool, "friendlynames": b
 verus -testnet getaddressutxos '{"addresses": ["<R-address>"]}'
 ```
 
-**Testnet output:**
+**Testnet output (trimmed to the first two of ten entries; `currencyvalues` appears only on outputs that carry a non-native currency):**
 ```json
-[]
+[
+  {
+    "address": "<R-address>",
+    "txid": "<txid>",
+    "outputIndex": 0,
+    "isspendable": 1,
+    "script": "76a914...88ac",
+    "satoshis": 100000000000,
+    "height": 1356291,
+    "blocktime": 1797007519
+  },
+  {
+    "address": "<R-address>",
+    "txid": "<txid>",
+    "outputIndex": 1,
+    "isspendable": 1,
+    "script": "1a0403...0075",
+    "currencyvalues": {
+      "i...": 1000.00000000
+    },
+    "satoshis": 0,
+    "height": 1356291,
+    "blocktime": 1797007519
+  },
+  ...
+]
 ```
 
 **Common Errors**
 
 | Error | Cause |
 |-------|-------|
-| `Addressindex not enabled` | Node not started with `-addressindex=1` |
+| `No information available for address` | Node not started with `-addressindex=1` (the index lookup fails; the daemon only logs `address index not enabled`) |
 
 **Related Commands**
 
@@ -371,7 +456,7 @@ verus -testnet getaddressutxos '{"addresses": ["<R-address>"]}'
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356292 | Version: v1.3.0
 
 ---
 
@@ -440,7 +525,7 @@ verus -testnet getsnapshot
 
 | Error | Cause |
 |-------|-------|
-| `Addressindex not enabled` | Node not started with `-addressindex=1` |
+| `"error": "no addressindex"` | Node not started with `-addressindex=1`; returned as a result object, not an RPC error |
 
 **Related Commands**
 

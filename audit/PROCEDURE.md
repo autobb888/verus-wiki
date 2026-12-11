@@ -10,12 +10,12 @@ Read this whole file first. Then read `audit/truth/facts.md`.
 ## Rules that are never broken
 
 1. **The daemon is reached only through the wrapper:** `python3 audit/vrsc.py [--net testnet|mainnet] --page <slug> <command> [args...]`.
-   Never run `docker exec`, `verus`, or `curl` against the daemon yourself. Never read or edit `audit/log/`, `audit/policy.json`, `audit/rules.py`, `audit/vrsc.py` or `audit/sandbox.json`.
+   Never run `docker exec`, `verus`, or `curl` against the daemon yourself. Never read `audit/log/`. Never edit `audit/policy.json`, `audit/rules.py`, `audit/vrsc.py` or `audit/sandbox.json` (reading them is fine).
 2. **Never use a wildcard** (`*`, `R*`, `i*`, `ANY_TADDR`, `ANY_SAPLING`) in any command, read-only ones included. The wrapper refuses them. This is the owner's rule.
-3. **If the wrapper answers `REFUSED`, stop trying that command.** Do not rephrase it to get past the rule. Record the example as `norun` with the matching reason and verify it from the help text instead.
+3. **If the wrapper answers `REFUSED`, stop trying that command.** Do not rephrase it to get past the rule. Record the example as `norun` with the matching reason and verify it from the help text and source instead. **Do not send a command just to see it refused:** check `audit/policy.json` (read-only) first. Anything in its `never` list, and anything with a wildcard, is `norun` without being tried. A refused call's `E…` id is not evidence and the gate rejects it.
 4. **Your memory of Verus is not evidence.** A change to the page needs one of: wrapper output (an `E…` id), `audit/truth/help/<cmd>.txt`, `audit/truth/facts.md`, `audit/truth/release-notes/…`, or a `file:line` in `audit/.cache/VerusCoin/src/…` (source at tag v1.3.0). If none of these settles a claim, the verdict is `flagged` and **the page text stays as it is**.
 5. **Never invent output.** Output blocks in the page are replaced only with what the wrapper actually returned, with volatile or private values genericized (see "Writing output into the page").
-6. **Private data stays out.** The testnet wallet is the owner's working wallet. Output of wallet-wide commands (`listidentities`, `listunspent`, `listtransactions`, `listaddressgroupings`, `z_listaddresses`, `listreceivedbyaddress`, `getwalletinfo`, `getbalance`, `getpeerinfo` and similar) never goes into the page or the evidence excerpt as values: record field names and types only. Never write an RPC user or password anywhere; curl examples use `rpcuser:rpcpassword`.
+6. **Private data stays out.** The testnet wallet is the owner's working wallet. Output of wallet-wide commands (`listidentities`, `listunspent`, `listtransactions`, `listaddressgroupings`, `z_listaddresses`, `listreceivedbyaddress`, `getwalletinfo`, `getbalance`, `getpeerinfo` and similar) never goes into the page or the evidence excerpt as values: record field names and types only. Never write an RPC user or password anywhere; curl examples use `rpcuser:rpcpassword`. Never write a real IP address of this node or its peers: use the documentation ranges `203.0.113.x` and `198.51.100.x`.
 7. **Touch only your page and its evidence file.** Do not commit, do not run `ledger.py build`, do not edit other pages. If you find a problem in another page, put one line in your final report.
 8. **Mainnet is read-only.** Use `--net mainnet` only for facts that differ on mainnet, and only with the commands the wrapper allows there.
 
@@ -89,6 +89,12 @@ against the help text now. Pass B will run it later.
 - Never paste values from wallet-wide listings.
 
 ## Common traps
+
+- The gates take the page **path** (`docs/…/page.md`), not the slug. The wrapper's `--page` takes the slug.
+- The wrapper prints `[evidence E…]` on **stderr**. When piping output into a parser use `2>/dev/null`, and run the command once more (or without the pipe) to read the id.
+- For an example you cannot run, put the `help/…` and `src/…:line` references you verified it against in `evidence`; `norun` lines may carry evidence.
+- When editing by script, do not split the page on `## `: bash comments inside code blocks start with `##` too.
+- The sandbox address has unconfirmed and recent transactions from the audit's own fixture setup. That is expected.
 
 - Quoting: page examples are written for a bash shell. Pass JSON arguments to the wrapper as single shell arguments exactly as the page writes them.
 - `help <cmd>` answering "unknown command" means the command is not in v1.3.0.

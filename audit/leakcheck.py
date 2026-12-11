@@ -37,7 +37,9 @@ def find_leaks(text, secrets, wallet_items, sandbox):
         low = line.lower()
         for item, item_low in lowered_items:
             if item_low in low:
-                kind = "identity i-address" if item.startswith("i") else "address"
+                kind = ("identity i-address" if item.startswith("i") and len(item) == 34
+                        else "network address of this node or a peer" if "." in item or ":" in item
+                        else "address")
                 hits.append((no, f"pre-existing wallet {kind} ({item[:4]}…)"))
     return hits
 
@@ -64,6 +66,14 @@ def wallet_items(sandbox):
     items.update(call(["getaddressesbyaccount", ""]))
     items.update(call(["z_listaddresses"]))
     items.update(u.get("address", "") for u in call(["listunspent"]))
+    # The node's own public address and its peers' addresses are private too.
+    for peer in call(["getpeerinfo"]):
+        for key in ("addr", "addrlocal"):
+            host = peer.get(key, "").rsplit(":", 1)[0].strip("[]")
+            if host and not host.startswith(("127.", "10.", "192.168.", "172.")):
+                items.add(host)
+    for local in (call(["getnetworkinfo"]) or {}).get("localaddresses", []):
+        items.add(local.get("address", ""))
     return {i for i in items if i and i not in sandbox}
 
 

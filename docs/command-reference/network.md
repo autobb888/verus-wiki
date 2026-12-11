@@ -49,8 +49,8 @@ verus -testnet addnode "192.168.0.6:18842" "remove"
 
 | Error | Cause |
 |-------|-------|
-| `Error adding node` | Node already in the addnode list |
-| `Node has not been added` | Trying to remove a node that isn't in the list |
+| `Error: Node already added` | Node already in the addnode list |
+| `Error: Node has not been added.` | Trying to remove a node that isn't in the list |
 
 **Related Commands**
 
@@ -66,7 +66,7 @@ verus -testnet addnode "192.168.0.6:18842" "remove"
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Not executed in this audit (changes the node's peers or bans); checked against the v1.3.0 help text and source | Version: v1.3.0
 
 ---
 
@@ -112,7 +112,7 @@ None typical — this command always succeeds.
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Not executed in this audit (changes the node's peers or bans); checked against the v1.3.0 help text and source | Version: v1.3.0
 
 ---
 
@@ -162,7 +162,7 @@ verus -testnet disconnectnode "192.168.0.6:18842"
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Not executed in this audit (changes the node's peers or bans); checked against the v1.3.0 help text and source | Version: v1.3.0
 
 ---
 
@@ -219,7 +219,7 @@ verus -testnet getaddednodeinfo true
 
 | Error | Cause |
 |-------|-------|
-| `Node has not been added` | Querying a specific node that wasn't added via `addnode` |
+| `Error: Node has not been added.` | Querying a specific node that wasn't added via `addnode` |
 
 **Related Commands**
 
@@ -233,7 +233,7 @@ verus -testnet getaddednodeinfo true
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356292 | Version: v1.3.0
 
 ---
 
@@ -267,7 +267,7 @@ verus -testnet getconnectioncount
 
 **Testnet output:**
 ```
-5
+2
 ```
 
 **Common Errors**
@@ -286,7 +286,7 @@ None typical.
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356292 | Version: v1.3.0
 
 ---
 
@@ -312,7 +312,7 @@ None.
 {
   "version": 2000753,
   "subversion": "/MagicBean:2.0.7-3/",
-  "deprecationheight": 4453160
+  "deprecationheight": 4868160
 }
 ```
 
@@ -333,7 +333,7 @@ verus -testnet getdeprecationinfo
 {
   "version": 2000753,
   "subversion": "/MagicBean:2.0.7-3/",
-  "deprecationheight": 4453160
+  "deprecationheight": 4868160
 }
 ```
 
@@ -353,7 +353,7 @@ None typical.
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356292 | Version: v1.3.0
 
 ---
 
@@ -377,9 +377,9 @@ None.
 
 ```json
 {
-  "totalbytesrecv": 19372173,
-  "totalbytessent": 8385281,
-  "timemillis": 1770450604273
+  "totalbytesrecv": 19499488,
+  "totalbytessent": 11545300,
+  "timemillis": 1797007944134
 }
 ```
 
@@ -398,9 +398,9 @@ verus -testnet getnettotals
 **Testnet output:**
 ```json
 {
-  "totalbytesrecv": 19372173,
-  "totalbytessent": 8385281,
-  "timemillis": 1770450604273
+  "totalbytesrecv": 19499488,
+  "totalbytessent": 11545300,
+  "timemillis": 1797007944134
 }
 ```
 
@@ -420,7 +420,7 @@ None typical.
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356292 | Version: v1.3.0
 
 ---
 
@@ -468,8 +468,8 @@ verus -testnet getnetworkinfo
   "subversion": "/MagicBean:2.0.7-3/",
   "protocolversion": 170010,
   "localservices": "0000000000000005",
-  "timeoffset": 0,
-  "connections": 5,
+  "timeoffset": -26,
+  "connections": 2,
   "networks": [
     {
       "name": "ipv4",
@@ -517,7 +517,7 @@ None typical.
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356292 | Version: v1.3.0
 
 ---
 
@@ -545,7 +545,7 @@ Array of peer objects with the following fields:
 |-----------------|---------|-------------|
 | id              | numeric | Peer index |
 | addr            | string  | IP address and port of the peer |
-| addrlocal       | string  | Local address |
+| addrlocal       | string  | Local address (omitted when empty) |
 | services        | string  | Services offered |
 | tls_established | boolean | TLS connection status |
 | tls_verified    | boolean | Peer certificate verification status |
@@ -556,7 +556,7 @@ Array of peer objects with the following fields:
 | conntime        | numeric | Connection time (epoch seconds) |
 | timeoffset      | numeric | Time offset in seconds |
 | pingtime        | numeric | Ping time in seconds |
-| pingwait        | numeric | Time waiting for ping response (seconds) |
+| pingwait        | numeric | Time waiting for ping response (seconds). Present only while a ping is pending |
 | version         | numeric | Peer protocol version |
 | subver          | string  | Peer version string |
 | inbound         | boolean | True if inbound connection |
@@ -575,31 +575,31 @@ Array of peer objects with the following fields:
 verus -testnet getpeerinfo
 ```
 
-**Testnet output (first peer):**
+**Testnet output (first peer; peer addresses replaced with documentation placeholders):**
 ```json
 {
-  "id": 7,
+  "id": 55,
   "addr": "203.0.113.10:18842",
-  "addrlocal": "203.0.113.4:9527",
+  "addrlocal": "198.51.100.20:18842",
   "services": "0000000000000005",
-  "tls_established": true,
+  "tls_established": false,
   "tls_verified": false,
-  "lastsend": 1770450600,
-  "lastrecv": 1770450599,
-  "bytessent": 706304,
-  "bytesrecv": 2011655,
-  "conntime": 1770408356,
-  "timeoffset": 0,
-  "pingtime": 0.168548,
+  "lastsend": 1797007951,
+  "lastrecv": 1797007944,
+  "bytessent": 345721,
+  "bytesrecv": 1252412,
+  "conntime": 1796985626,
+  "timeoffset": -26,
+  "pingtime": 0.123703,
   "version": 170010,
   "subver": "/MagicBean:2.0.73/",
   "inbound": false,
-  "startingheight": 926330,
+  "startingheight": 1355929,
   "banscore": 0,
-  "synced_headers": 926998,
-  "synced_blocks": 926998,
+  "synced_headers": 1356292,
+  "synced_blocks": 1356292,
   "inflight": [],
-  "addr_processed": 178,
+  "addr_processed": 43,
   "addr_rate_limited": 0,
   "whitelisted": false
 }
@@ -624,7 +624,7 @@ None typical.
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356292 | Version: v1.3.0
 
 ---
 
@@ -675,7 +675,7 @@ None typical.
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356292 | Version: v1.3.0
 
 ---
 
@@ -727,7 +727,7 @@ None typical.
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356292 | Version: v1.3.0
 
 ---
 
@@ -776,8 +776,9 @@ verus -testnet setban "192.168.0.6" "remove"
 
 | Error | Cause |
 |-------|-------|
-| `IP/Subnet already banned` | Trying to ban an already-banned address |
-| `IP/Subnet not found` | Trying to remove a ban that doesn't exist |
+| `Error: IP/Subnet already banned` | Trying to ban an already-banned address |
+| `Error: Unban failed` | Trying to remove a ban that doesn't exist |
+| `Error: Invalid IP/Subnet` | The IP or subnet could not be parsed |
 
 **Related Commands**
 
@@ -792,4 +793,4 @@ verus -testnet setban "192.168.0.6" "remove"
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Not executed in this audit (changes the node's peers or bans); checked against the v1.3.0 help text and source | Version: v1.3.0

@@ -66,7 +66,7 @@ curl --user user:pass \
 | `This method can only be used on regtest` | Called on testnet or mainnet | Use regtest network, or use `setgenerate` for testnet/mainnet mining |
 
 **Related Commands**
-- [`setgenerate`](#setgenerate) — enable continuous mining/staking (works on all networks)
+- [`setgenerate`](#setgenerate) — enable continuous mining/staking (works on testnet and mainnet; on regtest it returns an error and `generate` is used instead)
 - [`getgenerate`](#getgenerate) — check generation status
 
 **Notes**
@@ -246,8 +246,8 @@ curl --user rpcuser:rpcpassword \
 - [`getlocalsolps`](mining.md#getlocalsolps) — monitor local hashrate after enabling
 
 **Notes**
-- `setgenerate true` without `genproclimit` defaults to staking mode (0 threads)
-- Staking requires a wallet with mature coins (100+ confirmations)
+- `setgenerate true` without `genproclimit` turns on staking **and** CPU mining: the thread count comes from the `-genproclimit` startup option, or all cores (-1) if unset. Use `setgenerate true 0` for staking only
+- Staking requires a wallet with mature coins (150+ confirmations)
 - `setgenerate false` stops **both** mining and staking
 - Changes take effect immediately — no restart required
 - On Verus, staking uses the VerusHash algorithm and doesn't consume significant CPU
