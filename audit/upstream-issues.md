@@ -27,10 +27,11 @@ strength of a guess.
 | # | Issue | Kind | Checked |
 |---|---|---|---|
 | 1.1 | `getcurrencyconverters` with `amount` and no `slippage` freezes the node | Bug, high | Observed live, once + source |
-| 1.2 | `-bootstrap` sets a misspelled option, so its wallet clean-up never runs | Bug | Source only; live check pending |
+| 1.2 | `-bootstrap` sets a misspelled option, so its wallet clean-up never runs | Bug | Reproduced live + source |
 | 1.3 | CLI cannot pass a number to `getchaintxstats` | Bug | Reproduced live |
 | 1.4 | `definecurrency` succeeds while DeFi is disabled; the reason for the rejection is only in `debug.log` | Bug / usability | Reproduced live |
 | 1.5 | `clearrawmempool` reads only the first entry of its cache list | Bug | Source only |
+| 1.6 | A freshly bootstrapped node followed a side chain from its only peer, then shut down on the 99-block reorg limit | Bug / robustness | Observed live, once + source |
 | 2.1 | Identity commands pay from the whole wallet when `sourceoffunds` is left out | Risky default | Source + help; live check pending |
 | 2.2 | `makeoffer` silently ignores a low `expiryheight` | Risky default | Source only; live check pending |
 | 2.3 | An i-address in `primaryaddresses` is silently dropped | Risky default | Source only; live check pending |
@@ -97,7 +98,7 @@ second terminal to hang with it.
 
 ### 1.2 `-bootstrap` sets a misspelled option, so its wallet clean-up never runs
 
-**Checked: source only (search of the whole tree). Live check pending.**
+**Checked: reproduced live on VRSCTEST (one `-bootstrap` start), plus source.**
 
 - `src/init.cpp:1699`: `OverrideSetArg("-zappwallettxes","2");` under the
   comment "wipe transactions from wallet to create a clean slate".
@@ -107,8 +108,19 @@ second terminal to hang with it.
   `notarisations`, `peers.dat`, `komodostate`, `signedmasks`) and leaves the
   wallet's transactions as they were.
 
-Live check planned: start a node with `-bootstrap` and look in `debug.log` for
-the "Zapping all transactions from wallet" line that `-zapwallettxes` prints.
+Live result, node started with `verusd -testnet -fastload -bootstrap` at
+18:53:55 UTC:
+
+| What `-zapwallettxes` would produce | What `debug.log` shows for this start |
+|---|---|
+| `parameter interaction: -zapwallettxes=<mode> -> setting -rescan=1` (`src/init.cpp:1022`) | absent |
+| `Zapping all transactions from wallet...` (`src/init.cpp:2072`) | absent |
+| a rescan of the whole chain | `Rescanning last 609 blocks (from block 1348116)...` |
+| wallet transaction count reset, then rebuilt by the rescan | `mapWallet.size() = 2039`; the previous start that morning logged `2031` |
+
+The practical effect is mild: transactions newer than the snapshot stay in the
+wallet and confirm again as the node catches up. The stated intent of the code
+is not carried out, though.
 
 ### 1.3 The CLI cannot pass a number to `getchaintxstats`
 
@@ -166,6 +178,51 @@ error.
 - `mempool.clear()` at `:783` runs in every case. A list narrows which caches
   are cleared but the mempool is always emptied; the help reads as if the list
   selects what is cleared.
+
+### 1.6 A freshly bootstrapped node followed a side chain from its only peer, then shut down on the 99-block reorg limit
+
+**Checked: observed live, once, on VRSCTEST, plus source.** Not repeated on
+purpose: each attempt costs a full bootstrap.
+
+What happened (all times UTC, 2026-12-11, from the node's `debug.log`):
+
+| Time | Event |
+|---|---|
+| 20:50-21:01 | Bootstrap archive unpacked and loaded. `Loaded 0 addresses from peers.dat` (the file is removed by `-bootstrap`); `nBestHeight = 1348725`. |
+| 21:02:42 | First peer connects: `/MagicBean:2.0.73/`, `blocks=1355840`. It is the only peer for the next 12 minutes. |
+| 21:12:21 | `Leaving InitialBlockDownload`. |
+| 21:14:27 | Tip reaches height 1355878, hash `99ad4c09...8265d`, block time 21:13:47. |
+| 21:14:27 | Second peer connects: `/MagicBean:2.0.73/`, `blocks=1356535`. |
+| 21:14:30 | `A block chain reorganization has been detected that would roll back 108 blocks! This is larger than the maximum of 99 blocks, and so the node is shutting down for your safety.` Fork point: height 1355770, `00000007446a...a4d9`. |
+
+The chain served by the first peer is a side chain:
+
+| | Height 1355771 hash | Block time of 1355771 | Tip seen |
+|---|---|---|---|
+| Chain the same node was on before (it had synced it live that morning) | `21c6c3c88c8ae00f71e88acbd9adb12a5f5316e3c639df690383a85a48da3836` | 07:56:44 | 1356321 at 17:32, 1356535 reported by the second peer at 21:14 |
+| Chain served by the first peer | `00000005a4bac509bae47c668b68e64961514e5919aec95011fbfb0e8345c0d3` | 10:25:42 | 1355878 at 21:13:47 |
+
+The side chain's first block was produced about two and a half hours after the
+block it competes with, and it was still being extended at 21:13 (heights
+1355840 to 1355878 carry block times 20:12:00 to 21:13:47).
+
+Why it matters:
+
+- `src/main.cpp:6209-6229`: the reorg-length check in `ActivateBestChainStep`
+  has no allowance for a node that has only just synced. One peer on a side
+  chain more than 99 blocks long is enough to take a new or bootstrapped node
+  out, although the chain with more work is available minutes later.
+- Read from the code, not observed: a plain restart would meet the same reorg
+  at start-up and stop again, because the side chain is still the active tip
+  on disk. That was not seen here, since the restart that followed deleted the
+  chain data (next point).
+- With `-bootstrap` on the command line and a supervisor that restarts the
+  daemon, the shutdown turns into a loop: every restart deletes the chain data
+  and downloads the 7.7 GB archive again (see section 4).
+- Separately, the VRSCTEST side chain itself may deserve a look: blocks were
+  being added on top of height 1355770 from 10:25 onwards while the rest of
+  the network was hundreds of blocks ahead, and a peer announcing the same
+  `/MagicBean:2.0.73/` agent as the main-chain peer was serving it.
 
 ## 2. Defaults that can surprise or cost users
 
@@ -314,6 +371,15 @@ moved the offered funds.
 - **`definecurrency` field `notarizationreward`** appears in older examples;
   no source file reads it (0 matches in `src`).
 
+- **`-bootstrap` is not a one-time switch.** It removes the chain data and
+  downloads the archive on every start that carries it
+  (`src/init.cpp:1688-1710`). Left in a service definition with automatic
+  restart, any daemon exit repeats the whole download. Observed on VRSCTEST on
+  2026-12-11: the shutdown in 1.6 at 21:14:30 was followed by an automatic
+  restart at 21:17:55 that deleted a chain synced three minutes earlier. The
+  help text for the option could say that it must be removed after the first
+  start.
+
 ## 5. Live checks still to run
 
 These wait for the VRSCTEST node (re-syncing after 1.1). Each result will
@@ -321,7 +387,6 @@ replace the "pending" label above.
 
 | For | Check |
 |---|---|
-| 1.2 | `debug.log` of a `-bootstrap` start: is the wallet zap line present |
 | 2.1 | One `registernamecommitment` with no funding source and an empty control address; list the inputs of the transaction |
 | 2.2 | `makeoffer` with a low `expiryheight`, then read the offer's expiry |
 | 2.3 | `updateidentity` with `returntx` true and an i-address among `primaryaddresses`; decode the result |
