@@ -49,16 +49,17 @@ verus getvdxfid "vrsc::identity.profile.name"
 Returns:
 ```json
 {
-  "vdxfid": "iK7a5JNJnbeuYWVHCDRpJosj4jY7NgjauS",
-  "hash160result": "b9c55a975ec6e01e7f8e4eb1aab357b27d3e23e6",
+  "vdxfid": "iAtZy1AkSxc3nLy8ZXMM4r3PmF5cBPMZfx",
+  "indexid": "xFigRobqJGpiQWrARD1W3EZvnu6d7iK8xx",
+  "hash160result": "d1ae59565555dfb83b32c8e7f1e837316bfa5451",
   "qualifiedname": {
-    "name": "vrsc::identity.profile.name",
-    "namespace": "i5w5MuNik5NtLcYmNzcvaoixooEebB6MGV"
+    "namespace": "i5w5MuNik5NtLcYmNzcvaoixooEebB6MGV",
+    "name": "vrsc::identity.profile.name"
   }
 }
 ```
 
-The `vdxfid` is a deterministic i-address derived from the name. The same name always produces the same key, on any chain, in any wallet. This is what makes VDXF universal.
+The `vdxfid` is a deterministic i-address derived from the name. The same fully namespaced name (anything written as `namespace::name`, such as `vrsc::…` or `myapp::…`) always produces the same key, on mainnet and testnet and in any wallet, and upper and lower case give the same key. A name written without a `::` namespace is placed in the namespace of the chain you ask, so it gives a different key on VRSC and VRSCTEST. Names are lowercased before hashing.
 
 ### Key Namespacing
 
@@ -71,7 +72,7 @@ myapp::user.preferences.theme   → App-specific setting
 agent::capabilities.tools       → Agent-specific schema
 ```
 
-The namespace is typically the root currency or identity of the system defining the keys. The `vrsc::` namespace is reserved for Verus protocol-level definitions.
+The namespace is typically the root currency or identity of the system defining the keys. The `vrsc::` namespace is the one Verus itself uses for its protocol-level keys (for example `vrsc::data.type.*` and `vrsc::identity.multimapremove`). The `vrsc::identity.profile.*` names on this page (other than `identity.profile.media`) are examples: the daemon does not define them.
 
 ---
 
@@ -84,7 +85,7 @@ The primary storage mechanism for VDXF data is the **content multimap** — a ke
 ```json
 {
   "contentmultimap": {
-    "iK7a5JNJnbeuYWVHCDRpJosj4jY7NgjauS": [
+    "iAtZy1AkSxc3nLy8ZXMM4r3PmF5cBPMZfx": [
       "4d79204e616d65"
     ],
     "iAnother_VDXF_Key_Here": [
@@ -98,8 +99,31 @@ The primary storage mechanism for VDXF data is the **content multimap** — a ke
 Key points:
 - Keys are VDXF i-addresses (from `getvdxfid`)
 - **Values are ALWAYS arrays** — even for single values, use the array format
-- Values can be **hex-encoded** strings OR **structured JSON objects** (DataDescriptor objects)
+- Values can be **hex-encoded** strings OR **structured JSON objects** (DataDescriptor objects). Keys may also be given as a plain VDXF name (for example `myapp::user.name`); the daemon converts it to the i-address
 - A single key can have **multiple values** (hence "multimap")
+
+### Removing Values
+
+There is no top-level `contentmultimapremove` field in `updateidentity` (the daemon ignores unknown fields). A removal is itself a content multimap entry: under the key `vrsc::identity.multimapremove` (`i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY`) you write an object, keyed by the same i-address, with `version` 1 and an `action`:
+
+| `action` | Effect | Other required fields |
+|---|---|---|
+| 1 | Remove one value under a key | `entrykey` (i-address), `valuehash` |
+| 2 | Remove all values under a key whose hash matches | `entrykey`, `valuehash` |
+| 3 | Remove a key and all its values | `entrykey` |
+| 4 | Clear the whole map | none |
+
+```json
+{
+  "contentmultimap": {
+    "i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY": [
+      { "i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY": { "version": 1, "action": 3, "entrykey": "iKeyAddress" } }
+    ]
+  }
+}
+```
+
+Removals are applied by `getidentitycontent` when it combines the updates in order; they hide values, they do not erase them from the chain. Pass `keepdeleted` (the 7th argument) as `true` to see the hidden values again. Put the removal in its own update and write new values in a later one: inside one update the entries are processed in key order, not in the order you wrote them. The removal value must be this JSON object form: a raw hex string under this key has to be a complete serialized removal, or the daemon refuses the update.
 
 ### Writing Data to an Identity
 
@@ -109,7 +133,7 @@ Use `updateidentity` to set content multimap data:
 verus updateidentity '{
   "name": "myidentity@",
   "contentmultimap": {
-    "iK7a5JNJnbeuYWVHCDRpJosj4jY7NgjauS": [
+    "iAtZy1AkSxc3nLy8ZXMM4r3PmF5cBPMZfx": [
       "416c696365"
     ]
   }
@@ -120,7 +144,7 @@ The hex value `416c696365` is "Alice" encoded in hexadecimal.
 
 ### Hex Encoding
 
-All values in content multimaps are hex-encoded. To convert:
+Plain values are written as hex strings. To convert:
 
 ```bash
 # String to hex
@@ -144,7 +168,7 @@ When setting content multimap values, **always use arrays**, even for single val
   }
 }
 
-// ❌ WRONG — scalar format (may cause errors)
+// ⚠️ AVOID — scalar format (the daemon's parser accepts a lone hex string, but it cannot hold several values and other tools may reject it)
 {
   "contentmultimap": {
     "iSomeVDXFKey": "68656c6c6f"
@@ -152,7 +176,7 @@ When setting content multimap values, **always use arrays**, even for single val
 }
 ```
 
-This is a common source of errors. The multimap expects arrays because each key can have multiple values.
+The multimap expects arrays because each key can have multiple values. Inside an array, each element must be a hex string or a JSON object; a string that is not valid hex is skipped without an error (source: `src/key_io.cpp`, the `contentmultimap` loop of the `CIdentity` JSON constructor), so check the identity afterwards.
 
 ---
 
@@ -249,7 +273,7 @@ Verus Main Chain          PBaaS Chain A          PBaaS Chain B
      │                         │                       │
 ```
 
-When an identity is exported cross-chain (via [sendcurrency](../command-reference/multichain.md#sendcurrency) with `exportid`), its content multimap data travels with it.
+When an identity is exported cross-chain (via [sendcurrency](../command-reference/multichain.md#sendcurrency) with `exportid`), its content multimap does **not** travel with it: the daemon clears `contentmap` and `contentmultimap` from the exported copy (as of v1.3.0; cross-chain exports are disabled together with DeFi in December 2026).
 
 ---
 
@@ -261,11 +285,12 @@ When an identity is exported cross-chain (via [sendcurrency](../command-referenc
 # Get full identity including content multimap
 verus getidentity "alice@"
 
-# For selective retrieval with height filtering, use getidentitycontent:
-verus getidentitycontent "alice@" '{"heightstart":0,"heightend":0,"vdxfkey":"iKeyAddress"}'
+# For selective retrieval, use getidentitycontent. Arguments are positional:
+# "name@" heightstart heightend txproofs txproofheight vdxfkey keepdeleted
+verus getidentitycontent "alice@" 0 0 false 0 "iKeyAddress"
 ```
 
-`getidentitycontent` is the preferred retrieval command — it supports filtering by block height range, specific VDXF keys, and transaction proofs. `getidentity` returns the full current identity state including the `contentmultimap`.
+`getidentitycontent` is the preferred retrieval command — it supports filtering by block height range, specific VDXF keys (given as an i-address), and transaction proofs, and it combines the content written by all updates in the range. `getidentity` returns the identity as of its latest update, and its `contentmultimap` holds only what that latest update wrote: an `updateidentity` that omits a key does not carry the earlier values forward in `getidentity`.
 
 ### Interpreting Keys
 
@@ -309,7 +334,7 @@ Values are stored as raw hex bytes. The interpretation depends on the key defini
 
 ### Size Limits
 
-Content multimap data is stored in identity transactions, which are subject to standard transaction size limits. For large data, store a hash or reference on-chain and keep the full data off-chain.
+Content multimap data is stored in identity transactions. The whole serialized identity, including all contentmultimap entries of that update, plus 128 bytes of overhead must fit in a 6000-byte script element on v1.3.0, and each 128 bytes of multimap content adds one standard fee to the default update fee. For large data, store a hash or reference on-chain and keep the full data off-chain.
 
 ---
 
@@ -355,4 +380,4 @@ Content multimap data is stored in identity transactions, which are subject to s
 
 ---
 
-*As of Verus v1.2.x.*
+*As of Verus v1.3.0.*

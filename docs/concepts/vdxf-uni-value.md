@@ -66,6 +66,8 @@ VdxfUniValue recognizes a fixed set of VDXF system keys, each corresponding to a
 
 Each type has its own serialization format. VdxfUniValue handles dispatch automatically based on the key.
 
+**What the v1.3.0 daemon does with this table.** The names above are the TypeScript library's. The daemon names the keys `vrsc::data.type.<name>` (for example `DataStringKey` is `vrsc::data.type.string`, `DataDescriptorKey` is `vrsc::data.type.object.datadescriptor`, and the removal key is `vrsc::identity.multimapremove`; there is one removal key, so `ContentMultiMapRemoveKey` and `MultimapRemoveKey` above are the same thing). When JSON is turned into bytes (for `updateidentity` values and DataDescriptor `objectdata`) the daemon accepts only these types: byte, int16, uint16, int32, uint32, int64, uint160, uint256, string, byte vector, currency map, ratings, credential, transfer destination, multimap removal, cross-chain data reference, data descriptor, MMR descriptor and signature data. Any other key makes the whole value empty, and `updateidentity` then rejects the identity as invalid. When reading, the daemon only decodes the typed (key-prefixed) ones among these: currency map, ratings, credential, transfer destination, multimap removal, string, byte vector, cross-chain data reference, data descriptor, MMR descriptor and signature data. Primitives written without a key prefix, and anything else, come back as hex. (Source: `src/key_io.cpp` `VectorEncodeVDXFUni` and `src/core_write.cpp` `VDXFDataToUniValue`; the TypeScript behaviour itself was not checked.)
+
 ---
 
 ## How It Works
@@ -189,7 +191,7 @@ VdxfUniValue is the **serialization layer** in Verus's data stack:
 // Store a mapping of currency → amount
 VdxfUniValue.fromJson({
   [VDXF_Data.DataCurrencyMapKey.vdxfid]: {
-    "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2S4": "100.0",
+    "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": "100.0",
     "i5w5MuNik5NtLcYmNzcvaoixooEebB6MGV": "50.5"
   }
 });
@@ -213,7 +215,7 @@ VdxfUniValue.fromJson({
 VdxfUniValue.fromJson({
   [VDXF_Data.SignatureDataKey.vdxfid]: {
     version: 1,
-    systemID: "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2S4",
+    systemID: "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
     hashType: 1,
     signatureHash: "abc123...",
     identityID: "iSomeIdentity",
@@ -253,7 +255,7 @@ uni.fromBuffer(unknownData);
 // [{ "": <Buffer ...> }]
 ```
 
-This ensures decoding never fails — unknown data is preserved as-is.
+This ensures decoding never fails — unknown data is preserved as-is. (The daemon does the same in a different shape: bytes it cannot decode are returned as a plain hex string.)
 
 ---
 
@@ -266,7 +268,7 @@ This ensures decoding never fails — unknown data is preserved as-is.
    { "contentmultimap": { "iSomeKey": ["hex_encoded_value"] } }
    ```
 
-3. **Hex detection** — When passing a plain string, VdxfUniValue checks if it's valid hex. If yes, it's treated as raw bytes. If not, it's treated as UTF-8 text.
+3. **Hex detection** — When passing a plain string, VdxfUniValue checks if it's valid hex. If yes, it's treated as raw bytes. If not, it's treated as UTF-8 text. In the daemon this applies to values it serializes itself, such as a bare string given as DataDescriptor `objectdata` (there, a non-hex string gives empty data). It does not apply to the elements of a `contentmultimap` array: a string that is not valid hex is skipped there.
 
 4. **Version field** — Currently always 1. Included for forward compatibility.
 

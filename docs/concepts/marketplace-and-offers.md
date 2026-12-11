@@ -55,14 +55,14 @@ When you create an offer with [makeoffer](../command-reference/marketplace.md#ma
 
 1. **What you're offering** — a currency amount or an identity
 2. **What you want in return** — a currency amount or an identity definition
-3. **Expiry height** — when the offer expires (default: ~20 blocks / ~20 minutes)
+3. **Expiry height** — when the offer expires (default: ~20 blocks / ~20 minutes). A value that is not above the default (current height + 20) is silently ignored, so pick a height well above the current block
 4. **Change address** — where leftover funds go
 
 ```bash
 # Offer 10 VRSC for the identity "coolname@"
 verus makeoffer "*" '{
   "changeaddress": "RMyAddress",
-  "expiryheight": 930000,
+  "expiryheight": 1360000,
   "offer": {
     "currency": "VRSCTEST",
     "amount": 10
@@ -125,8 +125,8 @@ The third parameter (`true`) includes raw transaction hex, which is needed to ta
 # List your active offers
 verus listopenoffers
 
-# Include expired offers
-verus listopenoffers true
+# Only offers that have not expired
+verus listopenoffers true false
 ```
 
 ### Closing Offers (closeoffers)
@@ -178,7 +178,7 @@ One of the most distinctive features of the Verus marketplace is **identity trad
 # Sell "premiumname@" for 100 VRSC
 verus makeoffer "premiumname@" '{
   "changeaddress": "RSellerAddress",
-  "expiryheight": 950000,
+  "expiryheight": 1360000,
   "offer": {
     "identity": "premiumname@"
   },
@@ -190,7 +190,7 @@ verus makeoffer "premiumname@" '{
 }'
 ```
 
-**Important:** The identity itself must have funds to cover the transaction fee. Send a small amount first:
+**Important:** Because the identity is named as the funding source (`makeoffer "premiumname@"`), the identity itself must hold funds to cover the transaction fee. Send a small amount first (or name a wildcard or an R-address as the source, and funds there pay the fee):
 ```bash
 verus sendtoaddress "premiumname@" 0.1
 ```
@@ -232,7 +232,7 @@ The marketplace also handles direct currency swaps without going through a baske
 # Offer 1000 MYTOKEN for 5 VRSC
 verus makeoffer "*" '{
   "changeaddress": "RMyAddress",
-  "expiryheight": 940000,
+  "expiryheight": 1360000,
   "offer": {
     "currency": "MYTOKEN",
     "amount": 1000
@@ -266,6 +266,8 @@ Verus offers **two** ways to exchange assets, each suited to different scenarios
 | Slippage | None (price is fixed) | Possible on large trades |
 | Best for | Identity trades, specific prices, large OTC | Quick swaps, small-medium amounts |
 
+> **As of v1.3.0, December 2026:** conversions are currently rejected by the network (DeFi is disabled by the notification oracle), so only the marketplace column is usable on-chain right now. Offers that involve only existing currencies and identities are not affected.
+
 In practice, users often use both: the AMM for routine currency conversions, and the marketplace for identity trading and large block trades.
 
 ---
@@ -294,7 +296,7 @@ The tradeoff: centralized exchanges offer faster execution, deeper liquidity, an
 2. **Set reasonable expiry** — Don't leave offers open for thousands of blocks; use `expiryheight` appropriate to your timeframe
 3. **Close expired offers** — Run `closeoffers` periodically to reclaim funds locked in expired offers
 4. **Double-check `primaryaddresses`** — When buying an identity, the addresses in `accept` determine who controls it. Get this wrong and you lose the identity.
-5. **Fund identities before selling** — The identity must have a small balance to cover the `makeoffer` transaction fee
+5. **Fund identities before selling** — When the identity is the funding source, it must have a small balance to cover the `makeoffer` transaction fee
 
 ---
 

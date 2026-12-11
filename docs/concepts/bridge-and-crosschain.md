@@ -2,6 +2,8 @@
 
 > Trustless interoperability between Verus and Ethereum via the Verus-Ethereum bridge
 
+> **Status (as of v1.3.0, December 2026):** the Ethereum bridge is not fully working. The bridge was exploited on 2026-05-17, and the network's notification oracle has DeFi functions temporarily disabled: any transaction with a cross-chain import or export, which includes bridge transfers and conversions, is rejected (a plain token definition was rejected on VRSCTEST on 2026-12-11). The v1.3.0 release notes say DeFi is not yet fully re-enabled, and that the bridge contract upgrade has not yet been voted on; an announcement or a minor release will follow. Do not send funds through the bridge until Verus announces it is re-enabled. The read-only commands below (`getcurrency`, `getexports`, `getimports`) still answer, but that does not show transfers are being processed.
+
 ---
 
 ## What Is the Verus-Ethereum Bridge?
@@ -291,10 +293,10 @@ verus sendcurrency '*' '[{
 # View Bridge.vETH currency details and reserves
 verus getcurrency "Bridge.vETH"
 
-# Check pending exports
+# List exports to Bridge.vETH (all heights by default; add a start and end height to narrow it)
 verus getexports "Bridge.vETH"
 
-# Check pending imports
+# List imports into Bridge.vETH (optionally between a start and end height)
 verus getimports "Bridge.vETH"
 ```
 
@@ -346,4 +348,4 @@ verus getimports "Bridge.vETH"
 
 ---
 
-*As of Verus v1.2.x.*
+*As of Verus v1.3.0, December 2026. Bridge.vETH, its reserve currencies and the conversion fees were read live on mainnet; no bridge transfer was sent and the Ethereum-side details (contracts, timings, fees, website) were not checked.*

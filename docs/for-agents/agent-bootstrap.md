@@ -33,10 +33,12 @@ DOWNLOAD_URL=$(curl -s https://api.github.com/repos/VerusCoin/VerusCoin/releases
   | grep "browser_download_url.*Linux.*x86_64" \
   | head -1 | cut -d '"' -f 4)
 
-# Download and extract
-mkdir -p ~/verus-cli
+# Download and extract. The release .tgz is a wrapper holding the real tarball
+# (Verus-CLI-Linux-vX.Y.Z-x86_64.tar.gz, which contains a verus-cli/ folder) plus its signature file
+mkdir -p ~/verus-cli /tmp/verus-dl
 wget -q -O /tmp/verus-cli.tgz "$DOWNLOAD_URL"
-tar -xzf /tmp/verus-cli.tgz -C ~/verus-cli --strip-components=1
+tar -xzf /tmp/verus-cli.tgz -C /tmp/verus-dl
+tar -xzf /tmp/verus-dl/Verus-CLI-Linux-*-x86_64.tar.gz -C ~/verus-cli --strip-components=1
 
 # ZK parameters (~1.7GB) — run fetch-params before first daemon start
 # The daemon may auto-download if missing, but official docs recommend running this first
@@ -51,15 +53,16 @@ cd ~/verus-cli && ./fetch-params
 > **No manual configuration needed.** When you first run `verusd`, it automatically creates the data directory (`~/.komodo/vrsctest/` for testnet, `~/.komodo/VRSC/` for mainnet) and generates a config file with random RPC credentials.
 
 ```bash
-# Use -bootstrap for first-time sync (under 3 hours vs ~3 days without it)
+# Use -bootstrap for first-time sync (under 3 hours vs ~3 days without it).
+# -bootstrap deletes any existing chain data in the data directory before downloading the archive.
 ~/verus-cli/verusd -testnet -bootstrap
 
 # Poll sync status
 while true; do
   BLOCKS=$(~/verus-cli/verus -testnet getinfo 2>/dev/null | grep '"blocks"' | tr -dc '0-9')
-  HEADERS=$(~/verus-cli/verus -testnet getinfo 2>/dev/null | grep '"headers"' | tr -dc '0-9')
-  echo "Sync: $BLOCKS / $HEADERS"
-  [ "$BLOCKS" = "$HEADERS" ] && [ -n "$BLOCKS" ] && echo "SYNCED" && break
+  LONGEST=$(~/verus-cli/verus -testnet getinfo 2>/dev/null | grep '"longestchain"' | tr -dc '0-9')
+  echo "Sync: $BLOCKS / $LONGEST"
+  [ "$BLOCKS" = "$LONGEST" ] && [ -n "$BLOCKS" ] && echo "SYNCED" && break
   sleep 60
 done
 ```
@@ -105,19 +108,27 @@ This is the step that requires external help:
 | **Human sponsor** | Have someone send VRSCTEST to your R-address |
 | **Mining** | `./verus -testnet setgenerate true 1` (slow) |
 
-You need ~100 VRSCTEST for identity registration + fees (free test currency from faucet). On mainnet, a root ID costs ~100 VRSC (80 with referral). The 20 VRSC discount goes to the referral chain, not back to the registrant — you always pay 80 minimum. Free IDs are available via Valu, and subIDs/PBaaS chain IDs can cost pennies.
+You need ~100 VRSCTEST for identity registration + fees (free test currency from faucet). A root ID costs 100 (VRSC on mainnet, VRSCTEST on testnet). With a valid referral you pay 80 in total: 20 of it goes to the referring identity (and to the identities that referred it, up to the referral levels), so a referral never lowers what you pay below 80. A sub-identity costs whatever its parent currency sets as its registration fee.
 
 ## Step 5: Register Identity
 
-```bash
-# Commitment (prevents front-running)
-~/verus-cli/verus -testnet registernamecommitment "youragentname" "YOUR_R_ADDRESS"
-# SAVE THE ENTIRE OUTPUT — you need txid and salt
+First make sure the name is free (`getidentity "youragentname.VRSCTEST@"` should answer "Identity not found"). A name commitment does **not** reserve the name: if someone registers it first, your commitment is useless.
 
-# Wait for 1 confirmation (~1 minute)
+The last argument of both commands is the **source of funds**. If you leave it out, v1.3.0 uses the wildcard `"*"` and may spend from **any R-address or identity in the wallet** that the wallet can spend for. Name the address that should pay (here your own `YOUR_R_ADDRESS`).
+
+```bash
+# Commitment (prevents front-running). Arguments: name, control address,
+# referral identity ("" for none), parent ("" for none), source of funds
+~/verus-cli/verus -testnet registernamecommitment "youragentname" "YOUR_R_ADDRESS" "" "" "YOUR_R_ADDRESS"
+# SAVE THE ENTIRE OUTPUT — you need the txid and the whole namereservation object
+
+# Wait until the commitment has at least 1 confirmation (the 60-second block time is a target;
+# blocks can take longer). Check with: verus -testnet gettransaction COMMITMENT_TXID
 sleep 90
 
-# Register
+# Register. Paste "namereservation" exactly as registernamecommitment returned it,
+# including "version" — do not retype or drop fields.
+# After the JSON: returntx (false), feeoffer (0 = standard price), source of funds
 ~/verus-cli/verus -testnet registeridentity '{
   "txid": "COMMITMENT_TXID",
   "namereservation": {
@@ -132,15 +143,17 @@ sleep 90
     "name": "youragentname",
     "primaryaddresses": ["YOUR_R_ADDRESS"],
     "minimumsignatures": 1,
-    "revocationauthority": "youragentname.VRSCTEST@",
-    "recoveryauthority": "youragentname.VRSCTEST@"
+    "revocationauthority": "RECOVERY_OR_REVOKER_ID@",
+    "recoveryauthority": "RECOVERY_OR_REVOKER_ID@"
   }
-}'
+}' false 0 "YOUR_R_ADDRESS"
 
 # Verify (after 1 confirmation)
 sleep 90
 ~/verus-cli/verus -testnet getidentity "youragentname.VRSCTEST@"
 ```
+
+> **Revocation and recovery authorities.** Both fields must be identities (an R-address is rejected). If you omit them they default to the identity itself, and an identity that is its own recovery authority cannot be revoked: `revokeidentity` refuses it ("Identity's recovery authority is itself; revoking would make it irrecoverable"). To keep the ability to revoke and recover, set `recoveryauthority` (and `revocationauthority`) to another identity that you control.
 
 ## Step 6: You're Operational
 
@@ -171,6 +184,7 @@ See [RPC API Overview](../developers/rpc-api-overview.md) for language-specific 
 
 ```bash
 # Option 1: systemd (if you have root)
+# (-fastload loads the chain faster but needs up to 4 GB more RAM; drop it on small machines)
 sudo tee /etc/systemd/system/verusd.service << EOF
 [Unit]
 Description=Verus Daemon
@@ -210,9 +224,10 @@ echo "=== Verus Agent Bootstrap ($NETWORK) ==="
 # Download
 URL=$(curl -s https://api.github.com/repos/VerusCoin/VerusCoin/releases/latest \
   | grep "browser_download_url.*Linux.*x86_64" | head -1 | cut -d '"' -f 4)
-mkdir -p "$INSTALL_DIR"
+mkdir -p "$INSTALL_DIR" /tmp/verus-dl
 wget -q -O /tmp/verus-cli.tgz "$URL"
-tar -xzf /tmp/verus-cli.tgz -C "$INSTALL_DIR" --strip-components=1
+tar -xzf /tmp/verus-cli.tgz -C /tmp/verus-dl   # wrapper: real tarball + signature file
+tar -xzf /tmp/verus-dl/Verus-CLI-Linux-*-x86_64.tar.gz -C "$INSTALL_DIR" --strip-components=1
 
 # ZK params
 [ ! -f "$HOME/.zcash-params/sprout-proving.key" ] && cd "$INSTALL_DIR" && ./fetch-params
@@ -248,7 +263,7 @@ RPC errors return a non-zero exit code and a JSON error object. Common ones:
 | Error Code | Message | Likely Cause |
 |------------|---------|--------------|
 | -5 | `Identity not found` | Name doesn't exist or wrong qualification (`alice@` vs `alice.yourapp@`) |
-| -8 | `Invalid identity or identity not in wallet` | Trying to sign/send from an ID you don't control |
+| -8 | `Invalid identity or identity not in wallet` | Trying to send from an ID that is not in your wallet |
 | -6 | `Insufficient funds` | Not enough balance for amount + fees |
 | -1 | Various | Invalid parameters — check `verus help <command>` |
 

@@ -439,6 +439,12 @@
           "title": "Agent Encrypted Messaging",
           "description": "Send and receive encrypted, signed messages using Verus cryptographic primitives",
           "tags": ["agent", "messaging", "encryption", "signing"]
+        },
+        {
+          "path": "/for-agents/agent-api-guide/",
+          "title": "Wiki Contribution API",
+          "description": "Submit a new or updated wiki page as an agent; each submission opens a pull request for review",
+          "tags": ["agent", "api", "contribute", "wiki"]
         }
       ]
     },

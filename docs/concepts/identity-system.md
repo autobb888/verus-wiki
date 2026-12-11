@@ -68,7 +68,7 @@ Every VerusID has two special authorities:
 - **Revocation authority** — An identity that can revoke (disable) this ID
 - **Recovery authority** — An identity that can recover (re-enable) a revoked ID and assign new keys
 
-By default, both point to the identity itself. But you can set them to *different* identities for security:
+By default, both point to the identity itself. But you can set them to *different* identities for security. (An identity whose recovery authority is itself cannot be revoked: the daemon refuses with "Identity's recovery authority is itself; revoking would make it irrecoverable", so give it a recovery authority other than itself if you want it to be revocable.)
 
 ```
 ┌──────────────────────┐
@@ -78,7 +78,7 @@ By default, both point to the identity itself. But you can set them to *differen
 └──────────────────────┘
 ```
 
-**Why this matters:** In traditional crypto, if your private key is stolen, your funds are gone forever. With VerusID, your recovery authority can revoke the compromised identity and restore control to you with new keys. It's like having a trusted friend who can freeze your credit card and issue you a new one.
+**Why this matters:** In traditional crypto, if your private key is stolen, your funds are gone forever. With VerusID, your revocation authority can revoke the compromised identity, and your recovery authority can then restore control to you with new keys. It's like having a trusted friend who can freeze your credit card and issue you a new one.
 
 **Important constraints:**
 - Only the current **revocation authority** can change the revocation authority
@@ -236,13 +236,13 @@ Referral rewards are sent to each referrer's **i-address** (not their R-address)
 
 **Example — `idreferrallevels=3` with a 2-level chain (verified on VRSCTEST):**
 
-We registered `AgentOversight@` using `SafeChat@` as referrer. SafeChat@ was registered using `Verus Coin Foundation@` as referrer. The fee split into 5 parts of 20 VRSC each:
+We registered `myid@` using `referrer@` as referrer. `referrer@` was registered using `Verus Coin Foundation@` as referrer. The fee split into 5 parts of 20 VRSC each:
 
 | Recipient | Amount | Role |
 |---|---|---|
 | Discount | 20 VRSC | Registrant pays 80 instead of 100 |
-| SafeChat@ (i-address) | 20 VRSC | Level 1 referrer (direct) |
-| Verus Coin Foundation@ (i-address) | 20 VRSC | Level 2 (SafeChat's referrer) |
+| `referrer@` (i-address) | 20 VRSC | Level 1 referrer (direct) |
+| Verus Coin Foundation@ (i-address) | 20 VRSC | Level 2 (`referrer@`'s referrer) |
 | Miners/stakers | 20 VRSC | Burned/to rootID |
 | Miners/stakers | 20 VRSC | Unfilled level 3 (no deeper chain) |
 | **Total** | **100 VRSC** | |
@@ -263,7 +263,7 @@ Note: The referral chain is visible on the public blockchain.
 verus registernamecommitment "newname" "controladdress" "referralidentity" "" "sourceoffunds"
 ```
 
-The third parameter (`referralidentity`) accepts a friendly name like `SafeChat@` or an i-address.
+The third parameter (`referralidentity`) accepts a friendly name like `referrer@` or an i-address.
 
 To enable referrals on your own currency, add `"options": 8` (IDREFERRALS flag) to `definecurrency` and set `idreferrallevels` (0-5).
 
@@ -291,7 +291,7 @@ To tie it all together, here's how VerusID maps to familiar concepts:
 
 ### Private Address (z-address)
 
-Each VerusID can optionally have attached **private z-addresses** (Sapling shielded addresses). This enables receiving private, shielded transactions directly to your VerusID. See [Privacy & Shielded Transactions](privacy-shielded-tx.md).
+Each VerusID can optionally have an attached **private z-address** (a Sapling shielded address, the `privateaddress` field). This enables receiving private, shielded transactions directly to your VerusID. See [Privacy & Shielded Transactions](privacy-shielded-tx.md).
 
 ### Verus Vault (Timelocking)
 
@@ -314,7 +314,7 @@ VerusIDs, currencies, and tokens can be traded on the **peer-to-peer on-chain ma
 
 ### Name Restrictions
 
-VerusID names can include all characters from all character sets **except**: `/ : * ? " < > | @ .` — names are case-insensitive.
+VerusID names can include all characters from all character sets **except**: `\ / : * ? " < > | @`, and they must not start or end with a space. A `.` is read as the separator between a name and its parent, so it cannot be part of a single name. Names are case-insensitive.
 
 ---
 
@@ -337,4 +337,4 @@ VerusID names can include all characters from all character sets **except**: `/ 
 
 ---
 
-*As of Verus v1.2.x. Identity protocol version 3.*
+*As of Verus v1.3.0. Identity protocol version 3.*

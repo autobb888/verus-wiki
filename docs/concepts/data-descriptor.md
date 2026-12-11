@@ -37,11 +37,12 @@ DataDescriptor storage:
 | `flags` | bitmask | Indicates which optional fields are present |
 | `objectdata` | bytes | The actual data payload (serialized via VdxfUniValue) |
 | `label` | string | Human-readable label, max 64 UTF-8 bytes |
-| `mimeType` | string | MIME type (e.g., `text/plain`, `application/json`), max 128 UTF-8 bytes |
+| `mimeType` | string | MIME type (e.g., `text/plain`, `application/json`), max 128 UTF-8 bytes. The key in the daemon's JSON is lowercase `mimetype` |
 | `salt` | bytes | Encryption salt |
-| `epk` | bytes | Encryption public key |
-| `ivk` | bytes | Incoming viewing key (for selective disclosure) |
-| `ssk` | bytes | Specific symmetric key (decrypts only this object) |
+| `epk` | bytes | Encryption public key (32 bytes in JSON; the daemon rejects any other length) |
+| `ivk` | bytes | Incoming viewing key (for selective disclosure; 32 bytes in JSON) |
+| `ssk` | bytes | Specific symmetric key (decrypts only this object; 32 bytes in JSON) |
+| `vdxfkey` | 20-byte hash | Optional VDXF key the data is bound to (flag `0x80`). In the daemon it is part of the binary form only: the JSON reader does not read it |
 
 ### Flags
 
@@ -56,6 +57,7 @@ Flags are automatically calculated based on which fields are present:
 | `FLAG_SYMMETRIC_ENCRYPTION_KEY_PRESENT` | 0x10 | SSK field is included |
 | `FLAG_LABEL_PRESENT` | 0x20 | Label field is included |
 | `FLAG_MIME_TYPE_PRESENT` | 0x40 | MIME type field is included |
+| `FLAG_VDXF_KEY_PRESENT` | 0x80 | VDXF key field is included |
 
 You don't set flags manually — the library calculates them from which fields you provide.
 
@@ -186,7 +188,26 @@ const DATA_DESCRIPTOR_KEY = VDXF_Data.DataDescriptorKey.vdxfid;
 // The hex-encoded DataDescriptor goes into the contentmultimap
 ```
 
-Or you can store the raw serialized bytes directly under your own VDXF keys — the DataDescriptor is just the envelope format.
+With the daemon's JSON you can also give the descriptor as an object under the DataDescriptor key (`vrsc::data.type.object.datadescriptor`, `i4GC1YGEVD21afWudGoFJVdnfjJ5XWnCQv`) as one element of the value array, and the daemon writes the key, version and length in front of the descriptor bytes for you:
+
+```json
+{
+  "contentmultimap": {
+    "iYourVdxfKey": [
+      {
+        "i4GC1YGEVD21afWudGoFJVdnfjJ5XWnCQv": {
+          "version": 1,
+          "mimetype": "text/plain",
+          "objectdata": { "message": "Hello" },
+          "label": "greeting"
+        }
+      }
+    ]
+  }
+}
+```
+
+`objectdata` may itself be an array of such `{"i4GC…": {…}}` objects, which nests descriptors inside a descriptor (the nesting depth the daemon renders is limited to 32). If you give a hex string instead, it must already start with the 20-byte key, the version and the length, otherwise `getidentity` returns it as plain hex and not as a descriptor. You can also store any bytes under your own VDXF keys: the DataDescriptor is just an envelope format.
 
 ---
 
@@ -236,7 +257,7 @@ For encrypted data:
 
 - **Label**: max 64 UTF-8 bytes
 - **MIME type**: max 128 UTF-8 bytes
-- **Objectdata**: limited by transaction size (~4KB practical limit for contentmultimap)
+- **Objectdata**: limited by the size of the whole identity update. On v1.3.0 the serialized identity, including every contentmultimap entry in it, plus 128 bytes of overhead must fit in a 6000-byte script element (3073 bytes before PBaaS activation)
 - **Overhead**: ~10-20 bytes for version, flags, and length prefixes
 - A DataDescriptor with label + MIME type adds ~200 bytes of overhead vs raw data
 

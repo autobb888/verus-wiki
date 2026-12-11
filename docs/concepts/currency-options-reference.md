@@ -2,6 +2,8 @@
 
 Quick reference for the numeric values used in `definecurrency`. See also: [definecurrency command reference](../command-reference/multichain.md#definecurrency)
 
+> **Status (as of v1.3.0, December 2026):** defining a currency does not work on the network right now. The network's notification oracle has DeFi functions temporarily disabled (after the 2026-05-17 Ethereum bridge exploit), and a plain token definition was rejected on VRSCTEST on 2026-12-11. The values below were checked against the v1.3.0 help text and source; they could not be tested by broadcasting a definition.
+
 ## `options` (Bitfield)
 
 Options is a bitfield — you can combine values by adding them together.
@@ -20,6 +22,7 @@ Options is a bitfield — you can combine values by adding them together.
 | 512 | 0x200 | GATEWAY_CONVERTER | Is a gateway converter |
 | 1024 | 0x400 | GATEWAY_NAMECONTROLLER | Gateway name controller |
 | 2048 | 0x800 | NFT_TOKEN | Single-satoshi NFT with tokenized control of root ID |
+| 4096 | 0x1000 | NO_IDS | This currency cannot issue IDs |
 
 **Common combinations:**
 - `32` (TOKEN) — Simple token

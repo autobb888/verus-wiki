@@ -90,7 +90,7 @@ Scenario B — Many small UTXOs:
 
 **Which is better?** Over time, the expected staking reward is roughly the same regardless of UTXO size. However:
 - **Fewer large UTXOs** = simpler wallet, fewer transactions to track
-- **More smaller UTXOs** = more frequent but smaller rewards (smoother income)
+- **More smaller UTXOs** = each one has a proportionally smaller chance, but every win pays the full block reward, and after one UTXO stakes (and has to mature again for 150 confirmations) the others stay eligible
 - **Very tiny UTXOs** (dust) = may never stake and waste resources
 
 > **Staking eligibility:** A UTXO must have at least **150 confirmations** (~2.5 hours at ~60s/block) before it can stake.
@@ -241,4 +241,4 @@ A: On the transparent chain, yes — anyone can query an address's UTXOs. Use [s
 
 ---
 
-*As of Verus v1.2.x.*
+*As of Verus v1.3.0, December 2026.*

@@ -2,6 +2,8 @@
 
 > Protocol-level automated market making, MEV resistance, and decentralized finance without smart contracts
 
+> **Status (as of v1.3.0, December 2026):** converting through a basket and launching a basket do not work on the network right now. After the 2026-05-17 Ethereum bridge exploit, the network's notification oracle has DeFi functions temporarily disabled, and every transaction with a cross-chain import or export is rejected. The v1.3.0 release notes say DeFi is not yet fully re-enabled. Read-only calls (`getcurrency`, `getcurrencystate`, `estimateconversion`, `getcurrencyconverters`) still answer, but an estimate is not proof that a conversion would be mined. The `sendcurrency` and `definecurrency` examples below were checked against the v1.3.0 help text and source but could not be run.
+
 ---
 
 ## What Is a Basket Currency?
@@ -37,7 +39,7 @@ If you've used Uniswap, SushiSwap, or Curve, basket currencies will feel familia
 | Implementation | Smart contract (Solidity code) | Protocol-level (consensus rules) |
 | Bug risk | Contract can have bugs, exploits | Logic is part of the blockchain itself |
 | MEV/front-running | Rampant — bots extract value | Resistant — simultaneous execution |
-| Upgradability | Contract owner can change rules | Rules are fixed at launch |
+| Upgradability | Contract owner can change rules | Basket parameters are fixed at launch; the protocol's conversion rules change only through network-wide upgrades (v1.3.0 changed the conversion algorithm) |
 | Gas costs | High and variable | Standard transaction fees |
 | Liquidity provision | LP tokens, impermanent loss | Reserve-based, different dynamics |
 | Audit required | Yes (and still gets hacked) | No — same code secures every basket |
@@ -51,7 +53,7 @@ On Ethereum, every DEX is a smart contract — a program running on the blockcha
 - Oracle manipulation
 - Governance attacks
 
-Verus baskets eliminate this entire category of risk. The AMM logic is part of the Verus node software itself, validated by every node in the network. It's as fundamental as the rule that says "you can't spend coins you don't have." There's no separate contract to exploit.
+Verus baskets have no separate contract to deploy or exploit. The AMM logic is part of the Verus node software itself, validated by every node in the network. It is still code, though: after the 2026-05-17 Ethereum bridge exploit the network disabled DeFi functions, and v1.3.0 changes the conversion algorithm as part of the cleanup (see the status note above).
 
 ---
 
@@ -191,7 +193,7 @@ After launch, the price adjusts dynamically as people buy (reserves grow, price 
 
 ## Multi-Reserve Baskets
 
-Baskets can have **multiple reserve currencies** (up to 10, including the native currency), each with a different weight. This enables sophisticated financial instruments:
+Baskets can have **multiple reserve currencies** (up to 20 in v1.3.0, 10 before, including the native currency), each with a different weight. This enables sophisticated financial instruments:
 
 ```
 Index Fund Basket:
@@ -248,9 +250,9 @@ AI agents can create service tokens backed by real reserves. The backing gives t
 
 The term "fractional" in fractional basket currencies refers to the **reserve ratio** — the total weight of all reserves relative to the supply. A basket can be 100% backed by its reserves, 5%, or anything in between. This ratio determines how the AMM behaves:
 
-- **100% reserve (weights sum to 1.0):** Price is very stable. The basket tracks the weighted average of its reserves closely.
-- **Lower reserve ratios (weights sum to less than 1.0):** More volatile. Price amplifies movements in the underlying reserves. The basket behaves more like a leveraged position.
-- **Minimum:** Each reserve currency must have a weight of at least **10%** (0.1). The total reserve ratio (sum of all weights) can range from 5% to 100%.
+- **100% reserve (the starting point: `definecurrency` normalizes `weights` as relative shares, so they need not sum to 1.0):** Price is very stable. The basket tracks the weighted average of its reserves closely.
+- **Lower reserve ratios (for example after launch carve-outs or pre-allocations):** More volatile. Price amplifies movements in the underlying reserves. The basket behaves more like a leveraged position.
+- **Minimum:** Each reserve currency must keep a weight of at least **5%** (0.05) before, during and after launch; otherwise the daemon refuses with "Fractional currencies must not go below 5% weight of each reserve currency before, during or after launch".
 
 ```
 High Reserve Ratio (stable):
@@ -262,7 +264,7 @@ Low Reserve Ratio (amplified):
   Reserve goes down 10% → Basket goes down >10%
 ```
 
-The reserve ratio is set at creation and doesn't change. Choose wisely based on your use case.
+The reserve ratio is set at creation, and conversions do not change it. (A centralized basket, `proofprotocol` 2, is controlled by its identity, which can change weights; the `definecurrency` help text says so.) Choose wisely based on your use case.
 
 ---
 
@@ -287,7 +289,7 @@ The fee structure incentivizes trading volume and rewards both long-term basket 
 
 ## Key Takeaways
 
-1. **Protocol-level AMM** — No smart contracts means no contract risk. The AMM is as secure as the blockchain itself.
+1. **Protocol-level AMM** — No separate smart contract to deploy or exploit. The AMM runs in the node software, so it is protected by the same consensus as the blockchain (and changes only through network-wide upgrades).
 2. **MEV-resistant** — Simultaneous execution eliminates front-running. Everyone in a block gets the same price.
 3. **Multi-reserve** — Baskets can hold multiple currencies with custom weights, enabling index funds, stablecoins, and more.
 4. **Always liquid** — As long as reserves exist, conversions are always possible. No reliance on external liquidity providers.
@@ -305,4 +307,4 @@ The fee structure incentivizes trading volume and rewards both long-term basket 
 
 ---
 
-*As of Verus v1.2.x.*
+*As of Verus v1.3.0, December 2026. Fees and reserve states were read from live `getcurrency` and `estimateconversion` output on mainnet; nothing was converted or launched, because DeFi is disabled on the network.*

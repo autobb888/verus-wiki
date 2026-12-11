@@ -14,6 +14,8 @@ Verus has three complementary systems for structured on-chain data. Each solves 
 | [DataDescriptor](data-descriptor.md) | How to **annotate** data with metadata | Container |
 | [DefinedKey](vdxf-data-standard.md) | How to **label** keys so wallets can read them | Discovery |
 
+Of the three, only VdxfUniValue and DataDescriptor exist as types in the v1.3.0 daemon. DefinedKey is a convention of the TypeScript library and of wallets that read it: the daemon has no DefinedKey type, it stores a DefinedKey blob as opaque bytes and does not use it to label anything (the types it can build from JSON are listed in `src/key_io.cpp`, `VectorEncodeVDXFUni`).
+
 Together, they form a pipeline:
 
 ```
@@ -32,7 +34,7 @@ Together, they form a pipeline:
          ┌──────────────────────▼───────────────────────────┐
          │          DataDescriptor (Container)               │
          │  Optional: wrap data with label, MIME, encryption │
-         │  { label: "name", mime: "text/plain", data: ... } │
+         │  { label: "name", mimetype: "text/plain", ... }   │
          └──────────────────────┬───────────────────────────┘
                                 │
          ┌──────────────────────▼───────────────────────────┐
@@ -240,7 +242,7 @@ All of this must fit within Verus transaction limits:
 | DefinedKey blob | ~60-80 bytes each |
 | Full app profile (10 fields) | ~1-2 KB |
 | 26 DefinedKey labels | ~2 KB |
-| **Transaction limit** | **~4 KB per update** |
+| **Identity update limit** | **6000 bytes for the whole serialized identity, including 128 bytes of overhead** |
 
 A typical app profile plus all its DefinedKey labels can fit in 2 transactions.
 

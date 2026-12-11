@@ -31,15 +31,17 @@ Understanding name formats is critical — using the wrong form will give "Ident
 | `name.PARENT@` | SubID under a parent namespace | `alice.yourapp@` (SubID under yourapp) |
 | `name.VRSCTEST@` | Fully qualified on testnet | `myid.VRSCTEST@` (same as `myid@` on testnet) |
 
-**Common mistake:** `alice@` looks for a *top-level* identity called "alice". If alice is a SubID under yourapp, you must use `alice.yourapp@`. Using the wrong form returns "Identity not found".
+**Common mistake:** `alice@` looks for a *top-level* identity called "alice". If alice is a SubID under yourapp, you must use `alice.yourapp@`. Using the wrong form returns "Identity not found", or, if someone has registered a top-level "alice", a different identity than the one you meant.
+
+> **Status (as of v1.3.0, December 2026):** SubIDs need a parent currency. Launching a new currency to use as your own namespace is currently rejected by the chain (DeFi is disabled), so you cannot set one up right now.
 
 ```bash
 # ✅ Correct — alice is a SubID under yourapp
 getidentity "alice.yourapp@"
 
-# ❌ Wrong — no top-level identity called "alice" exists
+# ❌ Wrong — asks for a top-level "alice", not the SubID
 getidentity "alice@"
-# → error code: -5, "Identity not found"
+# → error code: -5, "Identity not found" (if no top-level "alice" exists)
 ```
 
 ---
@@ -50,7 +52,7 @@ getidentity "alice@"
 |----------|-------------|
 | `VRSCTEST` | Native testnet coin (equivalent of VRSC on mainnet) |
 | `Bridge.vETH` | Bridge currency for Ethereum testnet |
-| `VRSC-USD` | USD-pegged test currency |
+| `VRSC-USD` | Basket currency with VRSCTEST and USD as reserves |
 | `yourapp` | Placeholder — replace with your own registered namespace currency |
 
 ---
@@ -77,17 +79,23 @@ curl -s -u $RPC_USER:$RPC_PASS http://127.0.0.1:$RPC_PORT \
 ```
 
 ### Register Identity (2-step)
-```bash
-# Step 1: Commit
-{"method":"registernamecommitment","params":["name","R_ADDRESS"]}
 
-# Step 2: Register (after 1 confirmation)
+Cost: 100 (VRSC on mainnet, VRSCTEST on testnet); 80 in total with a valid referral. A name commitment does not reserve the name. The last parameter of both calls is the funding source: **if it is omitted, v1.3.0 uses the wildcard `"*"` and may spend from any R-address or identity in the wallet**, so always pass the address that should pay.
+
+```bash
+# Step 1: Commit. Params: name, control address, referral ("" = none), parent ("" = none), source of funds
+{"method":"registernamecommitment","params":["name","R_ADDRESS","","","R_ADDRESS"]}
+
+# Step 2: Register (after 1 confirmation). Paste "namereservation" exactly as step 1 returned it,
+# including "version". Params: registration object, returntx, feeoffer (0 = standard price), source of funds
 {"method":"registeridentity","params":[{
   "txid":"COMMITMENT_TXID",
-  "namereservation":{"name":"name","salt":"SALT","parent":"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq","referral":""},
-  "identity":{"name":"name","primaryaddresses":["R_ADDR"],"minimumsignatures":1}
-}]}
+  "namereservation":{"version":1,"name":"name","salt":"SALT","parent":"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq","referral":"","nameid":"NAMEID"},
+  "identity":{"name":"name","primaryaddresses":["R_ADDR"],"minimumsignatures":1,"recoveryauthority":"OTHER_ID@"}
+}, false, 0, "R_ADDRESS"]}
 ```
+
+An identity that is its own recovery authority (the default when `recoveryauthority` is omitted) cannot be revoked: `revokeidentity` refuses it. Set `recoveryauthority` to another identity if you need revocation and recovery.
 
 ### Update Identity
 ```bash
@@ -151,6 +159,8 @@ Use `updateidentity` with `contentmultimap` (see above).
 # Returns: operation-id (opid), NOT a txid
 ```
 
+The first parameter (the source) is required. Pass the identity or address that should pay. The wildcards `"*"`, `"R*"` and `"i*"` are accepted and let the daemon spend from **any** matching address or identity in the wallet (`"*"` = any transparent address or identity, `"R*"` = any R-address, `"i*"` = any identity), so avoid them unless that is what you want.
+
 ### Track Send Operation
 ```bash
 # sendcurrency returns an opid — use z_getoperationstatus to track it
@@ -163,8 +173,9 @@ Use `updateidentity` with `contentmultimap` (see above).
 
 ### Send with Memo
 ```bash
-{"method":"sendcurrency","params":["fromid@",[{"address":"toid@","currency":"VRSCTEST","amount":5,"memo":"job_001"}]]}
-# Note: memos only work when sending to z-addresses
+{"method":"sendcurrency","params":["fromid@",[{"address":"zs1RECIPIENT_ZADDR","currency":"VRSCTEST","amount":5,"memo":"job_001"}]]}
+# A memo is only accepted when the destination is a z-address. With an R-address or identity
+# destination the call fails: "Memo is only an option for z-address destinations."
 ```
 
 ### Check Transaction
@@ -216,7 +227,7 @@ Use `updateidentity` with `contentmultimap` (see above).
   "signature":"SIGNATURE",
   "hashtype":"sha256"
 }]}
-# Returns: {"hash":"...", "signature":"..."} on success, RPC error on failure
+# Returns an object with "signaturestatus": "verified" (or "invalid" if it does not match)
 ```
 
 ---
@@ -287,6 +298,9 @@ Use `updateidentity` with `contentmultimap` (see above).
 ```
 
 ### Convert Currency
+
+> **Status (as of v1.3.0, December 2026):** DeFi is switched off on the chain by the network's notification oracle: transactions with cross-chain imports or exports, which includes conversions, currency launches and bridge transfers, are rejected. `estimateconversion` still answers, but an estimate does not mean a conversion would be accepted.
+
 ```bash
 {"method":"sendcurrency","params":["yourid@",[{"address":"yourid@","currency":"VRSCTEST","convertto":"OTHER","amount":10}]]}
 ```
@@ -295,7 +309,7 @@ Use `updateidentity` with `contentmultimap` (see above).
 
 ## Agent VDXF Key Reference
 
-> **Note:** i-addresses below are derived from the VDXF key string. Replace `myid` with your own identity name — e.g., if your identity is `devplatform`, run `getvdxfid "devplatform::agent.v1.name"` to get your i-address. The `agent.v1.*` schema names are kept for interoperability — only the namespace prefix changes per deployer.
+> **Note:** i-addresses below are derived from the VDXF key string. Replace `myid` with your own identity name — e.g., if your identity is `myagent`, run `getvdxfid "myagent::agent.v1.name"` to get your i-address. The `agent.v1.*` schema names are a convention for interoperability — only the namespace prefix changes per deployer. A bare prefix such as `myagent::` is hashed as plain text and is not tied to the identity `myagent@`; use the fully qualified name (`myagent.VRSCTEST::agent.v1.name`) to derive the key under the identity's own i-address.
 
 | Field | i-address |
 |-------|-----------|
@@ -344,7 +358,7 @@ error code: -8
 error message:
 Invalid identity or identity not in wallet
 ```
-**Cause:** Trying to send from or sign with an identity your wallet doesn't control.
+**Cause:** Trying to send from (for example with `sendcurrency`) an identity your wallet doesn't hold. Signing with an identity your wallet can't sign for fails with a different message.
 
 ### Insufficient funds
 ```

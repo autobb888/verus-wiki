@@ -33,7 +33,7 @@ Sapling proofs are fast to generate (a few seconds) and small in size.
 ./verus z_getnewaddress
 ```
 
-Returns a `zs...` address.
+Returns a `zs...` (Sapling) address. `z_getnewaddress` takes an optional type, `sapling` (the default) or `sprout`; Sprout addresses are deprecated on Verus and `z_sendmany` refuses to send to them, so use Sapling.
 
 > **Important limitation:** Z-addresses can only hold the **native blockchain currency** (e.g., VRSC on the Verus chain). Tokens and basket currencies cannot be held in shielded addresses.
 
@@ -55,9 +55,9 @@ This returns an **operation ID** (e.g., `opid-abc123`). Check its status:
 
 ### Shield Mining/Staking Rewards
 
-> **Note:** As of block **800,200** on mainnet, coinbase shielding is **no longer required** before spending mining/staking rewards. Prior to this block, coinbase outputs had to be shielded (sent to a z-address and back) before they could be spent transparently.
+> **Note:** Coinbase shielding is **no longer required** before spending mining/staking rewards. Coinbase outputs created from block **800,200** on mainnet can be spent transparently, and for older coinbase outputs the rule stopped being enforced at block 1,053,660. `z_shieldcoinbase` is deprecated and not necessary on Verus.
 
-Miners can shield coinbase rewards directly:
+Miners can still shield coinbase rewards directly:
 
 ```bash
 ./verus z_shieldcoinbase "RYourMiningAddress" "zsYourShieldedAddress"
@@ -74,10 +74,10 @@ Or shield from all transparent addresses:
 For maximum privacy, send from a shielded address to another shielded address:
 
 ```bash
-./verus z_sendmany "zsYourShieldedAddress" '[{"address":"zsRecipientAddress","amount":5.0,"memo":"encrypted memo here"}]'
+./verus z_sendmany "zsYourShieldedAddress" '[{"address":"zsRecipientAddress","amount":5.0,"memo":"68656c6c6f"}]'
 ```
 
-The optional `memo` field lets you include an encrypted message (up to 512 bytes) visible only to the recipient.
+The optional `memo` field lets you include an encrypted message (up to 512 bytes) visible only to the recipient. In `z_sendmany` the memo must be given as a **hexadecimal string** (above, `68656c6c6f` is "hello"); plain text is rejected with "expected memo data in hexadecimal format", and a memo longer than 512 bytes (1,024 hex characters) is rejected as too large. A memo can only be attached to a z-address destination.
 
 ### Check Shielded Balances
 
@@ -122,10 +122,10 @@ After importing, the wallet rescans the blockchain to find matching transactions
 VerusIDs can have encryption addresses for receiving encrypted messages:
 
 ```bash
-./verus z_getencryptionaddress "zsYourShieldedAddress"
+./verus z_getencryptionaddress '{"address":"zsYourShieldedAddress","fromid":"bob@","toid":"alice@"}'
 ```
 
-This is used in protocol-level encrypted messaging between VerusIDs.
+The argument is a JSON object: `address` (a z-address in your wallet, or alternatively `seed` / `rootkey`), optional `fromid` and `toid` (the key is specific to that pair of identities), and optional `returnsecret`. It returns the encryption address together with its extended viewing key and incoming viewing key. This is used in protocol-level encrypted messaging between VerusIDs.
 
 ## Privacy Best Practices
 
@@ -135,7 +135,7 @@ This is used in protocol-level encrypted messaging between VerusIDs.
 - **Shield all at once** rather than in recognizable amounts
 - **Wait between shielding and spending** to break timing correlation
 - **Use unique shielded addresses** for different purposes
-- **Shield mining rewards** with `z_shieldcoinbase` before spending
+- **Shield mining rewards** if you want them private (optional; `z_shieldcoinbase` is not required before spending)
 
 ### Don't ❌
 

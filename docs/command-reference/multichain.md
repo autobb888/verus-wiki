@@ -5,7 +5,9 @@ icon: terminal
 
 # Multichain Commands
 
-> **Placeholder convention:** Examples in this reference use `yourapp` as an example token/currency name, `i...` to mark a placeholder i-address (substitute the real one from `getcurrency`), and `<block-height>` for a placeholder block number. Commands shown were tested on VRSCTEST — only these project-specific values have been genericized.
+> **Placeholder convention:** Examples in this reference use `yourapp` as an example token/currency name, `i...` to mark a placeholder i-address (substitute the real one from `getcurrency`), and `<block-height>` for a placeholder block number. Output blocks were captured on VRSCTEST; only these project-specific values have been genericized. Sections whose **Tested On** note still says v1.2.14-2 were not re-run against v1.3.0.
+
+> **Status (as of v1.3.0, December 2026):** DeFi is disabled on the chain right now. A notification-oracle switch rejects every transaction that contains a cross-chain import or export. That covers defining any currency or token (including a plain centralized token), conversions, pre-conversions, minting and burning, and sending to another chain with `exportto`. `definecurrency` still builds the transaction, but broadcasting it fails with `bad-txns-failed-precheck`. Plain transfers (`sendcurrency` of the native coin to an address or identity) and all read-only commands on this page still work. Examples for the blocked features could not be re-run against v1.3.0; they are checked against the help text and source only, and they will be re-tested when DeFi is re-enabled.
 
 ---
 
@@ -18,7 +20,7 @@ icon: terminal
 **Syntax**
 
 ```bash
-addmergedblock "hexdata" ( "jsonparametersobject" )
+addmergedblock "hexdata" "name" "rpchost" rpcport "userpass"
 ```
 
 **Parameters**
@@ -26,12 +28,12 @@ addmergedblock "hexdata" ( "jsonparametersobject" )
 | # | Name | Type | Required | Description |
 |---|------|------|----------|-------------|
 | 1 | `hexdata` | string | Yes | The hex-encoded, complete, unsolved block data to add. `nTime` and `nSolution` are replaced. |
-| 2 | `name` | string | Yes | Chain name symbol |
+| 2 | `name` | string | Yes | Name of the chain to merge mine (must be a known currency or chain) |
 | 3 | `rpchost` | string | Yes | Host address for RPC connection |
 | 4 | `rpcport` | int | Yes | Port address for RPC connection |
 | 5 | `userpass` | string | Yes | Credentials for login to RPC |
 
-Parameters 2–5 are passed as a JSON object. Default action when adding would exceed available space is to replace the choice with the least ROI if the new block provides more.
+All five are required positional arguments (the daemon rejects any other count); parameters 2–5 are **not** a JSON object, although the help text's own examples show one. Default action when adding would exceed available space is to replace the choice with the least ROI if the new block provides more.
 
 **Result**
 
@@ -40,15 +42,16 @@ Parameters 2–5 are passed as a JSON object. Default action when adding would e
 | `"deserialize-invalid"` | Block could not be deserialized and was rejected as invalid |
 | `"blocksfull"` | Block did not exceed others in estimated ROI, and there was no room for an additional merge mined block |
 | `{"nextblocktime": n}` | Block has invalid time and must be remade with time returned |
+| `null` (no output) | Block was added to the merge mining queue |
 
 **Examples**
 
 ```bash
-verus addmergedblock "hexdata" '{"currencyid":"hexstring","rpchost":"127.0.0.1","rpcport":portnum}'
+verus addmergedblock "hexdata" "chainname" "127.0.0.1" portnum "rpcuser:rpcpassword"
 ```
 
 ```bash
-curl --user myusername --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"addmergedblock","params":["hexdata",{"currencyid":"hexstring","rpchost":"127.0.0.1","rpcport":portnum,"estimatedroi":0.5}]}' -H 'content-type:text/plain;' http://127.0.0.1:27486/
+curl --user rpcuser:rpcpassword --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"addmergedblock","params":["hexdata","chainname","127.0.0.1",portnum,"rpcuser:rpcpassword"]}' -H 'content-type:text/plain;' http://127.0.0.1:27486/
 ```
 
 **Common Errors**
@@ -68,6 +71,8 @@ curl --user myusername --data-binary '{"jsonrpc":"1.0","id":"curltest","method":
 - Used for merge mining operations where multiple chains share proof-of-work.
 - The daemon manages merge mining slots and automatically compares ROI to decide which blocks to keep.
 - `nTime` and `nSolution` fields in the provided block data are replaced by the daemon.
+- `rpcport` is read as a JSON number. The command-line client sends arguments that are not in its conversion table as strings, so call this method through JSON-RPC (the `curl` form above) with a numeric port.
+- Not run in the v1.3.0 audit (the wrapper keeps `addmergedblock` on its never-run list): checked against the help text and `src/rpc/pbaasrpc.cpp` only.
 
 **Tested On**
 
@@ -80,7 +85,7 @@ curl --user myusername --data-binary '{"jsonrpc":"1.0","id":"curltest","method":
 
 > **Category:** Multichain | **Version:** v1.2.x+
 
-Clears the mempool of all transactions or specific cache types on this node.
+Clears this node's mempool and, depending on the argument, all or some of its internal caches.
 
 **Syntax**
 
@@ -92,7 +97,7 @@ clearrawmempool '["cachetype1","cachetype2",...]'
 
 | # | Name | Type | Required | Description |
 |---|------|------|----------|-------------|
-| 1 | `cachetypes` | array | No | Array of cache types to clear. If omitted, **all** caches are cleared. |
+| 1 | `cachetypes` | array | No | Array of cache types to clear (at most 5 entries). If omitted, **all** caches are cleared. |
 
 **Valid cache types**
 
@@ -144,7 +149,8 @@ verus -testnet clearrawmempool '["offermap"]'
 **Notes**
 
 - **Use with caution** — clearing the mempool removes unconfirmed transactions from this node's view.
-- Selective clearing using cache type filters is safer than clearing everything.
+- The array only selects which caches are cleared. The mempool itself is cleared on every successful call, with or without an array, and `[]` clears the mempool but no caches.
+- In v1.3.0 the loop over the array is bounded by the number of command arguments (one), so only the **first** entry of the array is acted on: `'["offermap","evidence"]'` clears the offer map cache only. An unknown first entry is rejected; unknown later entries are not read. Source only.
 - Useful for troubleshooting stuck transactions or clearing stale cross-chain data.
 - Only affects the local node's mempool; does not affect other nodes on the network.
 - Transactions will be re-received from peers if they are still valid.
@@ -152,6 +158,7 @@ verus -testnet clearrawmempool '["offermap"]'
 **Tested On**
 
 - **VRSCTEST** v1.2.14-2, block height 926990
+- Not run in the v1.3.0 audit (the wrapper keeps `clearrawmempool` on its never-run list: it would drop the owner's mempool). Checked against the help text and `src/rpc/blockchain.cpp:722-790`.
 
 ---
 
@@ -159,7 +166,9 @@ verus -testnet clearrawmempool '["offermap"]'
 
 > **Category:** Multichain | **Version:** v1.2.x+
 
-Defines a new blockchain currency, either as an independent PBaaS blockchain or as a token on this blockchain.
+Defines a new blockchain currency, either as an independent PBaaS blockchain or as a token on this blockchain. It also spends the identity the currency is named after and marks it as having an active currency.
+
+> **Status (as of v1.3.0, December 2026):** `definecurrency` only builds and signs the transaction; nothing is broadcast until you pass the returned `hex` to `sendrawtransaction`. With DeFi disabled on the chain, that broadcast is rejected (`bad-txns-failed-precheck`; the daemon log says "All DeFi functions temporarily disabled for security alert by notification oracle"). This was observed for a plain centralized token (`options` 32, `proofprotocol` 2) on VRSCTEST, so it affects every currency definition, not only baskets. The examples below are checked against the help text and source only.
 
 **Syntax**
 ```bash
@@ -171,50 +180,55 @@ The primary argument is a JSON object with the currency definition:
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| name | string | ✅ | Name of existing identity (must have no active currency) |
-| options | int | optional | Bitfield: 0x1=FRACTIONAL, 0x2=IDRESTRICTED, 0x4=IDSTAKING, 0x8=IDREFERRALS, 0x10=IDREFERRALSREQUIRED, 0x20=TOKEN, 0x100=IS_PBAAS_CHAIN |
-| idregistrationfees | number | ✅ | Price of an identity in native currency |
-| idreferrallevels | int | ✅ | How many levels ID referrals go back in reward |
-| notarizationreward | number | ✅ | Default VRSC notarization reward total for first billing period |
-| proofprotocol | int | optional | 1=PROOF_PBAASMMR (decentralized), 2=PROOF_CHAINID (centralized mint/burn), 3=PROOF_ETHNOTARIZATION |
-| notarizationprotocol | int | optional | 1=PBAASMMR, 2=CHAINID (sole notary), 3=ETHNOTARIZATION |
-| startblock | int | optional | Block that must be notarized into block 1 of PBaaS chain |
-| endblock | int | optional | Block after which currency life ends (0 = no end) |
-| currencies | array | optional | Reserve currencies backing this chain |
-| weights | array | optional | Weight of each reserve currency (for fractional) |
+| name | string | ✅ | Name of an existing identity that has no active or pending currency. The identity must be rooted on this chain and the wallet must be able to sign for it |
+| options | int | optional | Bitfield (default 0 when omitted, which is a plain, non-fractional currency): 0x1=FRACTIONAL, 0x2=IDRESTRICTED, 0x4=IDSTAKING, 0x8=IDREFERRALS, 0x10=IDREFERRALSREQUIRED, 0x20=TOKEN, 0x100=IS_PBAAS_CHAIN. The help text lists 0x40 as reserved; the source also defines 0x80 (gateway), 0x200 (gateway converter), 0x400 (gateway name controller), 0x800 (NFT token) and 0x1000 (no IDs) |
+| idregistrationfees | number | help: required | Price of an identity in this currency's namespace. The help text marks it required; the source falls back to 100 when it is omitted |
+| idreferrallevels | int | help: required | How many levels ID referrals go back in reward. The help text marks it required; the source falls back to 3 when it is omitted |
+| idimportfees | number | optional | Fee to import an identity into this currency's system (not in the help text, read by the source; default 0.02) |
+| proofprotocol | int | optional | Default 1. 1=PROOF_PBAASMMR (decentralized, Verus MMR proof), 2=PROOF_CHAINID (centralized: the identity holder can mint, burn and change weights; not valid for a PBaaS chain), 3=PROOF_ETHNOTARIZATION |
+| notarizationprotocol | int | optional | Default 1. In the source: 1=auto-notarization, 2=confirmation by the listed notaries, 3=the chain identity is the sole notary. The help text's wording (PBAASMMR / CHAINID / ETHNOTARIZATION) is out of date |
+| startblock | int | optional | Block that must be notarized into block 1 of a PBaaS chain. The daemon never uses a value lower than `expiryheight` (default current height + 20) |
+| endblock | int | optional | Block after which the currency's life ends (0 = no end). If set, it must be at least 480 blocks after the start block |
+| currencies | array | optional | Reserve currencies backing this currency. A fractional currency needs at least one, must include this chain's native coin, and can have up to 20 reserves in v1.3.0 (10 before; the release notes say the 20-reserve limit is for new definitions after the cleanup window closes on 2026-12-18) |
+| weights | array | optional | Weight of each reserve currency (for fractional). Weights are relative: the daemon normalizes them to a total of 100%. No reserve may fall below 5%, before, during or after launch |
 | conversions | array | optional | Pre-launch conversion ratio overrides |
 | minpreconversion | array | optional | Minimum in each currency to launch |
 | maxpreconversion | array | optional | Maximum in each currency allowed |
-| initialcontributions | array | optional | Initial contribution in each currency |
-| initialsupply | number | required (fractional) | Supply after conversion of contributions |
+| initialcontributions | array | optional | Initial contribution in each currency. A fractional currency needs one entry for every reserve |
+| initialsupply | number | required (fractional) | Supply after conversion of contributions, before preallocation. Must be non-zero for a fractional currency |
 | prelaunchdiscount | number | optional | Discount on final price at launch for <100% fractional |
 | prelaunchcarveout | number | optional | % of pre-converted amounts from reserves |
 | preallocations | array | optional | `[{"identity":amount},...]` pre-allocated amounts |
-| gatewayconvertername | string | optional | Name of co-launched gateway converter (PBaaS only) |
-| blocktime | int | optional | Target seconds between blocks (default: 60) |
-| powaveragingwindow | int | optional | Blocks to look back for DAA (default: 45) |
-| notarizationperiod | int | optional | Min blocks between notarizations (default: 10 min) |
-| eras | array | optional | Up to 3 eras: `[{"reward":n,"decay":n,"halving":n,"eraend":n},...]` |
-| nodes | array | optional | Up to 5 nodes: `[{"networkaddress":"ip:port","nodeidentity":"name@"},...]` |
+| gatewayconvertername | string | optional | Name of co-launched gateway converter (PBaaS chain or gateway only) |
+| blocktime | int | optional | Target seconds between blocks (default: 60; allowed 10 to 120). Only read when `eras` is given |
+| powaveragingwindow | int | optional | Blocks to look back for DAA (default: 45; allowed 20 to 180). Only read when `eras` is given |
+| notarizationperiod | int | optional | Minimum number of blocks between notarizations (default: the number of blocks in 10 minutes, so 10 at a 60-second block time; minimum 5). Only read when `eras` is given |
+| eras | array | optional | Up to 3 eras: `[{"reward":n,"decay":n,"halving":n,"eraend":n},...]`. Needed for a PBaaS chain; a token must not have them |
+| nodes | array | optional | Up to 5 nodes: `[{"networkaddress":"ip:port","nodeidentity":"name@"},...]`. Required for a PBaaS chain |
 | notaries | array | optional | List of notary identities for PBaaS chains: `["identity",...]` |
-| minnotariesconfirm | int | optional | Minimum unique notary signatures required for auto-notarization |
+| minnotariesconfirm | int | optional | Minimum unique notary signatures required for auto-notarization (only read when `notaries` is given) |
 | expiryheight | int | optional | Block height at which the definition transaction expires (default: current height + 20) |
+
+Up to 14 definition objects can be passed: the first defines the currency, and the following ones define a gateway converter or reserve currencies that have to be created with it.
+
+Fees: registering a currency costs 200 and launching a PBaaS chain costs 10,000, in the native coin (identical on VRSC and VRSCTEST). The cost is paid from funds held by the identity being turned into a currency, not from the wallet; with too little the command fails with "Insufficient funds held by <name> identity."
 
 **Result**
 ```json
 {
-  "txid": "transactionid",
-  "tx": "json",
-  "hex": "data"
+  "tx": { "txid": "transactionid", "...": "decoded transaction" },
+  "hex": "signed raw transaction"
 }
 ```
+
+There is no top-level `txid`: the id is `tx.txid`. The transaction is signed but **not** broadcast; send it with `sendrawtransaction "<hex>"`. (The help text shows `txid`, `tx` and `hex` as three top-level fields; the live v1.3.0 result has only `tx` and `hex`.)
 
 **Examples**
 
 **Simple Token Definition (reference: yourapp)**
-The `yourapp` token on VRSCTEST was defined with these characteristics:
+A token like `yourapp` was defined on VRSCTEST with these characteristics (before DeFi was disabled; it cannot be defined or broadcast right now):
 ```bash
-## Example definition (DO NOT run — creates real currency):
+## Example definition (builds a transaction; broadcasting it is currently rejected):
 ./verus -testnet definecurrency '{
   "name": "yourapp",
   "options": 32,
@@ -224,7 +238,7 @@ The `yourapp` token on VRSCTEST was defined with these characteristics:
   "preallocations": [{"myid@": 200}]
 }'
 
-## Result: yourapp token created at block <block-height>
+## Result when DeFi is enabled: token created once the returned hex is broadcast and mined
 ## currencyid: i...
 ## proofprotocol 2 = centralized (ID holder can mint/burn)
 ## options 32 (0x20) = TOKEN
@@ -253,9 +267,8 @@ The `yourapp` token on VRSCTEST was defined with these characteristics:
   "options": 264,
   "idregistrationfees": 100,
   "idreferrallevels": 3,
-  "notarizationreward": 0.0001,
   "eras": [{"reward": 600000000, "halving": 1051924, "eraend": 0}],
-  "nodes": [{"networkaddress": "1.2.3.4:12345", "nodeidentity": "mynode@"}],
+  "nodes": [{"networkaddress": "203.0.113.4:12345", "nodeidentity": "mynode@"}],
   "blocktime": 60
 }'
 ## options 264 = IS_PBAAS_CHAIN (256) + IDREFERRALS (8)
@@ -263,7 +276,7 @@ The `yourapp` token on VRSCTEST was defined with these characteristics:
 
 **RPC (curl)**
 ```bash
-curl --user rpcuser:pass... --data-binary \
+curl --user rpcuser:rpcpassword --data-binary \
   '{"jsonrpc":"1.0","id":"curltest","method":"definecurrency","params":[{"name":"tokenname","options":32,"proofprotocol":2,"idregistrationfees":0.01,"idreferrallevels":0}]}' \
   -H 'content-type: text/plain;' http://127.0.0.1:18843/
 ```
@@ -277,10 +290,13 @@ curl --user rpcuser:pass... --data-binary \
 **Common Errors**
 | Error | Cause | Solution |
 |-------|-------|---------|
-| `Identity not found` | Named identity doesn't exist | Create the identity first with `registernamecommitment` + `registeridentity` |
-| `Currency already defined` | Identity already has an active currency | Use a different identity name |
-| `Insufficient funds` | Not enough VRSC to pay definition fee | Ensure identity has funds (200 VRSCTEST for currency, 10000 for PBaaS) |
-| `Invalid currency definition` | Missing required fields or invalid options | Check all required fields are present |
+| `Cannot sign for ID <name>` | The wallet cannot sign for the identity the currency is named after, or it does not exist in the wallet | Create the identity first with `registernamecommitment` + `registeridentity`, and run this in the wallet that controls it |
+| `ID <name> not found, is revoked, or already has an active currency defined` | Identity missing, revoked, or already has a currency | Use a different identity name |
+| `<name> currency already defined. see help.` | A currency with that name already exists | Use a different name |
+| `Insufficient funds held by <name> identity.` | The identity itself does not hold enough to pay the definition fee and any launch funds (the wallet's other funds are not used) | Send funds to the identity first (200 for a currency, 10000 for a PBaaS chain, plus any `initialcontributions`) |
+| `Invalid currency definition. see help.` | Missing required fields or invalid options | Check all required fields are present |
+| `Fractional currencies must not go below 5% weight of each reserve currency before, during or after launch` | A reserve's weight is under 5% once preallocations and carve-outs are counted | Adjust `weights`, `preallocations` or `prelaunchcarveout` |
+| `bad-txns-failed-precheck` when broadcasting (`sendrawtransaction`) | As of v1.3.0, December 2026: DeFi is disabled on the chain | Wait until DeFi is re-enabled |
 
 **Related Commands**
 - [getcurrency](#getcurrency) — verify the currency after creation
@@ -292,12 +308,12 @@ curl --user rpcuser:pass... --data-binary \
 - The identity named after the currency must exist and have no active currency
 - All launch funds must be available from the identity with the same name
 - Once activated, the symbol cannot be reused (even if identity is transferred/revoked) unless `endblock` is set and reached
-- Currency registration fee on VRSCTEST: 200 VRSCTEST; PBaaS chain: 10,000 VRSCTEST
+- Currency registration fee: 200 (VRSC on mainnet, VRSCTEST on testnet); PBaaS chain: 10,000. On a token definition built on VRSCTEST the identity paid 200 of the 250 it held: 100 as a reserve deposit output and 100 as fee, with 50 returned to it.
 - Options are additive bitfields: combine with OR (e.g., FRACTIONAL + TOKEN = 0x1 + 0x20 = 0x21 = 33)
 
 **Tested On**
 - VRSCTEST block height: 926963
-- Verus version: 1.2.14-2
+- Verus version: 1.2.14-2 (original examples). In the v1.3.0 audit (December 2026) only the result shape and the broadcast rejection were observed live; the field table is checked against the help text and source.
 
 ---
 
@@ -306,6 +322,8 @@ curl --user rpcuser:pass... --data-binary \
 > **Category:** Multichain | **Version:** v1.2.x+
 
 Estimates conversion from one currency to another, accounting for pending conversions, fees, and slippage.
+
+> **Status (as of v1.3.0, December 2026):** This command is read-only and still answers on both VRSCTEST and mainnet (for example for the `Bridge.vETH` basket). An estimate is not proof that conversions are being mined: with DeFi disabled on the chain, a conversion transaction (`sendcurrency` with `convertto`, `via` or `preconvert`) is rejected. See the status note at the top of this page.
 
 **Syntax**
 ```bash
@@ -330,60 +348,101 @@ Multiple conversions can be passed as an array for batch estimation through one 
   "inputcurrencyid": "i-address",
   "netinputamount": 99.95,
   "outputcurrencyid": "i-address",
-  "estimatedcurrencyout": 568.27,
+  "estimatedcurrencyout": 596.47,
   "estimatedcurrencystate": { ... }
 }
 ```
+
+If an array was passed, the first four fields are returned once per input inside an array named `conversions` (same order as the input), next to a single `estimatedcurrencystate` for the basket after all of them.
 
 **Examples**
 
 **Convert VRSCTEST → VRSC-USD (reserve → fractional)**
 ```bash
 ./verus -testnet estimateconversion '{"currency":"VRSCTEST","convertto":"VRSC-USD","amount":10}'
-## Actual Output (tested on VRSCTEST)
+## Actual Output (tested on VRSCTEST, v1.3.0; `currencies` shortened)
 {
   "inputcurrencyid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
   "netinputamount": 9.99750000,
   "outputcurrencyid": "i4QdaEnkSxkAK4FRhRJcq7V7WgRN2XhzMD",
-  "estimatedcurrencyout": 53.30897428,
+  "estimatedcurrencyout": 54.61515097,
   "estimatedcurrencystate": {
     "flags": 49,
+    "version": 1,
     "currencyid": "i4QdaEnkSxkAK4FRhRJcq7V7WgRN2XhzMD",
     "reservecurrencies": [
       {
         "currencyid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
         "weight": 0.50000000,
-        "reserves": 189111.88850281,
-        "priceinreserve": 0.18754127
+        "reserves": 185039.57528116,
+        "priceinreserve": 0.18305607
       },
       {
         "currencyid": "iFawzbS99RqGs7J2TNxME1TmmayBGuRkA2",
         "weight": 0.50000000,
-        "reserves": 1075715.34495600,
-        "priceinreserve": 1.06678128
+        "reserves": 1104793.12760921,
+        "priceinreserve": 1.09295046
       }
     ],
-    "supply": 2016749.56340113
+    "initialsupply": 2000000.00000000,
+    "emitted": 0.00000000,
+    "supply": 2021670.99361930,
+    "currencies": { ... },
+    "primarycurrencyfees": 0.00000000,
+    "primarycurrencyconversionfees": 0.00000000,
+    "primarycurrencyout": 54.61515097,
+    "preconvertedout": 0.00000000
   }
 }
+## 10 VRSCTEST in, 9.9975 net after the 0.025% conversion fee
 ```
 
 **Convert Between Reserves via Basket (VRSCTEST → USD via VRSC-USD)**
 ```bash
 ./verus -testnet estimateconversion '{"currency":"VRSCTEST","convertto":"USD","via":"VRSC-USD","amount":100}'
-## Actual Output (tested on VRSCTEST)
+## Actual Output (tested on VRSCTEST, v1.3.0; `reservecurrencies` and `currencies` shortened)
 {
   "inputcurrencyid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
-  "netinputamount": 99.95000000,
+  "netinputamount": 99.95,
   "outputcurrencyid": "iFawzbS99RqGs7J2TNxME1TmmayBGuRkA2",
-  "estimatedcurrencyout": 568.27012650
+  "estimatedcurrencyout": 596.46923957,
+  "estimatedcurrencystate": {
+    "flags": 49,
+    "version": 1,
+    "currencyid": "i4QdaEnkSxkAK4FRhRJcq7V7WgRN2XhzMD",
+    "...": "same fields as above, for the VRSC-USD basket"
+  }
 }
-## 100 VRSCTEST ≈ 568.27 USD (via VRSC-USD basket)
+## 100 VRSCTEST in, 99.95 net after two conversion steps (0.05% in total), about 596 USD out
+```
+
+**Several conversions through one basket (array form)**
+```bash
+./verus -testnet estimateconversion '[{"currency":"VRSCTEST","convertto":"VRSC-USD","amount":10},{"currency":"VRSCTEST","convertto":"USD","via":"VRSC-USD","amount":100}]'
+## Actual Output (tested on VRSCTEST, v1.3.0; `estimatedcurrencystate` shortened)
+{
+  "conversions": [
+    {
+      "inputcurrencyid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+      "netinputamount": 9.9975,
+      "outputcurrencyid": "i4QdaEnkSxkAK4FRhRJcq7V7WgRN2XhzMD",
+      "estimatedcurrencyout": 54.60040423
+    },
+    {
+      "inputcurrencyid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+      "netinputamount": 99.95,
+      "outputcurrencyid": "iFawzbS99RqGs7J2TNxME1TmmayBGuRkA2",
+      "estimatedcurrencyout": 596.45314184
+    }
+  ],
+  "estimatedcurrencystate": "..."
+}
+## One entry per input in "conversions" (same order), and a single "estimatedcurrencystate" for the basket after all of them
 ```
 
 **RPC (curl)**
 ```bash
-curl --user rpcuser:pass... --data-binary \
+curl --user rpcuser:rpcpassword --data-binary \
   '{"jsonrpc":"1.0","id":"curltest","method":"estimateconversion","params":[{"currency":"VRSCTEST","convertto":"VRSC-USD","amount":10}]}' \
   -H 'content-type: text/plain;' http://127.0.0.1:18843/
 ```
@@ -406,15 +465,14 @@ curl --user rpcuser:pass... --data-binary \
 - [getcurrencystate](#getcurrencystate) — check current reserve ratios
 
 **Notes**
-- Fees are ~0.025% conversion fee + 0.02% network fee (visible in `netinputamount` vs `amount`)
+- The conversion fee is 0.025% per conversion step (a protocol constant, not a per-currency setting, with a minimum of 20000 satoshis), visible in `netinputamount` vs `amount`: 0.025% for reserve ↔ basket, and 0.05% for reserve → reserve through a basket, because that is two steps. Tested as of v1.3.0, December 2026
 - The `estimatedcurrencystate` shows the projected state AFTER the conversion
 - For reserve↔reserve swaps, you MUST use `via` to specify the fractional basket
 - Direct conversion only works: reserve→fractional or fractional→reserve
 - Results are estimates; actual output depends on other pending conversions in the same block
 
 **Tested On**
-- VRSCTEST block height: 926963
-- Verus version: 1.2.14-2
+- VRSCTEST v1.3.0, block height about 1356320 (single, `via` and array forms re-run in the v1.3.0 audit; `preconvert` accepted but only meaningful before a currency's launch)
 
 ---
 
@@ -453,7 +511,8 @@ getbestproofroot '{"proofroots":[...],"lastconfirmed":n}'
 | `latestproofroot` | object | Latest valid proof root of chain |
 | `laststableproofroot` | object | Tip minus BLOCK_MATURITY or last notarized tip |
 | `lastconfirmedproofroot` | object | Last confirmed proof root |
-| `currencystates` | object | Currency states of target and published bridges |
+| `currencystates` | array | Currency states of target and published bridges |
+| `latestcurrencystates` | array | Not in the help text; returned (empty here) by v1.3.0 |
 
 **Examples**
 
@@ -463,7 +522,7 @@ getbestproofroot '{"proofroots":[...],"lastconfirmed":n}'
 verus -testnet getbestproofroot '{"proofroots":[],"lastconfirmed":0}'
 ```
 
-**Result:**
+**Result (v1.3.0, VRSCTEST):**
 
 ```json
 {
@@ -471,22 +530,41 @@ verus -testnet getbestproofroot '{"proofroots":[],"lastconfirmed":0}'
     "version": 1,
     "type": 1,
     "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
-    "height": 926990,
-    "stateroot": "b55b3de4f19296085120a0b167f04bd1e2483bc65208ac0545b872fd449521e2",
-    "blockhash": "000000018e6991fb0d5b595b7b7b8e4cb7f04a0b8b6704ecd0f063221d534bb1",
-    "power": "000000000000007cdf67b5b86988e351000000000000000000070a048434c248"
+    "height": 1356324,
+    "stateroot": "ff06925fab98b5163b257c762aa7d7a37a700135e3b77c9775d29d124dd971e7",
+    "blockhash": "046415380f8694ed943705cff6cb82ec07a4f2f1f57618d10dcd2ed07bc8139e",
+    "power": "00000000000000ae5e0a0e3447feb7c70000000000000000000be553b580055a"
   },
   "laststableproofroot": {
     "version": 1,
     "type": 1,
     "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
-    "height": 926970,
-    "stateroot": "f2ad072f1f36c4ae2aa00b99e3b813465c2a753aa5db7bcb74f4fee61185d3f6",
-    "blockhash": "000000025a722d4b3383c75413efe07e8f29c5990e7b53fee65794a41adbece2",
-    "power": "000000000000007cdecdbd910883658e000000000000000000070a000e8a52fb"
-  }
+    "height": 1205932,
+    "stateroot": "0eaad4d8a98067e5eaf9d35890d632020d9c372668b39dee454f775c364cac01",
+    "blockhash": "000000009217605c197f611315123f7524cd706719831f755e3697e57e0c99a0",
+    "power": "000000000000009dff3f12e322fff5850000000000000000000b6f3636e10eac"
+  },
+  "currencystates": [
+    {
+      "flags": 16,
+      "version": 1,
+      "currencyid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+      "launchcurrencies": [
+      ],
+      "initialsupply": 0.00000000,
+      "emitted": 0.00000000,
+      "supply": 0.00000000,
+      "primarycurrencyfees": 0.00000000,
+      "primarycurrencyconversionfees": 0.00000000,
+      "primarycurrencyout": 0.00000000,
+      "preconvertedout": 0.00000000
+    }
+  ],
+  "latestcurrencystates": []
 }
 ```
+
+With an empty `proofroots` array there is no `bestindex` and no `lastconfirmedproofroot` in the result; those appear when proof roots are supplied. `currencystates` is an array (the help text calls it an int) and `latestcurrencystates` is an additional array that the help text does not mention.
 
 **Common Errors**
 
@@ -503,12 +581,12 @@ verus -testnet getbestproofroot '{"proofroots":[],"lastconfirmed":0}'
 **Notes**
 
 - Core part of the Verus cross-chain notarization protocol.
-- The `laststableproofroot` is typically at `tip - BLOCK_MATURITY` (20 blocks) behind the latest.
+- The `laststableproofroot` is either `tip - BLOCK_MATURITY` or the last notarized or witnessed tip (help text). On VRSCTEST in December 2026 it was at height 1205932 while the tip was 1356324, so it can lag far behind the latest root; do not assume a fixed distance.
 - Proof roots contain the Merkle state root, block hash, and cumulative chain power for validation.
 
 **Tested On**
 
-- **VRSCTEST** v1.2.14-2, block height 926990
+- **VRSCTEST** v1.3.0, block height 1356324 (the empty-array example)
 
 ---
 
@@ -526,7 +604,7 @@ verus getcurrency "currencyname"
 **Parameters**
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| currencyname | string | optional | Name or i-address of the currency. Omit for current chain. Also accepts `hex:currencyidhex` format. |
+| currencyname | string | ✅ | Name or i-address of the currency (for this chain's own definition pass its name, for example `VRSCTEST`). Also accepts `hex:currencyidhex` format. The argument is required in v1.3.0: with none, the daemon answers with its help text (error -1), although that help text says "no parameter returns current chain" |
 
 **Result**
 Returns a JSON object containing the full currency definition including version, options, parent chain, system ID, launch parameters, eras, nodes, and the last confirmed currency state.
@@ -543,7 +621,7 @@ Key fields:
 **Basic Usage — Token**
 ```bash
 ./verus -testnet getcurrency yourapp
-## Actual Output (tested on VRSCTEST)
+## Actual Output (tested on VRSCTEST, v1.3.0; a centralized token, names and ids genericized)
 {
   "version": 1,
   "options": 32,
@@ -559,14 +637,38 @@ Key fields:
   "idregistrationfees": 0.01000000,
   "idreferrallevels": 0,
   "idimportfees": 0.02000000,
+  "currencyidhex": "...",
   "fullyqualifiedname": "yourapp",
+  "magicnumber": ...,
+  "definitiontxid": "<txid>",
+  "definitiontxout": 1,
+  "bestheight": <block-height>,
+  "lastconfirmedheight": <block-height>,
   "bestcurrencystate": {
     "flags": 48,
     "version": 1,
     "currencyid": "i...",
+    "launchcurrencies": [],
     "initialsupply": 0.00000000,
     "emitted": 10.00000000,
-    "supply": 210.00000000
+    "supply": 210.00000000,
+    "primarycurrencyfees": 0.00000000,
+    "primarycurrencyconversionfees": 0.00000000,
+    "primarycurrencyout": 10.00000000,
+    "preconvertedout": 0.00000000
+  },
+  "lastconfirmedcurrencystate": {
+    "flags": 48,
+    "version": 1,
+    "currencyid": "i...",
+    "launchcurrencies": [],
+    "initialsupply": 0.00000000,
+    "emitted": 10.00000000,
+    "supply": 210.00000000,
+    "primarycurrencyfees": 0.00000000,
+    "primarycurrencyconversionfees": 0.00000000,
+    "primarycurrencyout": 10.00000000,
+    "preconvertedout": 0.00000000
   }
 }
 ```
@@ -583,7 +685,7 @@ Key fields:
 
 **RPC (curl)**
 ```bash
-curl --user rpcuser:pass... --data-binary \
+curl --user rpcuser:rpcpassword --data-binary \
   '{"jsonrpc":"1.0","id":"curltest","method":"getcurrency","params":["yourapp"]}' \
   -H 'content-type: text/plain;' http://127.0.0.1:18843/
 ```
@@ -598,7 +700,8 @@ curl --user rpcuser:pass... --data-binary \
 **Common Errors**
 | Error | Cause | Solution |
 |-------|-------|---------|
-| `Currency not found` | Name/ID doesn't exist on this chain | Check spelling, ensure currency was defined on this chain |
+| `Invalid currency or currency not found` (code -8) | Name/ID doesn't exist on this chain | Check spelling, ensure currency was defined on this chain |
+| Error -1 followed by the help text | No argument was given | Pass a currency name or i-address |
 | No output | Daemon not synced | Wait for sync to complete |
 
 **Related Commands**
@@ -613,8 +716,7 @@ curl --user rpcuser:pass... --data-binary \
 - The `bestcurrencystate` shows the latest state; `lastconfirmedcurrencystate` shows last notarized state
 
 **Tested On**
-- VRSCTEST block height: 926963
-- Verus version: 1.2.14-2
+- VRSCTEST v1.3.0, block height about 1356324 (token and native-chain lookups, unknown name, no argument)
 
 ---
 
@@ -643,17 +745,23 @@ verus getcurrencyconverters '{"convertto":"name","fromcurrency":"name","amount":
 | convertto | string | ✅ | Target/destination currency |
 | fromcurrency | string/array | ✅ | Source currency name, or array of objects: `[{"currency":"name","targetprice":n}]` or `[{"currency":"name","targetprice":[n,...]}]` |
 | amount | number | optional | Amount of destination currency needed |
-| slippage | number | optional | Max slippage (0.01 = 1%, max 50000000 = 50%) |
+| slippage | number | optional | Max slippage (0.01 = 1%). Values above 0.5 (50%) are capped at 0.5; the help text writes the cap as 50000000, which is the same value in satoshis |
 
 **Result**
-Array of currency objects with their current state and last conversion amounts.
+Array of objects, one per converter. Each has the currency definition under its i-address key, plus `fullyqualifiedname`, `height` and `output` (`txid`, `voutnum`) of its last confirmed notarization, and `lastnotarization` (the notarization, including `currencystate` and `proofroots`). With the advanced form and an `amount`, each also has `targetamount` and `sourceamounts` (what must be paid in each source currency).
+
+> **Always pass `slippage` together with `amount`.** As of v1.3.0 (December 2026), a call with `amount` and no `slippage` (and no `targetprice`) may never return, and it blocks the whole node while it runs: no RPC answers and no new blocks are processed until the daemon is killed and restarted. This happened on a testnet node during this wiki's audit with `{"convertto":"USD","fromcurrency":[{"currency":"VRSCTEST"}],"amount":10}`; the same query with `"slippage":0.01` returned at once. Do not run the form without `slippage` on a node you rely on.
+
+Without `amount` or `slippage`, baskets that hold less than 1000 of the chain's native coin in reserve are left out of the result (source: `src/rpc/pbaasrpc.cpp:7280` and `:7323`; the release notes describe the same threshold).
+
+The JSON-array form shown in the help text's example (`'["currency1","currency2"]'`) fails in v1.3.0 with "Invalid first currency": pass the currencies as separate string arguments, as in the examples here.
 
 **Examples**
 
 **Find Converters for VRSCTEST**
 ```bash
 ./verus -testnet getcurrencyconverters VRSCTEST
-## Actual Output (tested on VRSCTEST, truncated)
+## Actual Output (tested on VRSCTEST, v1.3.0; 27 converters returned, first one shown and shortened)
 [
   {
     "i4QdaEnkSxkAK4FRhRJcq7V7WgRN2XhzMD": {
@@ -667,11 +775,42 @@ Array of currency objects with their current state and last conversion amounts.
       ],
       "weights": [0.50000000, 0.50000000],
       "initialsupply": 2000000.00000000,
-      "initialcontributions": [200000.00000000, 1000000.00000000]
+      "initialcontributions": [200000.00000000, 1000000.00000000],
+      ...
     },
     "fullyqualifiedname": "VRSC-USD",
-    "height": 924671,
-    ...
+    "height": 1168573,
+    "output": {
+      "txid": "<txid>",
+      "voutnum": 1
+    },
+    "lastnotarization": { ... }
+  },
+  ...
+]
+```
+
+**Converters holding both VRSCTEST and USD**
+```bash
+./verus -testnet getcurrencyconverters VRSCTEST USD
+## Returns only baskets that have both as reserves (5 on VRSCTEST at the time of the v1.3.0 audit)
+```
+
+**Advanced form: how much VRSCTEST is needed to get 10 USD**
+```bash
+./verus -testnet getcurrencyconverters '{"convertto":"USD","fromcurrency":"VRSCTEST","amount":10,"slippage":0.01}'
+## Actual Output (tested on VRSCTEST, v1.3.0; first of 5 entries, definition and notarization shortened)
+[
+  {
+    "i4QdaEnkSxkAK4FRhRJcq7V7WgRN2XhzMD": { "name": "VRSC-USD", ... },
+    "fullyqualifiedname": "VRSC-USD",
+    "height": 1168573,
+    "output": { "txid": "<txid>", "voutnum": 1 },
+    "lastnotarization": { ... },
+    "targetamount": 10.00000000,
+    "sourceamounts": {
+      "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.6756424
+    }
   },
   ...
 ]
@@ -679,7 +818,7 @@ Array of currency objects with their current state and last conversion amounts.
 
 **RPC (curl)**
 ```bash
-curl --user rpcuser:pass... --data-binary \
+curl --user rpcuser:rpcpassword --data-binary \
   '{"jsonrpc":"1.0","id":"curltest","method":"getcurrencyconverters","params":["VRSCTEST"]}' \
   -H 'content-type: text/plain;' http://127.0.0.1:18843/
 ```
@@ -703,10 +842,10 @@ curl --user rpcuser:pass... --data-binary \
 - Only returns **fractional** currencies (baskets with reserves)
 - Simple tokens like `yourapp` won't appear (they have no reserves)
 - The advanced JSON form with `slippage` filters converters that can satisfy the trade within tolerance
+- The array-of-objects form of `fromcurrency` (`[{"currency":"name","targetprice":n}]`) is not verified against v1.3.0: the audit's attempt to run it did not return. Test it on a node you can afford to restart before relying on it; a plain currency name for `fromcurrency` was verified
 
 **Tested On**
-- VRSCTEST block height: 926963
-- Verus version: 1.2.14-2
+- VRSCTEST v1.3.0, block height about 1356324 (simple form with one and two currencies, advanced form with a single `fromcurrency`)
 
 ---
 
@@ -726,7 +865,7 @@ verus getcurrencystate "currencynameorid" ("n") ("conversiondatacurrency")
 |------|------|----------|-------------|
 | currencynameorid | string | ✅ | Name or i-address of currency |
 | n | int/string | optional | Height or range: `"n"`, `"m,n"` (range), or `"m,n,o"` (range with step). Default: latest. |
-| conversiondatacurrency | string | optional | If present, returns market data with volumes denominated in this currency |
+| conversiondatacurrency | string | optional | If present, returns market data with volumes denominated in this currency. It must be one of the basket's reserves or the basket itself, and the currency must run on this chain |
 
 **Result**
 Array of objects, each containing `height`, `blocktime`, `currencystate`, and optionally `conversiondata` with OHLCV-style volume pairs.
@@ -778,7 +917,7 @@ Array of objects, each containing `height`, `blocktime`, `currencystate`, and op
 
 **RPC (curl)**
 ```bash
-curl --user rpcuser:pass... --data-binary \
+curl --user rpcuser:rpcpassword --data-binary \
   '{"jsonrpc":"1.0","id":"curltest","method":"getcurrencystate","params":["yourapp"]}' \
   -H 'content-type: text/plain;' http://127.0.0.1:18843/
 ```
@@ -804,6 +943,8 @@ curl --user rpcuser:pass... --data-binary \
 - For fractional currencies, the state includes `reservecurrencies` with weights, reserves, and prices
 - The `flags` field indicates currency state: launched, prelaunch, refunding, etc.
 - Using a range with step is efficient for building historical charts
+- For `"m,n"` without a step, the daemon picks a power-of-ten step so that about 100 states at most are returned; a range with too many entries, or a market-data range longer than `-maximumimportrange`, is rejected (source: `src/rpc/pbaasrpc.cpp:13192`, `:13237`, `:13246`)
+- The examples in this section were not re-run in the v1.3.0 audit (the daemon stopped answering during the run); the arguments are checked against the help text and source
 
 **Tested On**
 - VRSCTEST block height: 926963
@@ -825,7 +966,7 @@ verus getcurrencytrust '["currencyid",...]'
 **Parameters**
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| currencyids | array | optional | Array of currency i-addresses to query. Omit or `[]` for all rated currencies. |
+| currencyids | array | ✅ (see note) | Array of currency i-addresses to query. Pass `'[]'` for all rated currencies. The help text marks the argument optional, but the v1.3.0 source requires exactly one argument (`src/rpc/pbaasrpc.cpp:18537`) |
 
 **Result**
 ```json
@@ -844,9 +985,9 @@ Trust modes:
 
 **Get All Trust Ratings**
 ```bash
-./verus -testnet getcurrencytrust
-## Actual Output (tested on VRSCTEST — no ratings set):
-## (empty response — no trust ratings configured)
+./verus -testnet getcurrencytrust '[]'
+## Returns an object with `setratings` (an empty object when no ratings are set) and `currencytrustmode`
+## (source only; not re-run in the v1.3.0 audit)
 ```
 
 **Query Specific Currency**
@@ -857,8 +998,8 @@ Trust modes:
 
 **RPC (curl)**
 ```bash
-curl --user rpcuser:pass... --data-binary \
-  '{"jsonrpc":"1.0","id":"curltest","method":"getcurrencytrust","params":[]}' \
+curl --user rpcuser:rpcpassword --data-binary \
+  '{"jsonrpc":"1.0","id":"curltest","method":"getcurrencytrust","params":[[]]}' \
   -H 'content-type: text/plain;' http://127.0.0.1:18843/
 ```
 
@@ -869,7 +1010,8 @@ curl --user rpcuser:pass... --data-binary \
 **Common Errors**
 | Error | Cause | Solution |
 |-------|-------|---------|
-| Empty response | No trust ratings configured | This is normal — default is trust mode 0 (no filtering) |
+| Error -1 followed by the help text | No argument was given | Pass `'[]'` or an array of currency ids |
+| `setratings` is `{}` | No trust ratings configured | This is normal — default is trust mode 0 (no filtering) |
 
 **Related Commands**
 - [setcurrencytrust](#setcurrencytrust) — modify trust ratings
@@ -891,6 +1033,8 @@ curl --user rpcuser:pass... --data-binary \
 > **Category:** Multichain | **Version:** v1.2.x+
 
 Returns export transfers to the specified currency/chain within an optional block height range.
+
+> **Status (as of v1.3.0, December 2026):** this command is read-only and works. New cross-chain exports (including currency launches and conversions) are rejected while DeFi is disabled on the chain.
 
 **Syntax**
 ```bash
@@ -947,7 +1091,7 @@ Array of export objects containing height, txid, export info (source/destination
 
 **RPC (curl)**
 ```bash
-curl --user rpcuser:pass... --data-binary \
+curl --user rpcuser:rpcpassword --data-binary \
   '{"jsonrpc":"1.0","id":"curltest","method":"getexports","params":["yourapp"]}' \
   -H 'content-type: text/plain;' http://127.0.0.1:18843/
 ```
@@ -994,7 +1138,7 @@ verus getimports "chainname" (startheight) (endheight)
 **Parameters**
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| chainname | string | optional | Name or i-address of the chain. Omit for current chain. |
+| chainname | string | ✅ | Name or i-address of the chain. The help text says omitting it returns the current chain, but the v1.3.0 source requires at least one argument (`src/rpc/pbaasrpc.cpp:3710`), so pass the chain name, for example `VRSCTEST` |
 | startheight | int | optional | Start height (default: 0) |
 | endheight | int | optional | End height (default: 0 = latest) |
 
@@ -1040,7 +1184,7 @@ Array of import objects containing import height, txid, import details (source s
 
 **RPC (curl)**
 ```bash
-curl --user rpcuser:pass... --data-binary \
+curl --user rpcuser:rpcpassword --data-binary \
   '{"jsonrpc":"1.0","id":"curltest","method":"getimports","params":["VRSCTEST"]}' \
   -H 'content-type: text/plain;' http://127.0.0.1:18843/
 ```
@@ -1131,7 +1275,7 @@ verus getinitialcurrencystate "name"
 
 **RPC (curl)**
 ```bash
-curl --user rpcuser:pass... --data-binary \
+curl --user rpcuser:rpcpassword --data-binary \
   '{"jsonrpc":"1.0","id":"curltest","method":"getinitialcurrencystate","params":["yourapp"]}' \
   -H 'content-type: text/plain;' http://127.0.0.1:18843/
 ```
@@ -1235,6 +1379,8 @@ error message: Invalid chain name or chain ID
 
 Returns the launch notarization data and partial transaction proof for a currency's launch.
 
+> **Status (as of v1.3.0, December 2026):** this command only reads existing launches. No new currency can be launched while DeFi is disabled on the chain (see `definecurrency`).
+
 **Syntax**
 ```bash
 verus getlaunchinfo "currencyid"
@@ -1249,13 +1395,19 @@ verus getlaunchinfo "currencyid"
 ```json
 {
   "currencydefinition": {},
-  "txid": "hexstr",
-  "voutnum": n,
-  "transactionproof": {},
+  "notarizationtxid": "hexstr",
+  "notarizationvoutnum": n,
+  "notarizationproof": {},
+  "exporttxid": "hexstr",
+  "exportvoutnum": n,
+  "exportproof": {},
+  "exporttransfers": [],
   "launchnotarization": {},
   "notarynotarization": {}
 }
 ```
+
+The help text lists `txid`, `voutnum` and `transactionproof` instead of the `notarization…` and `export…` fields above; the field names here are the ones the v1.3.0 source builds (`src/rpc/pbaasrpc.cpp:5225-5241`). `exporttransfers` is only present when the launch export contains transfers. Source only: not re-run in the v1.3.0 audit.
 
 **Examples**
 
@@ -1275,7 +1427,7 @@ verus getlaunchinfo "currencyid"
 
 **RPC (curl)**
 ```bash
-curl --user rpcuser:pass... --data-binary \
+curl --user rpcuser:rpcpassword --data-binary \
   '{"jsonrpc":"1.0","id":"curltest","method":"getlaunchinfo","params":["VRSC-USD"]}' \
   -H 'content-type: text/plain;' http://127.0.0.1:18843/
 ```
@@ -1289,7 +1441,8 @@ curl --user rpcuser:pass... --data-binary \
 | Error | Cause | Solution |
 |-------|-------|---------|
 | `No valid export found` | Currency launched without exports (e.g., simple tokens) or hasn't launched yet | Only currencies with pre-conversion/launch exports have launch info |
-| `Currency not found` | Invalid name/ID | Check with `getcurrency` |
+| `Invalid currencyid or name` | Invalid name/ID | Check with `getcurrency` |
+| `Valid notarization not found` | No launch notarization exists for the currency | Check the currency has launched |
 
 **Related Commands**
 - [getinitialcurrencystate](#getinitialcurrencystate) — initial state at launch
@@ -1511,7 +1664,7 @@ verus getpendingtransfers "chainname"
 **Parameters**
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| chainname | string | optional | Name or i-address of the chain. Omit for current chain. |
+| chainname | string | ✅ | Name or i-address of the chain. The help text says omitting it returns the current chain, but the v1.3.0 source requires exactly one argument (`src/rpc/pbaasrpc.cpp:3265`) |
 
 **Result**
 Array of pending transfer objects, or empty if no transfers are pending.
@@ -1533,7 +1686,7 @@ Array of pending transfer objects, or empty if no transfers are pending.
 
 **RPC (curl)**
 ```bash
-curl --user rpcuser:pass... --data-binary \
+curl --user rpcuser:rpcpassword --data-binary \
   '{"jsonrpc":"1.0","id":"curltest","method":"getpendingtransfers","params":["VRSCTEST"]}' \
   -H 'content-type: text/plain;' http://127.0.0.1:18843/
 ```
@@ -1619,7 +1772,7 @@ verus getreservedeposits "currencyname" (returnutxos)
 
 **RPC (curl)**
 ```bash
-curl --user rpcuser:pass... --data-binary \
+curl --user rpcuser:rpcpassword --data-binary \
   '{"jsonrpc":"1.0","id":"curltest","method":"getreservedeposits","params":["VRSC-USD"]}' \
   -H 'content-type: text/plain;' http://127.0.0.1:18843/
 ```
@@ -1803,7 +1956,7 @@ Array of currency objects, each containing `currencydefinition`, `bestheight`, `
 
 **RPC (curl)**
 ```bash
-curl --user rpcuser:pass... --data-binary \
+curl --user rpcuser:rpcpassword --data-binary \
   '{"jsonrpc":"1.0","id":"curltest","method":"listcurrencies","params":[]}' \
   -H 'content-type: text/plain;' http://127.0.0.1:18843/
 ```
@@ -1839,6 +1992,8 @@ curl --user rpcuser:pass... --data-binary \
 ## refundfailedlaunch
 
 > **Category:** Multichain | **Version:** v1.2.x+
+
+> **Not available in v1.3.0:** the v1.3.0 daemon has no `refundfailedlaunch` command (`help refundfailedlaunch` answers `unknown command: refundfailedlaunch`). The description and output below are from an earlier release and cannot be reproduced on v1.3.0. In v1.3.0 a launch that misses its minimum is refunded by the protocol itself; there is no separate command to call.
 
 Refunds any funds sent to a chain if they are eligible for refund after a failed currency launch.
 
@@ -1907,6 +2062,8 @@ error message: Cannot refund the specified chain
 
 The most versatile command in Verus — sends, converts, bridges, mints, and burns currency in a single operation.
 
+> **Status (as of v1.3.0, December 2026):** Only plain transfers work right now: `sendcurrency` of the native coin or of an existing token to an address or identity. DeFi is disabled on the chain, so any output that converts (`convertto`, `via`, `preconvert`), mints or burns (`mintnew`, `burn`), or goes to another system (`exportto`, `exportid`, `exportcurrency`) is rejected when the transaction is broadcast. The examples for those are checked against the help text and source only, and will be re-tested when DeFi is re-enabled.
+
 **Syntax**
 ```bash
 verus sendcurrency "fromaddress" '[{"address":"dest","amount":n,...},...]' (minconfs) (feeamount) (returntxtemplate)
@@ -1915,11 +2072,11 @@ verus sendcurrency "fromaddress" '[{"address":"dest","amount":n,...},...]' (minc
 **Parameters**
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| fromaddress | string | ✅ | Source address. Wildcards: `"*"` (any), `"R*"` (transparent only), `"i*"` (identity only) |
+| fromaddress | string | ✅ | Source: a transparent address, a VerusID, or a Sapling z-address, or one of three wildcards. `"*"` means any transparent funds in the wallet (every R-address and every identity the wallet can spend for; never shielded funds), `"R*"` means R-addresses only, `"i*"` means identities only. Naming one address or identity takes funds from that source only |
 | outputs | array | ✅ | Array of output objects (see below) |
-| minconfs | int | optional | Minimum confirmations for source UTXOs (default: 1) |
-| feeamount | number | optional | Custom fee amount instead of default miner fee |
-| returntxtemplate | bool | optional | If true, returns unsigned tx template instead of broadcasting |
+| minconfs | int | optional | Minimum confirmations for source UTXOs. The help text says the default is 1; the v1.3.0 source starts from 0 and only raises it to 1 for a z-address source |
+| feeamount | number | optional | Custom fee amount instead of the default fee (the minimum relay fee for the outputs). Only the string `"-0"` requests a zero fee; the number 0 means "use the default" |
+| returntxtemplate | bool | optional | If true, returns a transaction template (the outputs with no inputs) instead of broadcasting (default: false) |
 
 **Output Object Fields**
 | Name | Type | Required | Description |
@@ -1931,7 +2088,7 @@ verus sendcurrency "fromaddress" '[{"address":"dest","amount":n,...},...]' (minc
 | via | string | optional | Fractional basket to route reserve↔reserve conversions through |
 | exportto | string | optional | Chain/system to export to (cross-chain send) |
 | feecurrency | string | optional | Currency to pay fees in |
-| refundto | string | optional | Refund address for failed pre-conversions |
+| refundto | string | optional | Refund address for failed pre-conversions (default: `fromaddress` if it is a single transparent address, then `-defaultid`, then the destination address) |
 | memo | string | optional | Message for z-address destinations |
 | preconvert | bool | optional | Convert before currency launch (default: false) |
 | burn | bool | optional | Destroy tokens (subtract from supply, token only) |
@@ -1945,20 +2102,25 @@ verus sendcurrency "fromaddress" '[{"address":"dest","amount":n,...},...]' (minc
 ```
 "operation-id"   (string) if returntxtemplate is false
 ```
+The result is an operation id (`opid-…`), not a transaction id: query `z_getoperationstatus` for the txid once the operation has run.
+
 Or if `returntxtemplate` is true:
 ```json
 {
   "outputtotals": { "currencyid": amount },
+  "feeamount": 0.0001,
   "hextx": "hexstring"
 }
 ```
+`hextx` is replaced by `hextxwithoutz` when one of the outputs goes to a z-address. (`feeamount` is returned by the daemon but is not in the help text.)
 
 **Examples**
 
 **Simple Send**
 ```bash
 ./verus -testnet sendcurrency "*" '[{"address":"myid@","amount":1}]'
-## Sends 1 VRSCTEST from any wallet address to myid@
+## Sends 1 VRSCTEST to myid@, taken from any transparent funds in the wallet ("*", see fromaddress).
+## To spend from one address only, put that R-address or identity instead of "*".
 ```
 
 **Send a Token**
@@ -1968,6 +2130,8 @@ Or if `returntxtemplate` is true:
 ```
 
 **Convert VRSCTEST → VRSC-USD**
+
+*As of v1.3.0, December 2026: conversions are rejected while DeFi is disabled on the chain.*
 ```bash
 ./verus -testnet sendcurrency "*" '[{
   "address":"myid@",
@@ -1979,6 +2143,8 @@ Or if `returntxtemplate` is true:
 ```
 
 **Convert Between Reserves (VRSCTEST → USD via basket)**
+
+*As of v1.3.0, December 2026: conversions are rejected while DeFi is disabled on the chain.*
 ```bash
 ./verus -testnet sendcurrency "*" '[{
   "address":"myid@",
@@ -1991,6 +2157,8 @@ Or if `returntxtemplate` is true:
 ```
 
 **Cross-Chain Export**
+
+*As of v1.3.0, December 2026: exports to another system are rejected while DeFi is disabled on the chain, and the Ethereum bridge contract upgrade has not been voted yet.*
 ```bash
 ./verus -testnet sendcurrency "*" '[{
   "address":"myid@",
@@ -2003,6 +2171,8 @@ Or if `returntxtemplate` is true:
 ```
 
 **Mint New Tokens (Centralized Currency)**
+
+*As of v1.3.0, December 2026: no new token can be defined while DeFi is disabled, and minting is rejected with it.*
 ```bash
 ./verus -testnet sendcurrency "yourapp@" '[{
   "address":"myid@",
@@ -2014,6 +2184,8 @@ Or if `returntxtemplate` is true:
 ```
 
 **Burn Tokens**
+
+*As of v1.3.0, December 2026: burning is rejected while DeFi is disabled on the chain.*
 ```bash
 ./verus -testnet sendcurrency "*" '[{
   "address":"myid@",
@@ -2026,7 +2198,7 @@ Or if `returntxtemplate` is true:
 
 **RPC (curl)**
 ```bash
-curl --user rpcuser:pass... --data-binary \
+curl --user rpcuser:rpcpassword --data-binary \
   '{"jsonrpc":"1.0","id":"curltest","method":"sendcurrency","params":["*",[{"address":"myid@","amount":1}]]}' \
   -H 'content-type: text/plain;' http://127.0.0.1:18843/
 ```
@@ -2055,11 +2227,11 @@ curl --user rpcuser:pass... --data-binary \
 
 **Notes**
 - **Conversions are DeFi**: all conversions in the same block get the same price (no front-running)
-- The `"*"` wildcard for `fromaddress` sources funds from any wallet UTXO
+- The `"*"` wildcard for `fromaddress` sources funds from any transparent UTXO the wallet controls, including those held by identities it can spend for. That can be your whole transparent balance, so name a source address in anything that matters. Shielded funds are never taken by a wildcard (source: `src/wallet/asyncrpcoperation_sendmany.cpp:104-122`)
 - Cross-chain sends require the destination chain to be running and notarized
 - `mintnew` only works with `proofprotocol: 2` (centralized) currencies
 - `burn` only works with tokens, not native chain currencies
-- Use `returntxtemplate: true` for offline signing or fee estimation
+- Use `returntxtemplate: true` to get the outputs and the fee without sending anything; the template has no inputs, so it still has to be funded and signed
 - Operation IDs can be tracked with `z_getoperationstatus`
 
 **Tested On**
@@ -2076,16 +2248,18 @@ Sets trust ratings for currencies, controlling which currencies the wallet will 
 
 **Syntax**
 ```bash
-verus setcurrencytrust '{"clearall":bool,"setratings":[...],"removeratings":[...],"currencytrustmode":n}'
+verus setcurrencytrust '{"clearall":bool,"setratings":{"currencyid":JSONRatingObject,...},"removeratings":["currencyid",...],"currencytrustmode":n}'
 ```
 
 **Parameters**
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | clearall | bool | optional | Clear all existing trust ratings before applying changes |
-| setratings | array | optional | `[{"currencyid": JSONRatingObject}, ...]` — set/replace ratings for currencies |
+| setratings | object | optional | `{"currencyid": JSONRatingObject, ...}` — set/replace ratings for currencies. It must be a JSON object keyed by currency id: an array is silently ignored by the daemon (source: `src/rpc/pbaasrpc.cpp:18485`, `setRatings.isObject()`) |
 | removeratings | array | optional | `["currencyid", ...]` — remove ratings for specified currencies |
 | currencytrustmode | int | optional | 0 = spend/list all, 1 = only approved, 2 = all except blocked |
+
+**Rating object** (the value for each currency in `setratings`): `{"trustlevel": n}`, where `trustlevel` is `0` = unknown, `1` = **blocked**, `2` = **approved** (`src/pbaas/identity.h:1201-1203`, `src/key_io.cpp:898-905`). An optional `"ratingsmap"` object can carry further ratings.
 
 **Result**
 No return on success; error on failure.
@@ -2100,8 +2274,8 @@ No return on success; error on failure.
 
 **Approve a Specific Currency**
 ```bash
-./verus -testnet setcurrencytrust '{"setratings":[{"i...":{"trustlevel":1}}]}'
-## Approves yourapp token (replace i... with your currency's actual currencyid)
+./verus -testnet setcurrencytrust '{"setratings":{"i...":{"trustlevel":2}}}'
+## Approves the currency (trustlevel 2 = approved; 1 would block it). Replace i... with the currency's actual currencyid
 ```
 
 **Remove a Rating**
@@ -2118,7 +2292,7 @@ No return on success; error on failure.
 
 **RPC (curl)**
 ```bash
-curl --user rpcuser:pass... --data-binary \
+curl --user rpcuser:rpcpassword --data-binary \
   '{"jsonrpc":"1.0","id":"curltest","method":"setcurrencytrust","params":[{"currencytrustmode":0}]}' \
   -H 'content-type: text/plain;' http://127.0.0.1:18843/
 ```
@@ -2145,7 +2319,7 @@ curl --user rpcuser:pass... --data-binary \
 
 **Tested On**
 - VRSCTEST block height: 926963
-- Verus version: 1.2.14-2
+- Verus version: 1.2.14-2. Not run in the v1.3.0 audit (the wrapper keeps `setcurrencytrust` on its never-run list because it changes wallet-wide trust settings); checked against the help text and source.
 
 ---
 
@@ -2217,12 +2391,12 @@ verus -testnet submitacceptednotarization "{earnednotarization}" "{notaryevidenc
 **Syntax**
 
 ```bash
-submitchallenges '[challengeobjects, ...]'
+submitchallenges '[challengeobjects, ...]' (fundingaddress)
 ```
 
 **Parameters**
 
-Array of challenge objects:
+The second, optional argument `fundingaddress` (from the help text) names the address that pays the fees. The first argument is an array of challenge objects:
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|

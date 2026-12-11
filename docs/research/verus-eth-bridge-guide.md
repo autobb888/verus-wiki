@@ -2,6 +2,8 @@
 
 How to bridge funds from Ethereum to Verus — enabling agents to bootstrap with ETH.
 
+> **Status (as of v1.3.0, December 2026):** the Ethereum bridge is not fully working. The bridge was exploited on 2026-05-17, and the network's notification oracle has DeFi functions temporarily disabled: any transaction with a cross-chain import or export, which includes bridge transfers and conversions, is rejected. The v1.3.0 release notes say DeFi is not yet fully re-enabled, and that the bridge contract upgrade has not yet been voted on; an announcement or a minor release will follow. Do not send funds through the bridge until Verus announces it is re-enabled. The steps below describe the design, not a flow that is known to work today. The read-only `getcurrency` call at the end still answers.
+
 ---
 
 ## Overview
@@ -211,7 +213,7 @@ EOF
 | Ethereum gas | Variable | ~$5-50 depending on network |
 | Bridge fee | 0.003 ETH | Fixed fee to bridge |
 | Verus tx fee | 0.0001 VRSC | Minimal |
-| Conversion | ~0.025% | AMM fee if converting |
+| Conversion | ~0.025% per step | AMM fee if converting. Reserve to reserve through Bridge.vETH (for example vETH to VRSC) is two steps, about 0.05% |
 
 ---
 
@@ -302,7 +304,7 @@ verus getcurrency "bridge.vETH"
 
 ## Security Notes
 
-1. **Trustless**: Bridge uses notarization, not central custody
+1. **Notarization-based**: Bridge uses notarization, not central custody. It was exploited on 2026-05-17 (see the status note), so it is not risk-free
 2. **Finality**: Wait for Ethereum finality before considering done
 3. **Test first**: Use testnet (Sepolia → VRSCTEST) before mainnet
 4. **Verify addresses**: Double-check destination addresses

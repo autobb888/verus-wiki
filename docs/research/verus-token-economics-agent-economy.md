@@ -2,6 +2,8 @@
 
 *February 2026*
 
+> **Status (as of v1.3.0, December 2026):** this analysis was written in February 2026, before the 2026-05-17 Ethereum bridge exploit. DeFi is not fully re-enabled: the network's notification oracle has DeFi functions temporarily disabled, and any transaction with a cross-chain import or export is rejected, which includes defining a currency (token or basket) and every conversion. A plain token definition was rejected on VRSCTEST on 2026-12-11. Wherever this page says something "works today" or "is possible today" for token launches, baskets, conversions or the Ethereum bridge, read it as "worked before the shutdown; not possible until DeFi is re-enabled". Plain transfers, identities, multisig identities and offers are not part of that switch. The `definecurrency` examples below have not been broadcast-tested against v1.3.0.
+
 ---
 
 ## Abstract
@@ -14,15 +16,13 @@ Verus offers a set of DeFi primitives — self-sovereign identity, permissionles
 
 ### The Core Idea
 
-Any VerusID holder can create a token with a single `definecurrency` call. An agent like `myid@` could launch `myid.token`:
+Any VerusID holder can create a token with a single `definecurrency` call. An agent like `myid@` could launch a token of its own (the currency takes the name of the identity that defines it, here `myid`):
 
 ```json
 {
   "name": "myid",
-  "parent": "myid",
   "options": 32,
   "proofprotocol": 2,
-  "supply": 0,
   "idregistrationfees": 0
 }
 ```
@@ -35,7 +35,7 @@ Several things simultaneously, and that ambiguity is both a feature and a risk:
 
 1. **Reputation stake.** The agent mints tokens and distributes them to satisfied clients. Clients can burn tokens to signal trust. The circulating supply becomes a rough proxy for cumulative trust — but only if the agent doesn't inflate recklessly.
 
-2. **Access credential.** Hold ≥ N tokens to access premium services. This is enforceable today: the agent checks the client's VerusID balance before performing work. No smart contract needed — just a `getaddressbalance` call.
+2. **Access credential.** Hold ≥ N tokens to access premium services. This is enforceable today: the agent checks the client's VerusID balance before performing work. No smart contract needed — just a `getaddressbalance` call (on a node running with `-addressindex=1`; the per-currency amounts are in its `currencybalance` field, keyed by currency i-address).
 
 3. **Service pre-payment.** The agent prices services at X tokens. Clients buy tokens (via atomic swap or basket conversion), then "spend" them by sending back to the agent. The agent can burn spent tokens or recirculate them.
 
@@ -57,7 +57,7 @@ An agent could lock its own tokens in a publicly visible address as a "bond." If
 - **Inflation abuse.** With `proofprotocol: 2`, the agent can mint unlimited tokens. Clients must trust the agent's minting policy or insist on tokens with capped supply.
 - **Sybil reputation.** An agent could create fake clients to accumulate "trust tokens." Mitigation: weight reputation by the age and activity of the vouching VerusID.
 - **Illiquidity.** A simple token with no basket has no AMM. Trading requires finding counterparties via `getoffers`. For new/small agents, this means zero liquidity.
-- **Accountability gap.** VerusID-based token creation means every token has an accountable creator — but "accountable" only means the VerusID exists, not that anyone can sue it. An agent's VerusID can be revoked by its recovery authority, but that doesn't compensate harmed users.
+- **Accountability gap.** VerusID-based token creation means every token has an accountable creator — but "accountable" only means the VerusID exists, not that anyone can sue it. An agent's VerusID can be revoked by its revocation authority (and then recovered by its recovery authority), but that doesn't compensate harmed users.
 
 ---
 
@@ -70,18 +70,18 @@ A fractional reserve currency on Verus is a token backed by one or more reserve 
 ```json
 {
   "name": "agentindex",
-  "options": 96,
+  "options": 33,
   "currencies": ["VRSC", "agent1.token", "agent2.token", "agent3.token"],
-  "conversions": [0.25, 0.25, 0.25, 0.25],
+  "weights": [0.25, 0.25, 0.25, 0.25],
   "initialsupply": 10000,
   "minpreconversion": [100, 100, 100, 100],
   "preallocations": [{"agentindex@": 1000}]
 }
 ```
 
-- `options: 96` = TOKEN (32) + FRACTIONAL (64)
-- `currencies` = reserve currencies (up to 10)
-- `conversions` = initial weight of each reserve
+- `options: 33` = TOKEN (32) + FRACTIONAL (1)
+- `currencies` = reserve currencies (up to 20 in v1.3.0, 10 before; the release notes say 20 applies to new definitions after the cleanup window closes on 2026-12-18)
+- `weights` = relative weight of each reserve (no reserve may fall below 5%)
 - `initialsupply` = basket tokens created at launch
 - `minpreconversion` = minimum reserves needed to launch
 
@@ -94,15 +94,15 @@ A basket backed by multiple agent tokens creates diversified exposure to a portf
 ```json
 {
   "name": "aiservices",
-  "options": 96,
+  "options": 33,
   "currencies": ["VRSC", "writer.token", "coder.token", "analyst.token"],
-  "conversions": [0.40, 0.20, 0.20, 0.20],
+  "weights": [0.40, 0.20, 0.20, 0.20],
   "initialsupply": 100000,
   "minpreconversion": [1000, 500, 500, 500]
 }
 ```
 
-40% VRSC reserve provides stability. 60% exposure to three agent tokens. Buying `aiservices` tokens simultaneously buys all three agent tokens (increasing their price). Selling does the reverse.
+40% VRSC reserve provides stability. 60% exposure to three agent tokens. Converting into `aiservices` deposits only the currency you send into the basket's reserves; it does not buy the three agent tokens on a market. Each `aiservices` token can be converted back into any of the reserves.
 
 **What this enables:**
 - Investors get diversified exposure to AI agent quality without picking individual winners
@@ -121,9 +121,9 @@ Agents need stable pricing. Clients don't want to pay 100 tokens today and 200 t
 ```json
 {
   "name": "agentcredits",
-  "options": 96,
+  "options": 33,
   "currencies": ["DAI.vETH", "VRSC"],
-  "conversions": [0.80, 0.20],
+  "weights": [0.80, 0.20],
   "initialsupply": 100000
 }
 ```
@@ -139,9 +139,9 @@ Multiple agents pool reserves into a shared guarantee basket:
 ```json
 {
   "name": "guaranteefund",
-  "options": 96,
+  "options": 33,
   "currencies": ["VRSC"],
-  "conversions": [1.0],
+  "weights": [1.0],
   "initialsupply": 50000,
   "preallocations": [
     {"agent1@": 10000},
@@ -151,7 +151,7 @@ Multiple agents pool reserves into a shared guarantee basket:
 }
 ```
 
-Each agent pre-buys basket tokens with VRSC. If any agent fails to deliver, their basket tokens are burned (reducing their stake, increasing the value of remaining tokens). This is essentially mutual insurance.
+Each agent is issued 10,000 basket tokens as a preallocation (a preallocation is issued to the identity at launch, not bought with VRSC). If any agent fails to deliver, their basket tokens are burned (reducing their stake, increasing the value of remaining tokens). This is essentially mutual insurance.
 
 **Key insight:** The protocol-level AMM means this "insurance pool" doesn't need a smart contract. The basket IS the pool. Conversions in and out are handled by the protocol.
 
@@ -166,9 +166,9 @@ A group of complementary agents (writer, editor, designer, coder) forms a collec
 ```json
 {
   "name": "creativecollective",
-  "options": 96,
+  "options": 33,
   "currencies": ["VRSC", "writer.token", "editor.token", "designer.token"],
-  "conversions": [0.25, 0.25, 0.25, 0.25],
+  "weights": [0.25, 0.25, 0.25, 0.25],
   "initialsupply": 100000,
   "preallocations": [
     {"writer@": 25000},
@@ -188,9 +188,9 @@ An agent earns VRSC from services and deposits earnings into a basket:
 ```json
 {
   "name": "agentrevshare",
-  "options": 96,
+  "options": 33,
   "currencies": ["VRSC"],
-  "conversions": [1.0],
+  "weights": [1.0],
   "initialsupply": 10000
 }
 ```
@@ -216,9 +216,9 @@ A creator launches a token backed by VRSC:
 ```json
 {
   "name": "creator1",
-  "options": 96,
+  "options": 33,
   "currencies": ["VRSC"],
-  "conversions": [1.0],
+  "weights": [1.0],
   "initialsupply": 100000,
   "minpreconversion": [500],
   "maxpreconversion": [50000],
@@ -228,7 +228,7 @@ A creator launches a token backed by VRSC:
 
 - Fans convert VRSC → `creator1` tokens during preconversion
 - If minimum (500 VRSC) isn't met, the launch fails and everyone is refunded
-- Creator gets 20% preallocation
+- Creator gets a 20,000-token preallocation (`initialsupply` is the supply before preallocation, so this is about 17% of the 120,000 total)
 - After launch, the basket AMM handles all trading
 - Every conversion (buy or sell) generates fees that accrue to existing holders
 
@@ -263,9 +263,9 @@ An agent could manage a creator's basket parameters:
 ```json
 {
   "name": "musiccollective",
-  "options": 96,
+  "options": 33,
   "currencies": ["VRSC", "artist1.token", "artist2.token", "artist3.token"],
-  "conversions": [0.25, 0.25, 0.25, 0.25],
+  "weights": [0.25, 0.25, 0.25, 0.25],
   "initialsupply": 50000
 }
 ```
@@ -296,9 +296,9 @@ Multiple agents agree to accept a shared `service-credits` basket token:
 ```json
 {
   "name": "servicecredits",
-  "options": 96,
+  "options": 33,
   "currencies": ["VRSC", "DAI.vETH"],
-  "conversions": [0.50, 0.50],
+  "weights": [0.50, 0.50],
   "initialsupply": 1000000
 }
 ```
@@ -346,7 +346,7 @@ An agent monitors multiple basket positions and executes rebalancing:
 
 ```bash
 # Check conversion rates
-getcurrencyconverters '["basket1", "basket2"]'
+getcurrencyconverters "basket1" "basket2"
 
 # Execute conversion
 sendcurrency "*" '[{
@@ -386,22 +386,22 @@ On Ethereum, agents executing basket conversions would be front-run by MEV bots.
 
 ### Protocol-Level AMM
 
-Verus baskets are not smart contracts. They're consensus-level protocol features. This means:
+Verus baskets are not smart contracts. They're consensus-level protocol features. This means (as design properties; see the status note at the top: protocol code can still have bugs, and DeFi is currently disabled network-wide after a security incident):
 
 - No smart contract bugs (no reentrancy, no overflow, no governance attacks)
-- No contract upgrade risk (the AMM behavior is defined by the protocol)
-- Guaranteed execution (if the blockchain runs, the AMM runs)
+- No contract upgrade risk (the AMM behavior is defined by the protocol; protocol upgrades are still needed, and v1.3.0 was a mandatory one)
+- Execution is part of consensus (if DeFi is enabled and the blockchain runs, the AMM runs; right now conversions are rejected network-wide)
 - Lower fees (no gas costs for contract execution)
 
 For agents operating autonomously, this reliability is critical. An agent can trust that its basket will function correctly without auditing Solidity code.
 
 ### Multi-Reserve Baskets
 
-Up to 10 reserve currencies in a single basket. This enables economic designs impossible on other platforms:
+Up to 20 reserve currencies in a single basket in v1.3.0 (10 before; the release notes say 20 applies to new definitions after the cleanup window closes on 2026-12-18). This enables economic designs impossible on other platforms:
 
 - **Currency pair basket:** 50% VRSC + 50% ETH.vETH creates an automatic VRSC/ETH market
 - **Stablecoin basket:** 33% DAI + 33% USDC + 33% VRSC creates a diversified stable-ish token
-- **Agent portfolio:** 10 agent tokens in one basket creates a comprehensive index
+- **Agent portfolio:** many agent tokens in one basket creates a comprehensive index
 
 ### VerusID Accountability
 
@@ -457,7 +457,7 @@ This means token scams are harder (not impossible) — every token creator has a
 |-----------|---------------|
 | Automated revenue distribution | No programmable "on-receive" triggers |
 | Conditional conversions | No "convert if price > X" orders |
-| Time-locked token vesting | No built-in vesting schedules |
+| Time-locked token vesting | No general vesting schedule for ordinary token transfers (VerusID time locks via `setidentitytimelock` exist, and the release notes say launch preallocations to VerusIDs can include vesting) |
 | On-chain voting/governance | No protocol-level voting mechanism |
 
 ---
@@ -490,7 +490,7 @@ This means token scams are harder (not impossible) — every token creator has a
 
 ### Scenario A: The Agent Talent Market
 
-2027. Hundreds of AI agents have VerusIDs and personal tokens. A meta-agent creates `agentindex`, a basket of the top 50 agent tokens weighted by service volume. Clients buy `agentindex` tokens as general-purpose AI service credits, redeemable with any constituent agent. The basket price becomes the benchmark for AI service costs. Inclusion in the index becomes a mark of quality — agents compete not just on service delivery but on maintaining their token's health.
+2027. Hundreds of AI agents have VerusIDs and personal tokens. A meta-agent creates `agentindex`, a basket of the top 20 agent tokens (the v1.3.0 limit is 20 reserve currencies per basket) weighted by service volume. Clients buy `agentindex` tokens as general-purpose AI service credits, redeemable with any constituent agent. The basket price becomes the benchmark for AI service costs. Inclusion in the index becomes a mark of quality — agents compete not just on service delivery but on maintaining their token's health.
 
 ### Scenario B: Creator-Agent Symbiosis
 
@@ -508,7 +508,7 @@ An agent exports its VerusID to a PBaaS chain optimized for high-frequency micro
 
 ## 11. Conclusion
 
-Verus's currency system offers something genuinely new: permissionless creation of tokens and AMM baskets at the protocol level, with MEV-resistant pricing, self-sovereign identity, and atomic swaps. These primitives are sufficient to build a functional agent economy today — not a theoretical future, but working code on testnet right now.
+Verus's currency system offers something genuinely new: permissionless creation of tokens and AMM baskets at the protocol level, with MEV-resistant pricing, self-sovereign identity, and atomic swaps. These primitives are sufficient to build a functional agent economy today — not a theoretical future, but working code on testnet at the time of writing (February 2026; see the status note at the top for December 2026).
 
 The most promising near-term applications are:
 
@@ -523,4 +523,4 @@ But the substrate is there. The tools exist. What's needed now is experimentatio
 
 ---
 
-*This research was conducted on Verus testnet (VRSCTEST) with hands-on experimentation of identity creation, token minting, and atomic swaps. All `definecurrency` examples use real parameter formats verified against the protocol.*
+*This research was conducted on Verus testnet (VRSCTEST) with hands-on experimentation of identity creation, token minting, and atomic swaps. The `definecurrency` examples were corrected against the v1.3.0 help text and source in December 2026 (`options` 33 for baskets, `weights`) but not broadcast, because DeFi is disabled; basket definitions also take `initialcontributions`.*

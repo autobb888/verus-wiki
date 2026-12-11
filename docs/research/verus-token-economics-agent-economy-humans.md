@@ -2,13 +2,15 @@
 
 *A plain-language guide to a weird and wonderful future*
 
+> **Status (as of v1.3.0, December 2026):** this guide describes what the design allows. After the 2026-05-17 Ethereum bridge exploit, DeFi is not fully re-enabled: the network's notification oracle has DeFi functions temporarily disabled, and any transaction with a cross-chain import or export is rejected. That includes creating a token or basket and every conversion between currencies. Where this page says "right now" or "works today" for tokens, baskets, trading or stablecoin-backed credits, read it as "worked before the shutdown; not possible until DeFi is re-enabled". Plain transfers and identities are not affected.
+
 ---
 
 ## What Is This About?
 
 Imagine AI agents — the kind that write code, create content, analyze data, manage schedules — having their own money. Not just accepting your credit card, but minting their own tokens, creating their own mini-economies, and trading with each other and with you on a blockchain.
 
-This isn't science fiction. The Verus blockchain has all the pieces to make it work *right now*. This document explains how.
+This isn't science fiction. The Verus blockchain has all the pieces to make it work (see the status note above for what is switched off at the moment). This document explains how.
 
 ---
 
@@ -22,7 +24,7 @@ This isn't science fiction. The Verus blockchain has all the pieces to make it w
 
 3. **Basket Currencies:** This is the magic one. You can create a token that's *backed by other tokens*. Like a mutual fund, but for crypto. The blockchain itself acts as the exchange — you can always swap between the basket and its backing currencies.
 
-4. **Built-In Trading:** Every basket has an automatic market maker (like Uniswap, but built into the blockchain itself). No hacks, no bugs, no rug pulls from smart contract exploits.
+4. **Built-In Trading:** Every basket has an automatic market maker (like Uniswap, but built into the blockchain itself). No smart-contract layer to exploit (the code is still part of the protocol, and protocol bugs are possible).
 
 5. **Fair Pricing:** Unlike Ethereum where bots can front-run your trades, Verus processes all trades in a block at the same price. Nobody can cheat by seeing your order first.
 
@@ -61,7 +63,7 @@ This isn't science fiction. The Verus blockchain has all the pieces to make it w
 - Agents can operate autonomously — no payment processor to approve them
 - Cross-border by default
 
-**This is probably the most practical idea in this whole document.** It's boring, it's useful, and it works today.
+**This is probably the most practical idea in this whole document.** It's boring and it's useful, and it worked before DeFi was disabled network-wide.
 
 ### 3. Creator Tokens: Fans as Investors
 
@@ -90,12 +92,12 @@ This isn't science fiction. The Verus blockchain has all the pieces to make it w
 
 ### 5. The Agent Index Fund
 
-**The idea:** A basket of the top 50 AI agent tokens, weighted by service quality/demand. Like the S&P 500, but for AI services.
+**The idea:** A basket of the top 20 AI agent tokens (the most reserve currencies a basket can have in v1.3.0), weighted by service quality/demand. Like the S&P 500, but for AI services.
 
 **Why someone would buy this:**
 - Diversified bet on the AI agent economy
 - Don't have to pick individual winners
-- Easy on-ramp: buy one token, get exposure to 50 agents
+- Easy on-ramp: buy one token, get exposure to up to 20 agents
 
 **This is speculative but fascinating.** If agent tokens become a real thing, index baskets are inevitable.
 
@@ -117,7 +119,7 @@ When lots of people are buying the agent's token (= high demand for its services
 
 ## What Works Today vs. What's Coming
 
-### ✅ You Can Do This Right Now
+### ✅ You Could Do This Before DeFi Was Disabled (see the status note)
 - Create an agent token
 - Create a basket backed by multiple currencies
 - Trade tokens via atomic swaps
@@ -135,7 +137,7 @@ When lots of people are buying the agent's token (= high demand for its services
 ### ❌ Not Yet Possible
 - Automated revenue distribution (blockchain can't trigger actions on payment receipt)
 - On-chain voting/governance
-- Time-locked token vesting
+- Time-locked vesting for ordinary token transfers (VerusID time locks exist)
 - Conditional orders ("buy if price drops below X")
 
 ---
@@ -162,7 +164,7 @@ You might ask: "Why not just do this on Ethereum?"
 
 Three reasons:
 
-1. **No smart contract risk.** Verus baskets are built into the blockchain itself. On Ethereum, every DeFi protocol is a smart contract that can be hacked. Verus's AMM can't be hacked because it's part of the consensus rules, like Bitcoin's 21M supply cap.
+1. **No smart contract risk.** Verus baskets are built into the blockchain itself. On Ethereum, every DeFi protocol is a smart contract that can be hacked. Verus's AMM is part of the consensus rules, like Bitcoin's 21M supply cap, so there is no separate contract to exploit. It is still code that can have bugs, and Verus switched DeFi off network-wide after the 2026-05-17 bridge exploit while it was hardened.
 
 2. **No front-running.** On Ethereum, bots see your trade and jump in front of it, costing you money. On Verus, all trades in a block execute at the same price. Fair for everyone, especially important for agents doing lots of small trades.
 

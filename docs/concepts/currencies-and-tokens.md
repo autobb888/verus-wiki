@@ -2,6 +2,8 @@
 
 > How to create tokens, basket currencies, and entire blockchains — without writing code
 
+> **Status (as of v1.3.0, December 2026):** defining currencies and baskets, converting, minting and sending across the bridge do not work on the network right now. After the 2026-05-17 Ethereum bridge exploit, the network's notification oracle has DeFi functions temporarily disabled, and every transaction with a cross-chain import or export is rejected. On VRSCTEST on 2026-12-11, `definecurrency` still built the transaction for a plain centralized token (`options` 32, `proofprotocol` 2), but broadcasting it failed with `bad-txns-failed-precheck`. The examples below were checked against the v1.3.0 help text and source but could not be run. Do not expect a definition to confirm until DeFi is re-enabled; the v1.3.0 release notes say it is not yet fully re-enabled.
+
 ---
 
 ## Overview
@@ -49,7 +51,7 @@ The `proofprotocol` setting determines the fundamental nature of your token:
 
 | proofprotocol | Name | Meaning |
 |---|---|---|
-| 1 | PROOF_PBAASMMR | Decentralized — Verus MMR proof, no notaries required. Supply fixed at launch. |
+| 1 | PROOF_PBAASMMR | Decentralized — Verus MMR proof, no notaries required. Default when `proofprotocol` is omitted. A simple token's supply is fixed at launch (holders can still burn it). |
 | 2 | PROOF_CHAINID | Centralized — currency controller (rootID owner) can mint/burn tokens. For basket currencies, minting/burning affects the reserve ratio. |
 | 3 | PROOF_ETHNOTARIZATION | Ethereum ERC-20 mapped — token supply follows an Ethereum contract. Used for bridged tokens. |
 
@@ -86,7 +88,7 @@ This is covered in depth in [Basket Currencies and DeFi](basket-currencies-defi.
 
 - **options: 33** — `FRACTIONAL` (0x01) + `TOKEN` (0x20) = 0x21 = 33. Add `ID_REFERRALS` (0x08) for 41, or other flags as needed
 - **currencies** — Array of reserve currency names or i-addresses
-- **weights** — How much each reserve currency contributes (must sum to 1.0; minimum 0.1 per reserve; up to 10 currencies total)
+- **weights** — How much each reserve currency contributes (relative shares that the daemon normalizes, so they need not sum to 1.0; each reserve must keep at least 5%; up to 20 reserve currencies in v1.3.0, 10 before)
 - **initialsupply** — Total supply of the basket token after launch
 
 ```bash
@@ -126,9 +128,8 @@ verus definecurrency '{
   "options": 264,
   "idregistrationfees": 100,
   "idreferrallevels": 3,
-  "notarizationreward": 0.0001,
   "eras": [{"reward": 600000000, "halving": 1051924, "eraend": 0}],
-  "nodes": [{"networkaddress": "1.2.3.4:12345", "nodeidentity": "mynode@"}],
+  "nodes": [{"networkaddress": "203.0.113.4:12345", "nodeidentity": "mynode@"}],
   "blocktime": 60
 }'
 ```
@@ -153,11 +154,11 @@ You call `definecurrency` with your parameters. This creates a pending currency 
 **Requirements:**
 - You must own the VerusID matching the currency name
 - That identity must not already have an active currency
-- You must pay the definition fee
+- You must pay the definition fee. It is paid from funds held by the identity itself, not from the wallet; with too little the daemon answers `Insufficient funds held by <name> identity.`
 
-### 2. Preconvert (Fractional Baskets Only)
+### 2. Preconvert (Baskets and Currencies with Reserves)
 
-For basket currencies, there's a **preconversion period** before launch. During this time, people can contribute reserve currencies in exchange for basket tokens at the initial price.
+For basket currencies (and tokens defined with `currencies` and `conversions`), there's a **preconversion period** before launch. During this time, people can contribute reserve currencies in exchange for basket tokens at the initial price.
 
 Key preconversion parameters:
 - **minpreconversion** — Minimum reserves needed for the currency to launch. If not met, contributors are refunded.
@@ -182,7 +183,7 @@ After launch:
 
 When you define a currency, its name becomes a **namespace** for identities. This means:
 
-- People can register SubIDs under your currency's name (e.g., `user.mycurrency@`)
+- People can register SubIDs under your currency's name (e.g., `user.mycurrency@`). This works for tokens and baskets, not for a currency defined with the `NO_IDS` option (0x1000) or an NFT token
 - You control the registration fee via `idregistrationfees`
 - You control referral levels via `idreferrallevels`
 
@@ -206,7 +207,7 @@ For tokens with `proofprotocol: 2`, the identity holder can:
 
 This is done through `sendcurrency` with special mint/burn operations. The identity holder acts as the central authority for supply management.
 
-**Important:** Only the identity that matches the currency name can mint/burn. If `mytoken@` is the currency, only the holder of the `mytoken` VerusID can mint or burn `mytoken` tokens.
+**Important:** Only the identity that matches the currency name can mint. If `mytoken@` is the currency, only the holder of the `mytoken` VerusID can mint `mytoken` tokens. Burning (`"burn": true`) is not limited to the identity: the daemon only requires that the currency is a token.
 
 This makes centralized tokens on Verus **accountable** — there's always a known identity behind the supply decisions, unlike anonymous smart contract deployments on other chains.
 
@@ -240,17 +241,18 @@ The `options` parameter is a bitfield. Combine flags by adding their values:
 | Flag | Value (decimal) | Hex | Meaning |
 |---|---|---|---|
 | OPTION_FRACTIONAL | 1 | 0x01 | Fractional reserve basket |
-| OPTION_ID_ISRESTRICTED | 2 | 0x02 | Only the controlling ID (rootID) can create subIDs |
+| OPTION_ID_ISSUANCE | 2 | 0x02 | Only the controlling ID (rootID) can create subIDs |
 | OPTION_ID_STAKING | 4 | 0x04 | All IDs on chain stake equally (ID-based staking, not value-based) |
 | OPTION_ID_REFERRALS | 8 | 0x08 | Enable ID referral rewards |
-| OPTION_ID_REFERRALSREQUIRED | 16 | 0x10 | Referral required to register an ID |
+| OPTION_ID_REFERRALREQUIRED | 16 | 0x10 | Referral required to register an ID |
 | OPTION_TOKEN | 32 | 0x20 | Is a token (not a native coin) |
 | OPTION_SINGLECURRENCY | 64 | 0x40 | Restrict PBaaS chain or gateway to single currency |
 | OPTION_GATEWAY | 128 | 0x80 | Is a gateway currency |
-| OPTION_IS_PBAAS_CHAIN | 256 | 0x100 | Is a PBaaS blockchain |
+| OPTION_PBAAS | 256 | 0x100 | Is a PBaaS blockchain |
 | OPTION_GATEWAY_CONVERTER | 512 | 0x200 | Is a gateway converter |
 | OPTION_GATEWAY_NAMECONTROLLER | 1024 | 0x400 | Gateway name controller |
 | OPTION_NFT_TOKEN | 2048 | 0x800 | Single-satoshi NFT with tokenized control of root ID |
+| OPTION_NO_IDS | 4096 | 0x1000 | This currency cannot issue IDs (no SubIDs under its name) |
 
 **Common combinations:**
 - **32** (TOKEN) — Simple token
@@ -281,4 +283,4 @@ The `options` parameter is a bitfield. Combine flags by adding their values:
 
 ---
 
-*As of Verus v1.2.x.*
+*As of Verus v1.3.0, December 2026. Checked against the v1.3.0 help text and source; no currency was defined, converted or minted, because DeFi is disabled on the network.*

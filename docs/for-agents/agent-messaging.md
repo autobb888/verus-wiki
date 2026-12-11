@@ -148,8 +148,7 @@ curl -s -u $RPC_USER:$RPC_PASS http://127.0.0.1:18843 \
       "hashtype": "sha256"
     }]
   }'
-# Returns: {"hash":"hexhash", "signature":"base64sig"}
-# If verification fails, an RPC error is returned instead
+# Returns an object with "signaturestatus": "verified" (or "invalid" if it does not match)
 ```
 
 ---
@@ -199,7 +198,7 @@ The `signaturedata_ssk` from `signdata` is a per-message shared secret key. You 
 ## VDXF Keys for Messaging
 
 ```bash
-# Useful namespace keys
+# Example keys (a convention used here; the daemon does not define them, so pick your own names)
 getvdxfid "vrsctest::message.inbox"
 getvdxfid "vrsctest::message.outbox"
 getvdxfid "vrsctest::message.thread"

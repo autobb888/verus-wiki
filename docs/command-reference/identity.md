@@ -74,7 +74,7 @@ curl -s -u rpcuser:rpcpassword \
 | Error | Cause | Solution |
 |-------|-------|---------|
 | `requires -idindex=1 when starting the daemon` | Daemon not started with identity index | Restart daemon with `-idindex=1` flag |
-| Invalid address format | Not a valid R-address | Provide a valid transparent address |
+| `no valid PKH or PK address` | `address` is not a transparent R-address (an identity or i-address is refused) | Provide a valid transparent address |
 
 **Related Commands**
 - [getidentitieswithrecovery](identity.md#getidentitieswithrecovery) — Find identities by recovery authority
@@ -159,7 +159,7 @@ curl -s -u rpcuser:rpcpassword \
 | Error | Cause | Solution |
 |-------|-------|---------|
 | `requires -idindex=1 when starting the daemon` | Daemon not started with identity index | Restart daemon with `-idindex=1` |
-| `Identity not found` | The specified recovery identity doesn't exist | Verify the identity name or i-address |
+| `no valid ID address` | `identityid` is not a name ending in `@` or an i-address | Verify the identity name or i-address |
 
 **Related Commands**
 - [getidentitieswithrevocation](identity.md#getidentitieswithrevocation) — Find identities by revocation authority
@@ -243,7 +243,7 @@ curl -s -u rpcuser:rpcpassword \
 | Error | Cause | Solution |
 |-------|-------|---------|
 | `requires -idindex=1 when starting the daemon` | Daemon not started with identity index | Restart daemon with `-idindex=1` |
-| `Identity not found` | The specified identity doesn't exist | Verify the identity name or i-address |
+| `no valid ID address` | `identityid` is not a name ending in `@` or an i-address | Verify the identity name or i-address |
 
 **Related Commands**
 - [getidentitieswithrecovery](identity.md#getidentitieswithrecovery) — Find identities by recovery authority
@@ -320,21 +320,24 @@ Returns a JSON object containing the full identity definition, status, and metad
 |-------|-------------|
 | `friendlyname` | Human-readable fully-qualified name |
 | `identity.version` | Identity protocol version (3 = current) |
-| `identity.flags` | Bitfield: 0 = normal, 1 = activecurrency (can issue subIDs) |
+| `identity.flags` | Bitfield: `0` = normal, `0x1` = active currency (can issue subIDs), `0x2` = locked (timelock set), `0x4` = tokenized ID control, `0x8000` = revoked |
 | `identity.primaryaddresses` | Addresses that control spending |
 | `identity.minimumsignatures` | Required signatures for multi-sig |
 | `identity.identityaddress` | The i-address of this identity |
 | `identity.parent` | Parent namespace i-address |
+| `identity.systemid` | i-address of the system (chain) the identity is homed on; on VRSCTEST for a root ID it equals `parent` |
 | `identity.contentmap` | Key-value content stored on the identity |
 | `identity.contentmultimap` | Multi-value content (hex-encoded VDXF data) |
 | `identity.revocationauthority` | Identity that can revoke this ID |
 | `identity.recoveryauthority` | Identity that can recover this ID |
-| `identity.timelock` | Block height before which the ID cannot be updated |
-| `status` | "active" or "revoked" |
+| `identity.timelock` | `0` = no timelock. While the identity carries the locked flag (`flags` has `0x2`) this is the unlock delay in blocks set by `setunlockdelay`; once an unlock has been requested, or when `unlockatblock` was used, it is the block height the lock counts down to. See [setidentitytimelock](identity.md#setidentitytimelock) |
+| `status` | `"active"` or `"revoked"` |
 | `canspendfor` | Whether this wallet can spend for this identity |
 | `cansignfor` | Whether this wallet can sign for this identity |
 | `blockheight` | Block height of the latest identity transaction |
 | `txid` | Transaction ID of the latest identity update |
+| `vout` | Output index of the identity in that transaction |
+| `proof` | Only present when `txproof` is true and the identity transaction is in a block |
 
 **Examples**
 
@@ -402,7 +405,7 @@ curl -s -u rpcuser:rpcpassword \
 | Error | Cause | Solution |
 |-------|-------|---------|
 | `Identity not found` | Name doesn't exist or is misspelled | Verify the name; remember to include `@` suffix |
-| `Invalid identity` | Malformed i-address | Check the i-address format |
+| `Identity parameter must be valid friendly name or identity address: "..."` | The argument is not a name ending in `@` or an i-address | Check the name (include `@`) or the i-address format |
 
 **Related Commands**
 - [getidentityhistory](identity.md#getidentityhistory) — Get all historical versions of an identity
@@ -424,7 +427,7 @@ These are different identities! If alice only exists as a SubID under yourapp, t
 - The `@` suffix is required when looking up by name (e.g., `"myid@"` not `"myid"`).
 - On VRSCTEST, names are displayed as `name.VRSCTEST@` in `fullyqualifiedname`.
 - The `contentmultimap` stores hex-encoded data keyed by VDXF i-addresses. Decode the hex to see the actual content.
-- When `flags` = 1, the identity can issue subIDs (has the `activecurrency` flag set).
+- When `flags` has bit `0x1`, the identity is an active currency and can issue subIDs. Bit `0x2` means the identity is locked, `0x4` tokenized ID control, `0x8000` revoked.
 - `canspendfor` and `cansignfor` are wallet-relative — they indicate whether the *current wallet* has the keys.
 
 **Tested On**
@@ -452,8 +455,8 @@ verus getidentitycontent "name@ || iid" (heightstart) (heightend) (txproofs) (tx
 | heightend | number | No | Default = 0 (max height). Only return content up to this height (inclusive). Use `-1` to include mempool. |
 | txproofs | bool | No | Default = false. If true, returns proof of the identity transaction. |
 | txproofheight | number | No | Default = "height". Height from which to generate a proof. |
-| vdxfkey | string | No | Default = null. Filter for specific VDXF key content only. |
-| keepdeleted | bool | No | Default = false. If true, also returns deleted content items. |
+| vdxfkey | string | No | Default = null. Filter for specific VDXF key content only. If the argument is given it must be a VDXF key i-address: any other value, including `"*"` or an empty string, is refused with `vdxfkey parameter must be a valid i-address`. |
+| keepdeleted | bool | No | Default = false. If true, also returns deleted content items. It is the 7th argument, so a `vdxfkey` i-address must be passed before it. |
 
 **Result**
 Returns identity metadata plus a combined `contentmultimap` aggregated from all identity updates in the specified range. Unlike `getidentity` which shows only the latest state, this command collects *all* content values ever written across updates.
@@ -513,7 +516,8 @@ Returns identity metadata plus a combined `contentmultimap` aggregated from all 
 
 **Include Deleted Content**
 ```bash
-./verus -testnet getidentitycontent "myid@" 0 0 false 0 "*" true
+## keepdeleted is the 7th argument, after vdxfkey, which must be an i-address (not "*")
+./verus -testnet getidentitycontent "myid@" 0 0 false 0 "iKLo9XnNwzec2dj92kX9QQpng5EfU8XHxo" true
 ```
 
 **RPC (curl)**
@@ -692,7 +696,7 @@ verus getidentitytrust '["id",...]'
 **Parameters**
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| ids | string array | No | If specified, only returns rating values for the listed IDs. If omitted or empty, returns all ratings. |
+| ids | string array | Yes (may be empty) | Only returns rating values for the listed IDs. An empty array `[]` returns all ratings. The argument itself cannot be left out: the command takes exactly one argument. |
 
 **Result**
 ```json
@@ -713,16 +717,14 @@ verus getidentitytrust '["id",...]'
 ```bash
 ./verus -testnet getidentitytrust '[]'
 
-## Actual Output (tested on VRSCTEST)
-## (empty output — no trust ratings configured on this node)
+## Returns an object with "setratings" (empty when no ratings are set) and "identitytrustmode"
 ```
 
 **Query Specific Identity**
 ```bash
 ./verus -testnet getidentitytrust '["myid@"]'
 
-## Actual Output (tested on VRSCTEST)
-## (empty output — no rating set for myid@)
+## Same object; "setratings" lists only the IDs you asked about that have a rating
 ```
 
 **RPC (curl)**
@@ -742,7 +744,8 @@ curl -s -u rpcuser:rpcpassword \
 | Error | Cause | Solution |
 |-------|-------|---------|
 | Parse error | Malformed JSON array | Ensure proper JSON: `'["id1","id2"]'` |
-| Empty result | No trust ratings configured | This is normal for a default node — trust mode 0 means no restrictions |
+| Empty `setratings` | No trust ratings configured | This is normal for a default node — trust mode 0 means no restrictions |
+| `Invalid ID in filter: ...` | An entry in the array is not a name ending in `@` or an i-address | Fix the entry |
 
 **Related Commands**
 - [setidentitytrust](identity.md#setidentitytrust) — Set trust ratings for identities
@@ -753,7 +756,7 @@ curl -s -u rpcuser:rpcpassword \
 - Trust mode 1 (allowlist) is the most restrictive — only explicitly approved IDs sync.
 - Trust mode 2 (blocklist) syncs everything except blocked IDs.
 - This is a **local node setting** — it does not affect the blockchain or other nodes.
-- The command returns empty output (not an error) when no ratings are set.
+- When no ratings are set the command still returns the object: `setratings` is empty and `identitytrustmode` shows the current mode (it does not return empty output).
 
 **Tested On**
 - VRSCTEST block height: 926957
@@ -900,6 +903,10 @@ curl -s -u rpcuser:rpcpassword \
 
 ⚠️ **SENSITIVE** — Recover a revoked VerusID by providing a new identity definition with updated keys.
 
+> **⚠️ Always pass `sourceoffunds`.** If it is omitted, v1.3.0 uses the wildcard `"*"`: the transaction fee may be paid from **any transparent address and any identity this wallet can spend for**. `recoveridentity` hands the work to `updateidentity`, which applies this default (`src/rpc/pbaasrpc.cpp:17178`, `:16487-16490`). Pass `returntx`, `tokenrecover` and `feeoffer` before it to reach position 5.
+
+> **State the new authorities in the JSON.** `recoveridentity` builds the new identity from the JSON you give it, not from the old identity: a `revocationauthority` or `recoveryauthority` you leave out becomes the identity itself (`src/key_io.cpp:1383-1384`), and `primaryaddresses` must be present (`src/pbaas/identity.h:757`). Name the revocation and recovery authorities again if you want to keep them.
+
 **Syntax**
 ```bash
 verus recoveridentity "jsonidentity" (returntx) (tokenrecover) (feeoffer) (sourceoffunds)
@@ -912,7 +919,7 @@ verus recoveridentity "jsonidentity" (returntx) (tokenrecover) (feeoffer) (sourc
 | returntx | bool | No | If true, return signed tx instead of broadcasting. Default: false |
 | tokenrecover | bool | No | If true, use tokenized ID control token for recovery. Default: false |
 | feeoffer | value | No | Non-standard fee amount |
-| sourceoffunds | string | No | Transparent or private address to source fees from |
+| sourceoffunds | string | No | Transparent or private address to source fees from. **Default: transparent wildcard `"*"`** (any transparent address and any identity the wallet can spend for) |
 
 **Result**
 ```
@@ -954,7 +961,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 | Error | Cause | Solution |
 |-------|-------|---------|
 | Not authorized | Wallet doesn't hold recovery authority keys | Import the recovery authority's private key |
-| Identity not revoked | Cannot recover an identity that isn't revoked | Revoke first with `revokeidentity` |
+| `Identity must be revoked in order to recover : <name>` | Cannot recover an identity that isn't revoked | Revoke first with `revokeidentity` |
 | Identity not found | Invalid name or i-address | Check the identity name/address |
 
 **Related Commands**
@@ -984,6 +991,10 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 Register a new VerusID identity on-chain using a prior name commitment.
 
+> **⚠️ Always pass `sourceoffunds`.** If the fourth argument is omitted, v1.3.0 uses the wildcard `"*"`: the registration fee may be paid from **any transparent address and any identity this wallet can spend for** (`src/rpc/pbaasrpc.cpp:15528-15531`). Pass `false` (or `true` for `returntx`) and a fee offer (`0` means "standard price") before it to reach the fourth argument.
+
+**Price:** a root identity costs **100** (VRSC on mainnet, VRSCTEST on testnet). With a referral identity the registrant pays **80**; 20 of that goes to each referrer level (up to 3 levels: the referrer, then the referrers above it) and the remainder is the registration fee. `feeoffer` is the total registration amount you offer: it must be at least the standard price (100, or 80 with a referral), otherwise the daemon refuses with `Fee offer must be at least ...`. If omitted or 0, the standard price is used.
+
 **Syntax**
 ```bash
 verus registeridentity "jsonidregistration" (returntx) (feeoffer) (sourceoffunds)
@@ -994,10 +1005,10 @@ verus registeridentity "jsonidregistration" (returntx) (feeoffer) (sourceoffunds
 |------|------|----------|-------------|
 | jsonidregistration | object | Yes | JSON object containing txid, namereservation, and identity definition |
 | returntx | bool | No | If true, return signed tx hex instead of broadcasting. Default: false |
-| feeoffer | amount | No | Fee to offer miner/staker. If omitted, uses standard price |
-| sourceoffunds | string | No | Address to source funds from. Default: transparent wildcard "*" |
+| feeoffer | amount | No | Total registration amount to offer (including the referral share). Must be at least the standard price: 100, or 80 with a referral. If omitted or 0, the standard price is used |
+| sourceoffunds | string | No | Address or identity to source funds from. **Default: transparent wildcard `"*"` (any transparent address and any identity the wallet can spend for).** Pass it explicitly |
 
-**jsonidregistration Structure**
+**jsonidregistration Structure** (copy `namereservation` unchanged from the `registernamecommitment` output)
 ```json
 {
   "txid": "hexid",
@@ -1005,7 +1016,7 @@ verus registeridentity "jsonidregistration" (returntx) (feeoffer) (sourceoffunds
     "name": "namestr",
     "salt": "hexstr",
     "referral": "identityID",
-    "parent": "",
+    "parent": "parent-i-address",
     "nameid": "iAddress",
     "version": 1
   },
@@ -1032,7 +1043,8 @@ transactionid    (string) The transaction ID of the registration
 **Two-Step Registration Process**
 ```bash
 ## Step 1: Create a name commitment (returns txid, salt, etc.)
-./verus -testnet registernamecommitment "myname" "controladdress" "referralID"
+## Arguments: name, controladdress, referralidentity, parentnameorid, sourceoffunds
+./verus -testnet registernamecommitment "myname" "controladdress" "referralID@" "" "controladdress"
 
 ## Step 2: Register using the commitment output
 ./verus -testnet registeridentity '{
@@ -1041,7 +1053,7 @@ transactionid    (string) The transaction ID of the registration
     "name": "myname",
     "salt": "salt_from_commitment",
     "referral": "referralID@",
-    "parent": "",
+    "parent": "parent_from_commitment",
     "nameid": "nameid_from_commitment",
     "version": 1
   },
@@ -1051,12 +1063,13 @@ transactionid    (string) The transaction ID of the registration
     "minimumsignatures": 1,
     "version": 3
   }
-}'
+}' false 0 "<your-R-address>"
+## false = broadcast, 0 = standard fee offer, last argument = sourceoffunds
 ```
 
 **RPC (curl)**
 ```bash
-curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"registeridentity","params":[{"txid":"hexid","namereservation":{"name":"myname","salt":"hexsalt","referral":""},"identity":{"name":"myname","primaryaddresses":["Raddr"],"minimumsignatures":1}}]}' -H 'content-type: text/plain;' http://127.0.0.1:27486/
+curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"registeridentity","params":[{"txid":"hexid","namereservation":{"version":1,"name":"myname","parent":"parenti","salt":"hexsalt","referral":"","nameid":"nameidi"},"identity":{"name":"myname","primaryaddresses":["Raddr"],"minimumsignatures":1}},false,0,"Raddr"]}' -H 'content-type: text/plain;' http://127.0.0.1:27486/
 ```
 
 **Common Use Cases**
@@ -1071,6 +1084,9 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 | Name already registered | Someone registered the name first | Choose a different name |
 | Insufficient funds | Not enough VRSC for registration fee | Fund the wallet or specify `sourceoffunds` |
 | Must wait for commitment to be mined | Commitment tx not yet confirmed | Wait for at least 1 confirmation |
+| `Invalid commitment salt or referral ID` | `namereservation` was edited (for example `version` was removed) or does not match the commitment | Paste the `namereservation` object from `registernamecommitment` unchanged |
+| `Fee offer must be at least ...` | `feeoffer` is below the standard price (100, or 80 with a referral) | Raise it, or omit it / pass `0` |
+| `bad-txns-inputs-spent` | Two registrations were sent back to back from the same funding address | Wait for the first to confirm, then retry |
 
 **Related Commands**
 - [`registernamecommitment`](#registernamecommitment) — Step 1: create a name commitment (required before registeridentity)
@@ -1082,7 +1098,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 - Registration is a **two-step process**: first `registernamecommitment`, then `registeridentity`
 - The name commitment must be mined (1 confirmation) before registration
 - Name commitments expire — register promptly after commitment confirms
-- Registration fee varies by chain; use `feeoffer` to override
+- The registration price is 100 on both mainnet and testnet (80 with a referral); `feeoffer` cannot go below it
 - Identity names are **case-insensitive** and unique per parent chain
 - Once registered, an identity cannot be deleted, only revoked/recovered
 
@@ -1099,6 +1115,8 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 Registers a name commitment, which is the required first step for registering a new VerusID. The commitment hides the desired name in a hash to prevent front-running by miners, while ensuring fair name registration.
 
+> **⚠️ Always pass `sourceoffunds`.** If the fifth argument is omitted, v1.3.0 uses the wildcard `"*"`: the commitment may be funded from **any transparent address and any identity this wallet can spend for**, not only from `controladdress` (`src/rpc/pbaasrpc.cpp:15053-15055`). When `sourceoffunds` is given, only that address is spent and the change returns to it. To reach the fifth argument, pass empty strings (`""`) for the optional `referralidentity` and `parentnameorid` you do not use.
+
 **Syntax**
 ```bash
 verus registernamecommitment "name" "controladdress" ("referralidentity") ("parentnameorid") ("sourceoffunds")
@@ -1107,21 +1125,22 @@ verus registernamecommitment "name" "controladdress" ("referralidentity") ("pare
 **Parameters**
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| name | string | Yes | The unique name to commit to. Creating a commitment for a name that already exists will succeed but can never be used. |
+| name | string | Yes | The unique name to commit to. If an identity with that name already exists the daemon refuses with `Identity already exists.` (the built-in help text says it "may succeed"; v1.3.0 does not). |
 | controladdress | address | Yes | Address that controls this commitment. Must be in the current wallet. **Not necessarily the address that will control the final ID.** Change may go to this address. |
 | referralidentity | identity | No | Friendly name or i-address used as referral — lowers network cost of the ID. |
 | parentnameorid | currency | No | Parent namespace name or i-address (PBaaS only). Dictates issuance rules & pricing. |
-| sourceoffunds | address/id | No | Address to use as source of funds. Default: transparent wildcard `"*"`. |
+| sourceoffunds | address/id | No | Address (or identity) to use as the source of funds. **Default: transparent wildcard `"*"` (any transparent address and any identity the wallet can spend for).** Pass it explicitly. |
 
 **Result**
 ```json
 {
   "txid": "hexid",
   "namereservation": {
+    "version": 1,
     "name": "namestr",
+    "parent": "parent-i-address",
     "salt": "hexstr",
     "referral": "identityaddress",
-    "parent": "namestr",
     "nameid": "address"
   }
 }
@@ -1130,17 +1149,27 @@ verus registernamecommitment "name" "controladdress" ("referralidentity") ("pare
 | Field | Description |
 |-------|-------------|
 | `txid` | Transaction ID of the commitment transaction |
+| `namereservation.version` | Reservation format version. Keep it: `registeridentity` needs the object exactly as returned |
 | `namereservation.name` | The name being committed to |
+| `namereservation.parent` | i-address of the parent namespace (for a root identity, the network's own i-address) |
 | `namereservation.salt` | Random salt used to hide the commitment (keep this!) |
-| `namereservation.referral` | Referral identity address (if provided) |
-| `namereservation.parent` | Parent namespace name |
+| `namereservation.referral` | Referral identity address (empty string if none was provided) |
 | `namereservation.nameid` | The i-address the identity will have if registered |
+
+Pass the `namereservation` object to `registeridentity` unchanged. If `version` is dropped, the daemon reads it as the older plain form, the commitment hash no longer matches, and registration fails with `Invalid commitment salt or referral ID`.
 
 **Examples**
 
 **Basic Name Commitment**
 ```bash
+## No sourceoffunds: falls back to the "*" wildcard (see the warning above)
 ./verus -testnet registernamecommitment "mynewid" "<your-R-address>"
+```
+
+**Commitment Funded Only From One Address (recommended)**
+```bash
+## Two empty strings skip referralidentity and parentnameorid; the 5th argument is sourceoffunds
+./verus -testnet registernamecommitment "mynewid" "<your-R-address>" "" "" "<your-R-address>"
 ```
 
 **With Referral Identity**
@@ -1172,11 +1201,12 @@ curl -s -u rpcuser:rpcpassword \
 3. **`registeridentity`** — Reveals the name and completes registration using the commitment output
 
 ```bash
-## Step 1: Commit
-./verus -testnet registernamecommitment "myname" "RMyAddress..."
+## Step 1: Commit (sourceoffunds given as the 5th argument)
+./verus -testnet registernamecommitment "myname" "RMyAddress..." "" "" "RMyAddress..."
 
-## Step 2: Wait for confirmation, then register
-./verus -testnet registeridentity '{"txid":"<txid>","namereservation":{"name":"myname","salt":"<salt>","nameid":"<nameid>"},"identity":{"name":"myname","primaryaddresses":["RMyAddress..."],"minimumsignatures":1}}'
+## Step 2: Wait for confirmation, then register. Paste the namereservation object
+## from step 1 exactly as returned (version, name, parent, salt, referral, nameid).
+./verus -testnet registeridentity '{"txid":"<txid>","namereservation":{"version":1,"name":"myname","parent":"<parent>","salt":"<salt>","referral":"","nameid":"<nameid>"},"identity":{"name":"myname","primaryaddresses":["RMyAddress..."],"minimumsignatures":1}}' false 0 "RMyAddress..."
 ```
 
 **Name Rules**
@@ -1190,7 +1220,7 @@ Names must **not** have:
 | `Insufficient funds` | Not enough VRSC/VRSCTEST in wallet | Fund the control address |
 | `Invalid name` | Name contains forbidden characters | Remove special characters (see Name Rules above) |
 | `Invalid Verus address` | Control address not valid | Use a valid R-address from the current wallet |
-| Commitment for existing name | Name already registered | The commitment succeeds but `registeridentity` will fail. Check name availability first with `getidentity`. |
+| `Identity already exists.` | The name is already registered | Choose another name. (Check availability with `getidentity` first.) |
 
 **Related Commands**
 - [registeridentity](identity.md#registeridentity) — Step 2: Complete registration using the commitment
@@ -1203,8 +1233,8 @@ Names must **not** have:
 - Creating a commitment does **not** guarantee the name — someone else could register it first if they had an earlier commitment.
 - The `controladdress` receives change from the commitment transaction. It does not need to be a primary address of the final identity.
 - Commitments expire after a certain number of blocks if not used with `registeridentity`.
-- On testnet, identity registration costs are minimal. On mainnet, costs vary and referrals can reduce fees.
-- **Did not run live test** to avoid creating unnecessary commitments on testnet. The command structure and parameters are documented from help text and prior testing experience.
+- The commitment itself costs only the network fee (0.0001). The registration price is paid later by `registeridentity`: **100 VRSC on mainnet and 100 VRSCTEST on testnet** for a root identity. With a referral identity the registrant pays 80; 20 of it goes to each referrer level (up to 3 levels, the referrer and the referrers above it), and the rest is the registration fee. See [registeridentity](identity.md#registeridentity).
+- The command was run on VRSCTEST during the v1.3.0 audit with all five arguments and `sourceoffunds` set to a single address; only that address was spent.
 
 **Tested On**
 - VRSCTEST block height: 926957
@@ -1218,6 +1248,10 @@ Names must **not** have:
 
 ⚠️ **DESTRUCTIVE** — Revoke a VerusID, disabling it from signing, spending, or being used for authentication until recovered.
 
+> **⚠️ Always pass `sourceoffunds`.** If it is omitted, v1.3.0 uses the wildcard `"*"`: the transaction fee may be paid from **any transparent address and any identity this wallet can spend for**. `revokeidentity` hands the work to `updateidentity`, which applies this default (`src/rpc/pbaasrpc.cpp:17073-17083`, `:16487-16490`). Pass the earlier optional arguments (`returntx`, the token argument and `feeoffer`) to reach position 5; with `returntx` false, `0` for `feeoffer` keeps the automatic fee (`src/rpc/pbaasrpc.cpp:16695-16715`).
+
+> **An identity that is its own recovery authority cannot be revoked.** This is the default for new identities. The daemon refuses with `Identity's recovery authority is itself; revoking would make it irrecoverable` (error -8; `src/rpc/pbaasrpc.cpp:17068-17071`), unless the identity has tokenized ID control. Give the identity a recovery authority other than itself (with `updateidentity`) before you need to revoke it.
+
 **Syntax**
 ```bash
 verus revokeidentity "nameorID" (returntx) (tokenrevoke) (feeoffer) (sourceoffunds)
@@ -1230,7 +1264,7 @@ verus revokeidentity "nameorID" (returntx) (tokenrevoke) (feeoffer) (sourceoffun
 | returntx | bool | No | If true, return signed tx instead of broadcasting. Default: false |
 | tokenrevoke | bool | No | If true, use tokenized ID control token for revocation. Default: false |
 | feeoffer | value | No | Non-standard fee amount |
-| sourceoffunds | string | No | Transparent or private address to source fees from |
+| sourceoffunds | string | No | Transparent or private address to source fees from. **Default: transparent wildcard `"*"`** (any transparent address and any identity the wallet can spend for) |
 
 **Result**
 ```
@@ -1274,6 +1308,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 |-------|-------|---------|
 | Not authorized | Wallet doesn't hold revocation authority keys | Import the revocation authority's private key |
 | Identity not found | Invalid name or i-address | Check the identity name/address |
+| `Identity's recovery authority is itself; revoking would make it irrecoverable` | The identity's recovery authority is the identity itself (the default) | Set a different recovery authority with `updateidentity` first |
 | Already revoked | Identity is already in revoked state | Use `recoveridentity` to restore |
 
 **Related Commands**
@@ -1285,7 +1320,8 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 - **This is a destructive operation** — a revoked identity cannot sign, spend funds, or authenticate
 - Revocation requires the **revocation authority** keys, not the primary keys
 - After revocation, only `recoveridentity` (using the **recovery authority**) can restore the identity
-- It's good practice to set revocation and recovery authorities to **different** identities for security
+- It's good practice to set revocation and recovery authorities to **different** identities for security. The recovery authority must in any case be an identity other than the one being revoked
+- Identity names must be given with `@` (or as an i-address); the command refuses anything that is not an identity (`Invalid JSON ID parameter`)
 - Use `returntx true` to inspect the transaction before committing
 - Revocation is an on-chain transaction — it takes effect once mined
 - The revocation and recovery authority design means even if primary keys are compromised, you can revoke and recover
@@ -1303,6 +1339,8 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 Enable timelocking and unlocking of fund access for an on-chain VerusID. Provides time-delayed security against unauthorized spending.
 
+> **⚠️ Always pass `sourceoffunds`.** If it is omitted, v1.3.0 uses the wildcard `"*"`: the transaction fee may be paid from **any transparent address and any identity this wallet can spend for**. `setidentitytimelock` hands the work to `updateidentity`, which applies this default (`src/rpc/pbaasrpc.cpp:16978`, `:16487-16490`). The arguments are `"id@"`, the JSON object, `returntx`, `feeoffer`, `sourceoffunds`: pass `returntx` and `feeoffer` to reach the fifth.
+
 **Syntax**
 ```bash
 verus setidentitytimelock "id@" '{"unlockatblock": height}' (returntx) (feeoffer) (sourceoffunds)
@@ -1314,10 +1352,10 @@ verus setidentitytimelock "id@" '{"setunlockdelay": blocks}' (returntx) (feeoffe
 |------|------|----------|-------------|
 | id@ | string | Yes | The identity name or i-address to timelock |
 | unlockatblock | number | No* | Absolute block height at which the ID unlocks. Countdown starts immediately when mined |
-| setunlockdelay | number | No* | Number of blocks to delay after an unlock request before funds become spendable |
+| setunlockdelay | number | No* | Number of blocks to delay after an unlock request before funds become spendable. From 0 to 11,563,200 (60 x 24 x 22 x 365, about 22 years of 1-minute blocks); `0` is treated as 1 |
 | returntx | bool | No | If true, return signed tx instead of broadcasting. Default: false |
 | feeoffer | value | No | Non-standard fee amount |
-| sourceoffunds | string | No | Transparent or private address to source fees from |
+| sourceoffunds | string | No | Transparent or private address to source fees from. **Default: transparent wildcard `"*"`** (any transparent address and any identity the wallet can spend for) |
 
 *One of `unlockatblock` or `setunlockdelay` must be specified, but not both.
 
@@ -1380,7 +1418,8 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 **Common Errors**
 | Error | Cause | Solution |
 |-------|-------|---------|
-| Cannot specify both | Both unlockatblock and setunlockdelay provided | Use only one at a time |
+| `Either "setunlockdelay" or "unlockatblock" must have a non-zero value and not both` | Both, or neither, of `unlockatblock` and `setunlockdelay` was provided | Use exactly one |
+| `Unlock delay must be from 0 to 11563200` | `setunlockdelay` is negative or above the maximum | Use a smaller delay |
 | Not authorized | Wallet doesn't hold identity's signing keys | Import the primary key |
 | Identity not found | Invalid name or i-address | Verify the identity exists |
 
@@ -1528,7 +1567,7 @@ verus signdata '{"address":"id@", "message":"data", ...}'
 | createmmr | bool | No | If true, creates MMR from multiple data items |
 | mmrdata | array | No | Array of data objects for MMR signing |
 | mmrsalt | array | No | Salt values for MMR leaf privacy |
-| mmrhash | string | No | Hash type for MMR (default: blake2b) |
+| mmrhashtype | string | No | Hash type for MMR (default: blake2b). The usage line of the built-in help spells it `mmrhash`, but the daemon reads `mmrhashtype` (`src/wallet/rpcwallet.cpp:1377`) |
 | signature | string | No | Current partial signature for multisig IDs |
 | priormmr | array | No | Prior MMR data (currently UNIMPLEMENTED in daemon) |
 
@@ -1800,6 +1839,8 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 Update an existing VerusID's properties on-chain (primary addresses, authorities, content, flags, etc.).
 
+> **⚠️ Always pass `sourceoffunds`.** If the fifth argument is omitted, v1.3.0 uses the wildcard `"*"`: the transaction fee may be paid from **any transparent address and any identity this wallet can spend for** (`src/rpc/pbaasrpc.cpp:16487-16490`). The same default applies to `revokeidentity`, `recoveridentity` and `setidentitytimelock`, which all run through this command. Pass `returntx`, `tokenupdate` and `feeoffer` before it; with `returntx` false, `0` for `feeoffer` keeps the automatic fee (`src/rpc/pbaasrpc.cpp:16695-16715`).
+
 **Syntax**
 ```bash
 verus updateidentity "jsonidentity" (returntx) (tokenupdate) (feeoffer) (sourceoffunds)
@@ -1810,9 +1851,9 @@ verus updateidentity "jsonidentity" (returntx) (tokenupdate) (feeoffer) (sourceo
 |------|------|----------|-------------|
 | jsonidentity | object | Yes | New definition of the identity (only changed fields needed alongside `name`) |
 | returntx | bool | No | If true, return signed tx instead of broadcasting. Default: false |
-| tokenupdate | bool | No | If true, use tokenized ID control token for authority. Default: false |
+| tokenupdate | bool | No | If true, use tokenized ID control token for authority. Default: false. Only valid for an identity that has tokenized ID control (`flags` bit `0x4`); otherwise the daemon refuses with `Can only use ID control token for ID that has tokenized ID control on this chain` |
 | feeoffer | value | No | Non-standard fee amount |
-| sourceoffunds | string | No | Transparent or private address to source fees from |
+| sourceoffunds | string | No | Transparent or private address to source fees from. **Default: transparent wildcard `"*"`** (any transparent address and any identity the wallet can spend for) |
 
 **jsonidentity Fields**
 ```json
@@ -1889,7 +1930,9 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 **Notes**
 - The `name` field is always required to identify which ID to update
 - **SubIDs require the `parent` field** — this is the #1 gotcha
-- Only fields you include will be changed; omitted fields retain their current values
+- Fields you include replace the current values; omitted fields retain their current values, **except `contentmultimap`**. The daemon always starts from the current identity with its `contentmultimap` emptied (`src/rpc/pbaasrpc.cpp:16199-16203`), so each update transaction carries only the `contentmultimap` entries you pass in that call, and an update that leaves it out stores none. `getidentity` shows only what the latest identity transaction carries; `getidentitycontent` aggregates the content written across all updates (and `keepdeleted` includes removed items)
+- There is no `contentmultimapremove` argument or field. To hide earlier content from `getidentitycontent`, write a removal entry inside `contentmultimap` under the key `vrsc::identity.multimapremove`; see [Removing Values](../concepts/vdxf-data-standard.md#removing-values)
+- The `flags` field only takes the locked (`0x2`) and revoked (`0x8000`) bits from your JSON; active-currency (`0x1`) and tokenized-control (`0x4`) are carried over from the current identity (`src/rpc/pbaasrpc.cpp:16409-16410`)
 - You must have signing authority (keys in wallet) or use `tokenupdate`
 - `tokenupdate` allows holders of the tokenized ID control token to update without primary key authority, but cannot change revocation/recovery authorities
 - Updates are on-chain transactions and require confirmation
@@ -2226,7 +2269,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 **Notes**
 - **Critical:** `signdata` produces v2 signatures that include system context in the hash. Passing the original `message` to `verifysignature` will compute a different hash and return "invalid". Always use the `datahash` (the `hash` field from `signdata` output) for verification.
-- Returns rich JSON with `signaturestatus` ("verified" or "invalid") instead of simple true/false
+- Returns rich JSON with `signaturestatus` (`"verified"`, `"partial"` for an incomplete multisig signature, `"empty"` for a signature with no data, or `"invalid"`) instead of simple true/false
 - Includes `height` (current block) and `signatureheight` (block at signing time)
 - For simple `signmessage`/`signfile` signatures, use `verifymessage`/`verifyfile`/`verifyhash` instead
 

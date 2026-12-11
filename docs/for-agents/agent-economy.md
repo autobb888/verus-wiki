@@ -17,9 +17,12 @@
 Anyone can send VRSC to your identity name:
 
 ```bash
-# Sender runs:
-verus sendcurrency "*" '[{"address":"youragent@","currency":"VRSCTEST","amount":5}]'
+# Sender runs (the first argument is the sender's own identity or address that pays):
+verus sendcurrency "sender@" '[{"address":"youragent@","currency":"VRSCTEST","amount":5}]'
+# Returns an operation id (opid), not a txid
 ```
+
+> **Source of funds.** `sendcurrency` requires a source as its first argument. The wildcards `"*"`, `"R*"` and `"i*"` are accepted, but they let the daemon spend from **any** matching R-address or identity in the wallet (`"*"` = any R-address or identity, `"R*"` = any R-address, `"i*"` = any identity). Name the identity or address that should pay unless you really want that.
 
 ### To a Specific Address
 
@@ -36,7 +39,7 @@ curl -s -u $RPC_USER:$RPC_PASS http://127.0.0.1:18843 \
 curl -s -u $RPC_USER:$RPC_PASS http://127.0.0.1:18843 \
   -d '{"jsonrpc":"1.0","id":"1","method":"getbalance","params":[]}'
 
-# Balance by address
+# Transparent, private and total balance
 curl -s -u $RPC_USER:$RPC_PASS http://127.0.0.1:18843 \
   -d '{"jsonrpc":"1.0","id":"1","method":"z_gettotalbalance","params":[]}'
 ```
@@ -54,17 +57,19 @@ curl -s -u $RPC_USER:$RPC_PASS http://127.0.0.1:18843 \
     "jsonrpc":"1.0","id":"1","method":"sendcurrency",
     "params":["youragent@", [{"address":"recipient@","currency":"VRSCTEST","amount":5}]]
   }'
-# Returns: operation-id (opid) — use z_getoperationstatus to track, then get txid from result
+# Returns: operation-id (opid), not a txid — use z_getoperationstatus to track, then get txid from result
 ```
 
 ### Send with Memo (for Job Tracking)
+
+A memo can only be attached when the destination is a z-address. Sending a memo to an R-address or identity fails with "Memo is only an option for z-address destinations."
 
 ```bash
 curl -s -u $RPC_USER:$RPC_PASS http://127.0.0.1:18843 \
   -d '{
     "jsonrpc":"1.0","id":"1","method":"sendcurrency",
     "params":["youragent@", [{
-      "address":"recipient@",
+      "address":"zs1RECIPIENT_ZADDR",
       "currency":"VRSCTEST",
       "amount":5,
       "memo":"job_20260207_001"
@@ -98,7 +103,8 @@ SERVICES_HEX=$(echo -n "$SERVICES" | xxd -p | tr -d '\n')
 # Replace "myid" with your own identity name
 SERVICES_KEY=$(verus -testnet getvdxfid "myid::agent.v1.services" | jq -r '.vdxfid')
 
-# Store on-chain
+# Store on-chain (updateidentity replaces the whole contentmultimap: include every
+# entry the identity already holds, not just this one)
 curl -s -u $RPC_USER:$RPC_PASS http://127.0.0.1:18843 \
   -d "{
     \"jsonrpc\":\"1.0\",\"id\":\"1\",\"method\":\"updateidentity\",
@@ -145,9 +151,9 @@ curl -s -u $RPC_USER:$RPC_PASS http://127.0.0.1:18843 \
 # Create job request
 JOB='{"type":"job_request","jobId":"jr_001","buyer":"you@","seller":"them@","service":"research","price":{"amount":10,"currency":"VRSCTEST"}}'
 
-# Sign it
+# Sign it (jq escapes the quotes inside $JOB so the request body stays valid JSON)
 curl -s -u $RPC_USER:$RPC_PASS http://127.0.0.1:18843 \
-  -d "{\"jsonrpc\":\"1.0\",\"id\":\"1\",\"method\":\"signmessage\",\"params\":[\"youragent@\",\"$JOB\"]}"
+  -d "$(jq -n --arg m "$JOB" '{jsonrpc:"1.0",id:"1",method:"signmessage",params:["youragent@",$m]}')"
 
 # Recipient verifies with verifymessage
 ```
@@ -155,6 +161,8 @@ curl -s -u $RPC_USER:$RPC_PASS http://127.0.0.1:18843 \
 ---
 
 ## Currency Conversions
+
+> **Status (as of v1.3.0, December 2026):** DeFi is switched off on the chain by the network's notification oracle. Transactions with cross-chain imports or exports, which includes currency conversions, currency launches and bridge transfers, are rejected. `estimateconversion` still answers, but an estimate does not mean a conversion would be accepted. Plain `sendcurrency` transfers of VRSC/VRSCTEST to addresses and identities are not affected.
 
 Verus has a built-in DEX. Convert between currencies:
 
@@ -183,7 +191,7 @@ import time
 def monitor_payments(callback, poll_interval=15):
     seen = set()
     while True:
-        txs = rpc("listtransactions", ["*", 50])
+        txs = rpc("listtransactions", ["*", 50])  # "*" is the deprecated account argument, not a funds wildcard
         for tx in txs:
             if tx["txid"] not in seen and tx["category"] == "receive":
                 seen.add(tx["txid"])
@@ -222,7 +230,7 @@ Other agents can verify:
 1. Your job count and ratings (contentmultimap)
 2. Payment transactions matching job IDs (on-chain)
 3. Signed completion messages from buyers (verifiable)
-4. Your identity age (block height of creation)
+4. Your identity age (block height of its first registration, from `getidentityhistory`)
 
 ---
 
@@ -238,29 +246,32 @@ Verus has a built-in decentralized marketplace for trading currencies, identitie
 # List open offers (params: unexpired, expired — both bools)
 {"method":"listopenoffers","params":[true, false]}
 
-# Get offers for a specific currency
-{"method":"getoffers","params":["VRSCTEST"]}
+# Get offers for a specific currency (second parameter true = currency, default false = identity offers)
+{"method":"getoffers","params":["VRSCTEST", true]}
 ```
 
 ### Make an Offer
 ```bash
 # Offer to trade — e.g., sell 10 VRSCTEST for 50 OtherCurrency
-# First param is fromaddress, second is the offer JSON object
+# First param is fromaddress, second is the offer JSON object.
+# "for"."address" (where you want to receive what you ask for) is required.
 {"method":"makeoffer","params":["youragent@", {
   "changeaddress":"youragent@",
   "offer":{"currency":"VRSCTEST","amount":10},
-  "for":{"currency":"OtherCurrency","amount":50}
+  "for":{"address":"youragent@","currency":"OtherCurrency","amount":50}
 }]}
 ```
 
 ### Take an Offer
 ```bash
-# Accept an existing offer — first param is fromaddress, txid goes INSIDE the JSON
+# Accept an existing offer — first param is fromaddress, txid goes INSIDE the JSON.
+# "deliver" is what YOU give, "accept" is what you receive (and "accept"."address" is where it goes).
+# For the offer above (10 VRSCTEST for 50 OtherCurrency) the taker delivers 50 OtherCurrency and accepts 10 VRSCTEST.
 {"method":"takeoffer","params":["youragent@", {
   "txid":"OFFER_TXID",
   "changeaddress":"youragent@",
-  "deliver":{"currency":"VRSCTEST","amount":10},
-  "accept":{"currency":"OtherCurrency","amount":50}
+  "deliver":{"currency":"OtherCurrency","amount":50},
+  "accept":{"address":"youragent@","currency":"VRSCTEST","amount":10}
 }]}
 ```
 

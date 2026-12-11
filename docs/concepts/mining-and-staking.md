@@ -33,20 +33,20 @@ To attack Verus, you'd need to control both significant hashrate *and* significa
 
 ---
 
-## Proof of Work: VerusHash 2.2
+## Proof of Work: VerusHash 2.3
 
 ### What Is VerusHash?
 
-VerusHash 2.2 is Verus's custom mining algorithm, designed with a specific goal: **keep mining accessible to everyday CPUs**.
+VerusHash is Verus's custom mining algorithm, designed with a specific goal: **keep mining accessible to everyday CPUs**. The current version is **VerusHash 2.3** (block solution version 9), active since **2026-12-04 19:00 UTC** (activation is by time, not by block height). It replaced VerusHash 2.2 because a fast path through 2.2 was being exploited by staging proof-of-work operations. Miners and pools must run software that supports 2.3.
 
 Most crypto mining algorithms eventually get dominated by specialized hardware:
 - **SHA-256** (Bitcoin) → ASICs dominate, home mining is dead
 - **Ethash** (old Ethereum) → GPUs dominated
 - **RandomX** (Monero) → CPU-friendly but still FPGA-vulnerable
 
-VerusHash 2.2 uses a combination of techniques — including AES and AVX instructions — that map well to modern CPU architectures. FPGAs **can** mine Verus but are intentionally equalized to roughly ~2x CPU cost-performance, preventing them from dominating. No ASICs exist for VerusHash. GPUs can also mine (ccminer has a `Verus2.2gpu` branch) but generally perform worse than modern CPUs. CPUs remain the primary and most cost-effective mining hardware.
+VerusHash uses a combination of techniques — including AES and AVX instructions — that map well to modern CPU architectures. FPGAs **can** mine Verus but are intentionally equalized to roughly ~2x CPU cost-performance, preventing them from dominating. No ASICs exist for VerusHash. GPUs can also mine (ccminer has had a Verus GPU branch) but generally perform worse than modern CPUs. CPUs remain the primary and most cost-effective mining hardware.
 
-**The result:** As of v1.2.x, CPU mining remains competitive on Verus. A modern desktop CPU can meaningfully participate in mining, which supports decentralization.
+**The result:** As of v1.3.0, CPU mining remains competitive on Verus. A modern desktop CPU can meaningfully participate in mining, which supports decentralization.
 
 ### Mining in Practice
 
@@ -87,8 +87,8 @@ Staking on Verus works differently from delegated PoS systems (like Ethereum). T
 Here's the process:
 
 1. You hold VRSC in your wallet
-2. You enable staking (`verus setgenerate true 0` — 0 threads means staking only, no mining)
-3. Your wallet must remain **unlocked** and **online**
+2. You enable staking (`verus setgenerate true 0` turns staking on; on a daemon started without `-gen` or `-genproclimit` it mines with no threads, so it is staking only), or start the daemon with `-mint` (`mint=1` in the config file)
+3. Your wallet must remain **unlocked** and **online** (`walletpassphrase "passphrase" <seconds>`, the wallet relocks after that many seconds; there is no "staking only" unlock option)
 4. The protocol selects stakers based on **UTXO size** — larger UTXOs have a higher probability of being selected to stake a block
 5. When selected, your wallet automatically creates a PoS block and earns the block reward
 
@@ -106,7 +106,7 @@ Staking Selection (simplified):
 |---|---|
 | Minimum amount | Effectively none (minimum 0.00000001 VRSC) |
 | Coin maturity | UTXOs must have 150 confirmations (~2.5 hours) |
-| Wallet state | Must be unlocked (or unlocked for staking only) |
+| Wallet state | Must be unlocked |
 | Node state | Must be running and synced to the network |
 | Network | Must be connected to peers |
 
@@ -125,20 +125,22 @@ Staking Selection (simplified):
 
 Verus follows a halving schedule similar to Bitcoin, but with its own parameters:
 
-| Era | Block Range | Block Reward | Notes |
+| Period | Block Range | Block Reward | Notes |
 |---|---|---|---|
-| 1 | 1 – 10,080 | Variable (~0 → 384) | Launch phase (~485K VRSC, timelocked), linearly increasing |
+| 1 | 1 – 10,080 | Rising linearly from ~0.1 to ~384 VRSC | Launch phase (~485K VRSC, timelocked) |
 | 2 | 10,080 – 53,280 | 384 VRSC | Timelocked |
 | 3 | 53,280 – 96,480 | 192 VRSC | Timelocked |
 | 4 | 96,480 – 139,680 | 96 VRSC | |
-| 5 | 139,680 – 226,080 | 48 VRSC | |
-| 6 | 226,080 – 1,278,000 | 24 VRSC | |
+| 5 | 139,680 – 182,880 | 48 VRSC | |
+| 6 | 182,880 – 1,278,000 | 24 VRSC | |
 | 7 | 1,278,000 – 2,329,920 | 12 VRSC | |
 | 8 | 2,329,920 – 3,381,840 | 6 VRSC | |
 | 9 | 3,381,840 – 4,433,760 | **3 VRSC** (current on mainnet) | |
-| 10 | 4,433,760+ | 1.5 VRSC | Next halving ~Aug 2026 |
+| 10 | 4,433,760 – 5,485,680 | 1.5 VRSC | Next halving at block 4,433,760 (the mainnet tip was about 4,360,000 in December 2026, roughly 50 days away at 60 seconds per block) |
 
-Halving interval: **1,051,920 blocks** (~2 years at ~60s average block time).
+These periods are reward steps. The chain itself defines three emission **eras** (`getcurrency VRSC` shows them in `eras`): blocks 1 – 10,080 (ramp-up), 10,080 – 226,080 (384 VRSC, halving every 43,200 blocks) and from block 226,080 on (24 VRSC, halving every 1,051,920 blocks).
+
+Since block 226,080 the halving interval is **1,051,920 blocks** (~2 years at ~60s average block time). On VRSCTEST the reward is also 3 per block (since block 1,051,924).
 
 *(Source: [docs.verus.io — Economy](https://docs.verus.io/economy/))*
 
@@ -198,12 +200,10 @@ A pool operator runs a 24/7 node and participants send coins to a shared wallet.
 The `setminingdistribution` command allows miners to automatically distribute their mining rewards to multiple destinations:
 
 ```bash
-verus setminingdistribution '[
-  {"address": "RAddress1", "percentage": 50},
-  {"address": "RAddress2", "percentage": 30},
-  {"identity": "myid@", "percentage": 20}
-]'
+verus setminingdistribution '{"<R-address-1>":0.5, "<R-address-2>":0.3, "<R-address-3>":0.2}'
 ```
+
+The argument is a JSON **object** of destination address to relative weight (the values are relative to each other, not percentages). Passing an array is silently ignored. Use `getminingdistribution` to read the current setting.
 
 This is useful for:
 - Automatically paying pool participants
@@ -231,22 +231,29 @@ verus setgenerate false
 ### Staking Only
 
 ```bash
-# Unlock wallet for staking only
-verus walletpassphrase "your-passphrase" 0 true
+# If the wallet is encrypted, unlock it (passphrase, seconds)
+verus walletpassphrase "your-passphrase" 99999999
 
-# Enable staking (0 mining threads = staking only)
+# Enable staking (on a daemon started without -gen / -genproclimit this is staking only)
 verus setgenerate true 0
 ```
+
+Only the `-mint` start-up option (or `mint=1` in the config file) turns staking on at start-up. `gen=1` alone starts mining on all cores and does not stake.
 
 ### Mining + Staking
 
 ```bash
-# Unlock wallet
-verus walletpassphrase "your-passphrase" 0 true
+# If the wallet is encrypted, unlock it (passphrase, seconds)
+verus walletpassphrase "your-passphrase" 99999999
 
-# Mine with 4 threads AND stake
+# Mine with 4 threads (this alone does not turn staking on)
 verus setgenerate true 4
+
+# Turn staking on; the thread count set above is kept
+verus setgenerate true 0
 ```
+
+`setgenerate true N` with N above 0 only sets the mining thread count. `setgenerate true 0` turns staking on without resetting that count, and `setgenerate false` turns both off. Alternatively start the daemon with `-mint` together with `-gen` (and optionally `-genproclimit=N`).
 
 ### Check Status
 
@@ -263,7 +270,7 @@ verus getgenerate
 ## Key Takeaways
 
 1. **50/50 hybrid** — Verus combines PoW and PoS for stronger security than either alone.
-2. **CPU-friendly** — VerusHash 2.2 keeps mining accessible to regular computers.
+2. **CPU-friendly** — VerusHash 2.3 keeps mining accessible to regular computers.
 3. **Low barrier to stake** — No minimum stake, no delegation, no slashing. Just hold coins and keep your wallet open.
 4. **Merged mining** — Mine Verus and PBaaS chains simultaneously for additional rewards.
 5. **Halving schedule** — Block rewards decrease over time, creating a deflationary emission curve.
@@ -279,4 +286,4 @@ verus getgenerate
 
 ---
 
-*As of Verus v1.2.x. VerusHash 2.2.*
+*As of Verus v1.3.0, December 2026. VerusHash 2.3.*

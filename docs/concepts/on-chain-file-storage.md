@@ -37,9 +37,9 @@ cat > /tmp/upload-chunk.json << 'EOF'
   "jsonrpc": "1.0",
   "method": "updateidentity",
   "params": [{
-    "parent": "<redacted-i-address-04>",
+    "parent": "<currency-i-address>",
     "name": "trial1",
-    "primaryaddresses": ["<redacted-R-address-03>"],
+    "primaryaddresses": ["<R-address>"],
     "minimumsignatures": 1,
     "contentmultimap": {
       "iRwRJ2JxndAkmdRGs7yLF6iheFReBzKkLR": [{
@@ -86,7 +86,7 @@ verus -chain=vrsctest z_exportviewingkey "zs1..."
 
 # Upload a chunk
 verus -chain=vrsctest sendcurrency '*' '[{
-  "address": "<redacted-z-address-02>",
+  "address": "zs1...",
   "amount": 0.0001,
   "data": {
     "filename": "/tmp/chunk_aa.bin",
@@ -108,9 +108,9 @@ For data under ~5KB, hex-encode it and place directly in `contentmultimap`. Esse
 echo -n "hello world" | xxd -p | tr -d '\n'
 
 verus -chain=vrsctest updateidentity '{
-  "parent": "<redacted-i-address-04>",
+  "parent": "<currency-i-address>",
   "name": "trial1",
-  "primaryaddresses": ["<redacted-R-address-03>"],
+  "primaryaddresses": ["<R-address>"],
   "minimumsignatures": 1,
   "contentmultimap": {
     "iDMrLivrh1fnidgxsBmUJxyf5hoZV7dHE2": "68656c6c6f20776f726c64"
@@ -125,7 +125,7 @@ verus -chain=vrsctest updateidentity '{
 | | updateidentity + data ⭐ | sendcurrency | Raw contentmultimap |
 |---|---|---|---|
 | **Cost per 999KB** | ~6–7 VRSCTEST | ~10.3 VRSCTEST | ~0.0001 (tx fee) |
-| **Max per call** | 1,000,000 bytes | 1,000,000 bytes | ~5KB |
+| **Max file per call** | 1,000,000 bytes (needs `-enablefileencryption`) | 1,000,000 bytes (needs `-enablefileencryption`) | ~5KB |
 | **Auto-chunking** | ✅ Yes | ✅ Yes | ❌ No |
 | **Encryption** | ✅ Auto (ivk published) | ✅ To z-address | ❌ None |
 | **Linked to identity** | ✅ Yes | ❌ Manual tracking | ✅ Yes |
@@ -144,7 +144,11 @@ verus -chain=vrsctest updateidentity '{
 
 ### Hard Limit
 
-Every storage call has a hard limit of exactly **1,000,000 bytes** per invocation, enforced in `signdata` before processing. For files larger than ~999KB, split them into chunks first:
+A file named in a data object (`"filename"` in `signdata`, in the `data` wrapper of `updateidentity`, or in a `sendcurrency` `data` object) is limited to exactly **1,000,000 bytes**: the daemon caps a file read at half the maximum transaction size (`MAX_TX_SIZE_AFTER_SAPLING >> 1`, where the maximum is 2,000,000 bytes). A larger file fails with `File too large … max allowed = 1000000 bytes.` The cap applies to `filename` input only, not to `message`, `serializedhex` or `serializedbase64`.
+
+**Prerequisite:** reading any file for a data output needs the daemon to be started with `-enablefileencryption=1` (or `enablefileencryption=1` in the config file). Without it, every call that names a `filename` fails with `Cannot read file: <path> for data output`, before the file is even looked at. The option is not listed in `verusd -help`.
+
+For files larger than ~999KB, split them into chunks first:
 
 ```bash
 split -b 999000 myfile.pdf /tmp/chunks/chunk_
@@ -347,7 +351,7 @@ For data larger than 2MB, you need multiple transactions across multiple blocks:
 | Single script element | ~6,000 bytes | `MAX_SCRIPT_ELEMENT_SIZE_PBAAS` |
 | Chunk after overhead | ~5,744 bytes | Element minus 256 byte overhead |
 | Raw contentmultimap hex | 5,500 bytes (11,000 hex chars) | Above this causes `bad-txns-failed-precheck` |
-| Data wrapper input | 1,000,000 bytes | Hard limit in `signdata` |
+| File read for a data object | 1,000,000 bytes | Half of the maximum transaction size; needs `-enablefileencryption=1` |
 | Single transaction | 2,000,000 bytes (2MB) | Can fill an entire block |
 | Single block | 2,000,000 bytes (2MB) | `MAX_BLOCK_SIZE` |
 | Multiple blocks | **Unlimited** | Via sequential `updateidentity` txs |
@@ -370,7 +374,7 @@ For data larger than 2MB, you need multiple transactions across multiple blocks:
 
 ### `CNotaryEvidence::BreakApart()` — The Splitter
 
-**Location**: `src/primitives/block.cpp:820`
+**Location**: `src/primitives/block.cpp:807`
 
 This is the core chunking function. It:
 1. Serializes the entire evidence object to a byte array
@@ -392,7 +396,7 @@ Chunk 4: [EEEE] index=4, start=16, totalLength=20
 
 ### `CNotaryEvidence(evidenceVec)` — The Reassembler
 
-**Location**: `src/primitives/block.cpp:851`
+**Location**: `src/primitives/block.cpp:834`
 
 The constructor that takes a vector of evidence chunks and reassembles them:
 1. Validates first chunk is TYPE_MULTIPART_DATA
@@ -408,7 +412,7 @@ If any validation fails, the result is marked `VERSION_INVALID`.
 
 ### `signdata` — The MMR Builder
 
-**Location**: `src/wallet/rpcwallet.cpp:1231`
+**Location**: `src/wallet/rpcwallet.cpp:1239`
 
 Creates a Merkle Mountain Range from one or more data objects. Supports:
 - **Files**: `"filename": "/path/to/file"`
@@ -425,7 +429,7 @@ Returns a `CMMRDescriptor` containing:
 
 ### `getidentitycontent` — The Retrieval RPC
 
-**Location**: `src/rpc/pbaasrpc.cpp:17215`
+**Location**: `src/rpc/pbaasrpc.cpp:17678`
 
 Retrieves aggregated contentmultimap data across a height range:
 
@@ -477,102 +481,66 @@ This enables hybrid on-chain/off-chain storage: store the hash on-chain, data of
 
 ## Data Operations on contentmultimap
 
-The `GetAggregatedIdentityMultimap` function supports these operations via `ContentMultiMapRemoveKey`:
+`getidentitycontent` combines every update of an identity in block order. While it does so it applies removal entries, so data that was written earlier can be hidden again. Removed values are hidden from the combined view; they are not erased from the chain.
 
-| Action | Operation | Effect |
-|--------|-----------|--------|
-| 1 | `ACTION_REMOVE_ONE_KEYVALUE` | Remove one specific value under a key (by hash) |
-| 2 | `ACTION_REMOVE_ALL_KEYVALUE` | Remove all values matching a hash under a key |
-| 3 | `ACTION_REMOVE_ALL_KEY` | Remove a VDXF key and all its values |
-| 4 | `ACTION_CLEAR_MAP` | Clear all entries from the map |
+| Action | Operation | Effect | Other required fields |
+|--------|-----------|--------|-----------------------|
+| 1 | `ACTION_REMOVE_ONE_KEYVALUE` | Remove one specific value under a key (by hash) | `entrykey`, `valuehash` |
+| 2 | `ACTION_REMOVE_ALL_KEYVALUE` | Remove all values matching a hash under a key | `entrykey`, `valuehash` |
+| 3 | `ACTION_REMOVE_ALL_KEY` | Remove a VDXF key and all its values | `entrykey` |
+| 4 | `ACTION_CLEAR_MAP` | Clear all entries from the map | none |
 
-This means you can update and delete on-chain data — the aggregation system processes these operations in block order.
+### How a removal is written
 
-Pass `contentmultimapremove` as a field in the `updateidentity` JSON. It is processed **before** any `contentmultimap` additions in the same transaction, so you can atomically remove old values and write new ones in a single call.
-
-### Action 3: Remove Entire Key
-
-Removes a VDXF key and all its values from the contentmultimap.
+`updateidentity` has **no top-level `contentmultimapremove` field**. The daemon ignores JSON fields it does not know, so a call that uses one records no removal at all. A removal is an ordinary `contentmultimap` entry stored under the key `vrsc::identity.multimapremove` (`i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY`, the same on mainnet and testnet). Its value is an object keyed by that same i-address:
 
 ```bash
+# Action 3: remove one key and all its values
 verus updateidentity '{
   "name": "myidentity",
-  "contentmultimapremove": {
-    "version": 1,
-    "action": 3,
-    "entrykey": "iLy373iaKafmRCY43ahty4m8aLQx32y8Fh"
+  "contentmultimap": {
+    "i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY": [
+      { "i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY": { "version": 1, "action": 3, "entrykey": "iLy373iaKafmRCY43ahty4m8aLQx32y8Fh" } }
+    ]
   }
 }'
 ```
 
-### Action 4: Clear Entire Map
-
-Wipes all entries from the contentmultimap. Useful for schema migrations.
-
 ```bash
+# Action 4: clear the whole map
 verus updateidentity '{
   "name": "myidentity",
-  "contentmultimapremove": {
-    "version": 1,
-    "action": 4
+  "contentmultimap": {
+    "i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY": [
+      { "i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY": { "version": 1, "action": 4 } }
+    ]
   }
 }'
 ```
 
-### Action 1: Remove One Value by Hash
+Actions 1 and 2 take the same object with `"action": 1` or `2`, an `entrykey` and a `valuehash` (the hash of the stored value). Action 1 removes one matching value, action 2 removes every matching value under the key.
 
-Removes a single value under a key, identified by its hash.
+> **Add your funding arguments.** The examples on this page show only the JSON. As with every `updateidentity` call, state where the fee comes from, or the daemon may take it from any address or identity in the wallet. See [updateidentity](../command-reference/identity.md).
 
-```bash
-verus updateidentity '{
-  "name": "myidentity",
-  "contentmultimapremove": {
-    "version": 1,
-    "action": 1,
-    "entrykey": "iLy373iaKafmRCY43ahty4m8aLQx32y8Fh",
-    "valuehash": "<hex_hash_of_value>"
-  }
-}'
-```
+### What each command shows afterwards
 
-### Action 2: Remove All Values Matching Hash
+- **`getidentity` shows only what the latest update wrote.** Every `updateidentity` call starts from an empty `contentmultimap`, so an update that carries only a removal entry leaves `getidentity` showing just that entry. An update without any `contentmultimap` leaves it empty. Neither is evidence that older data was removed.
+- **`getidentitycontent` shows the combined history** with removals applied. Pass `keepdeleted` (the 7th argument, so a `vdxfkey` i-address must come before it) as `true` to list removed values as well.
+- **Put a removal in its own update** and write replacement values in a later one. Inside one update the entries are processed in key order, not in the order they were written, so "remove, then add" in a single call is not reliable.
+- **A removal must be the JSON object form above.** A raw hex string under the removal key has to be a complete serialized removal, or the daemon refuses the update.
+- **`returntx` true** (the second `updateidentity` argument) returns the signed transaction without sending it, which is a safe way to check a removal before it goes on chain.
 
-Same as action 1 but removes **all** values matching the hash under the key (useful if the same value was written multiple times).
-
-### JSON Format Reference
-
-```
-contentmultimapremove {
-  version: 1              // Always 1
-  action: 1 | 2 | 3 | 4
-  entrykey?: string       // Required for actions 1–3 (VDXF i-address)
-  valuehash?: string      // Required for actions 1–2 (hex hash of value)
-}
-```
-
-### Key Findings from Testing
-
-1. **`updateidentity` appends — it does NOT replace.** To update a value, you must first remove the old one with `contentmultimapremove`, then write the new value. A plain `updateidentity` adds entries on top of existing ones.
-
-2. **Atomic remove + write.** `contentmultimapremove` and `contentmultimap` can be in the same `updateidentity` call. The remove is processed first.
-
-3. **Action 4 (clear) confirmed on VRSCTEST** — cleared an identity with 8 parent group keys and re-wrote 25 flat entries successfully.
-
-4. **Action 3 (remove key) confirmed on VRSCTEST** — individual VDXF keys removed cleanly.
-
-5. **`getidentitycontent` still shows history after removal** — `contentmultimapremove` only affects the current aggregated state (visible via `getidentity`). Historical entries remain in `getidentitycontent`.
-
-6. **`returntx=true` for dry runs** — pass `true` as the second argument to `updateidentity` to get a signed raw transaction without broadcasting it.
+*As of v1.3.0, December 2026: the removal format is taken from the daemon source and from a public mainnet identity that uses it (action 2), where `getidentitycontent` hides the removed value and `keepdeleted` shows it again. This wiki has not yet written a removal itself.*
 
 ### Practical Use Case: Schema Migration
 
 ```bash
-# Phase 1: Clear everything (atomic — also writes new format in same tx if desired)
-verus updateidentity '{"name":"myid","contentmultimapremove":{"version":1,"action":4}}'
+# Phase 1: record a clear-map removal
+verus updateidentity '{"name":"myid","contentmultimap":{"i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY":[{"i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY":{"version":1,"action":4}}]}}'
 
-# Wait for confirmation (~60s)
+# Wait for confirmation
 
-# Phase 2: Write new format
+# Phase 2: write the new format
 verus updateidentity '{"name":"myid","contentmultimap":{"iAddr1":["hexvalue1"],"iAddr2":["hexvalue2"]}}'
 ```
 
@@ -726,22 +694,22 @@ Each `updateidentity` creates a new version. Using `getidentitycontent` with hei
 
 | Component | File | Line |
 |-----------|------|------|
-| `CMultiPartDescriptor` | `src/primitives/block.h` | 1153 |
-| `CEvidenceData` | `src/primitives/block.h` | 1170 |
-| `CIdentityMultimapRef` | `src/primitives/block.h` | 2504 |
-| `CCrossChainDataRef` | `src/primitives/block.h` | 2669 |
-| `BreakApart()` | `src/primitives/block.cpp` | 820 |
-| `Reassemble constructor` | `src/primitives/block.cpp` | 851 |
-| `CMMRDescriptor` | `src/pbaas/vdxf.h` | 1391 |
-| `CDataDescriptor` | `src/pbaas/vdxf.h` / `vdxf.cpp` | 697+ |
+| `CMultiPartDescriptor` | `src/primitives/block.h` | 1222 |
+| `CEvidenceData` | `src/primitives/block.h` | 1212 |
+| `CIdentityMultimapRef` | `src/primitives/block.h` | 2686 |
+| `CCrossChainDataRef` | `src/primitives/block.h` | 2851 |
+| `BreakApart()` | `src/primitives/block.cpp` | 807 |
+| `Reassemble constructor` | `src/primitives/block.cpp` | 834 |
+| `CMMRDescriptor` | `src/pbaas/vdxf.h` | 1407 |
+| `CDataDescriptor` | `src/pbaas/vdxf.h` | 945 |
 | `ContentMultiMapRemove` | `src/pbaas/identity.cpp` (daemon), `src/pbaas/ContentMultiMapRemove.ts` (TS) | — |
-| `GetAggregatedIdentityMultimap` | `src/pbaas/identity.cpp` | 454 |
-| `signdata` | `src/wallet/rpcwallet.cpp` | 1231 |
-| `updateidentity` (chunking trigger) | `src/rpc/pbaasrpc.cpp` | 16186 |
-| `getidentitycontent` | `src/rpc/pbaasrpc.cpp` | 17215 |
-| `hashdata` (hidden) | `src/rpc/misc.cpp` | 746 |
+| `GetAggregatedIdentityMultimap` | `src/pbaas/identity.cpp` | 482 |
+| `signdata` | `src/wallet/rpcwallet.cpp` | 1239 |
+| `updateidentity` (chunking trigger) | `src/rpc/pbaasrpc.cpp` | 16600 |
+| `getidentitycontent` | `src/rpc/pbaasrpc.cpp` | 17678 |
+| `hashdata` (hidden) | `src/rpc/misc.cpp` | 737 |
 | `MAX_SCRIPT_ELEMENT_SIZE_PBAAS` | `src/script/script.h` | 36 |
-| `MAX_BLOCK_SIZE` | `src/consensus/consensus.h` | 22 |
+| `MAX_BLOCK_SIZE` | `src/consensus/consensus.h` | 25 |
 
 ## Related Pages
 
