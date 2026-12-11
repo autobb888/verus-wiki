@@ -90,6 +90,30 @@ The release notes do not use the name "2.3"; the source does.
 - Why `minerids`, `notaries`, `refundfailedlaunch` were documented at all (possibly from older help text) is **unknown**; the wiki should not list them as available in v1.3.0.
 - Mainnet block subsidy, halving schedule and supply figures are not captured here; settle per page from `getblocksubsidy` and source.
 
+## Mining, staking and rewards (established during the audit)
+
+| Fact | Value | Evidence |
+|---|---|---|
+| Staking maturity | A UTXO needs 150 confirmations to stake | `src/komodo_globals.h:92`, `src/wallet/wallet.cpp:1946` |
+| `setgenerate true` (no thread count) | Turns staking on and reuses the daemon's stored thread count. The stored count is 0 on a daemon started without `-gen` / `-genproclimit`, so the result is staking only. It is non-zero after `-gen` (all cores), `-genproclimit=N` or an earlier `setgenerate true N` | `src/init.cpp:2396`, `src/rpc/mining.cpp:348,360,379`, `src/miner.cpp:4935`; `getmininginfo` shows `"genproclimit": 0` on the audit daemon (E000211). Source only: not run |
+| `setgenerate true 0` | Turns staking on; does not reset a stored thread count. `setgenerate false` resets it to 0 | `src/rpc/mining.cpp:350-375`. Source only |
+| `setgenerate true N` (N > 0) | Sets N mining threads; does not itself turn staking on | same. Source only |
+| `setgenerate` on regtest | Refused: "Use the generate method instead of setgenerate on this network" | `src/rpc/mining.cpp:342` |
+| Block reward now | 3 per block on VRSC (since block 3,381,840) and on VRSCTEST (since block 1,051,924) | `getblocksubsidy` on both networks, re-run in review |
+| Next VRSC halving | Block 4,433,760 (3 → 1.5). Mainnet tip was 4,360,307 on 2026-12-11 | `getblocksubsidy 4433759` / `4433760` on mainnet |
+| Mainnet emission eras | 3 (`getinfo.eras`); "era 9" is not a thing | E000247 |
+| `getblocktemplate.solution` | The Verus block solution template; first byte is the solution version (`09` = VerusHash 2.3). Not Equihash | `src/crypto/verus_clhash.h:76`; live output |
+
+## Currencies and conversions (established during the audit)
+
+| Fact | Value | Evidence |
+|---|---|---|
+| Conversion fee | 0.025%, a protocol constant (`SUCCESS_FEE = 25000` per 1e8), minimum 20000 satoshis. Not a per-currency setting | `src/pbaas/reserves.h:258-259` |
+| `definecurrency` funding | Paid from funds held by the identity being turned into a currency, not from the wallet. With too little: "Insufficient funds held by <name> identity." | `src/rpc/pbaasrpc.cpp` (`definecurrency`: `CTxDestination fromID(CIdentityID(launchIdentity.GetID()))`); E000405 |
+| `definecurrency` `options` | Defaults to 0 when omitted, which is not a fractional basket. A fractional currency needs a non-zero `initialsupply` | `src/pbaas/crosschainrpc.cpp:657`, `:868-883` |
+| `sendcurrency` return value | An operation id (`opid-…`), not a txid. The txid comes from `z_getoperationstatus` | E000425 |
+| `estimateconversion` on mainnet, 2026-12-11 | Returns estimates for `Bridge.vETH` with no error. That is an estimate, not proof conversions are being mined | auditor run on mainnet, `faq__defi` evidence |
+
 ## Identity registration, observed live on VRSCTEST (2026-12-11)
 
 | Fact | Value | Evidence |

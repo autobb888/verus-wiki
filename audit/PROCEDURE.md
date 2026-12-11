@@ -105,4 +105,6 @@ against the help text now. Pass B will run it later.
 - `getidentitieswithaddress`, `getidentitieswithrecovery`, `getidentitieswithrevocation` need `-idindex=1`; this daemon runs without it. Run them once to capture the error, verdict `norun` / `needs-idindex` unless the page's point *is* that error (then `confirmed`).
 - A command in the wrapper's never-run list is verified from help text and source only: `norun` / `never-list`.
 - Testnet examples in the page may reference currencies or identities that no longer exist on VRSCTEST. That is a finding only if the page presents them as existing; otherwise substitute.
+- A correction that rests on source reading alone (the command cannot be run) is the riskiest kind. Before reversing what the page says, trace where every value the code reads is set, including at daemon start-up (`src/init.cpp`) and in earlier calls, and say in your report that the fix is source-only. One such fix in this audit was wrong because a default was overridden at start-up.
+- Facts other auditors have already established are in `audit/truth/facts.md`. Use them, and if your evidence contradicts one, say so in your report instead of silently writing the opposite.
 - The page may be right and the help text sloppy. Check the source before "fixing" a page to match help text that looks wrong.
