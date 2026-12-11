@@ -69,9 +69,14 @@ def raw(net, argv):
     For the wrapper's own lookups and for leakcheck.py only. Auditors use main().
     """
     flags, secrets = credentials(net)
-    p = subprocess.run(
-        ["docker", "exec", NETS[net]["container"], "verus", *NETS[net]["flags"], *flags, *argv],
-        capture_output=True, text=True, timeout=TIMEOUT)
+    try:
+        p = subprocess.run(
+            ["docker", "exec", NETS[net]["container"], "verus", *NETS[net]["flags"], *flags, *argv],
+            capture_output=True, text=True, timeout=TIMEOUT)
+    except subprocess.TimeoutExpired:
+        # Re-raise without the real command line: it carries the RPC credentials, and an
+        # uncaught exception would print them in a traceback.
+        raise subprocess.TimeoutExpired(cmd=["verus", argv[0]], timeout=TIMEOUT) from None
     return p.returncode, redact(p.stdout, secrets), redact(p.stderr, secrets)
 
 
