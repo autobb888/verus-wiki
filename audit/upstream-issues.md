@@ -35,8 +35,9 @@ out wrong when checked live.
   the process.
 - **Suggested fix:** cap the iterations, return an error when the error term
   stops shrinking, and do not hold `cs_main` for the search.
-- **Confidence:** live for the hang and the trigger; source for the cause (not
-  confirmed with a debugger).
+- **Confidence:** live for the hang and the trigger (wrapper call E001112 at
+  17:32:49 UTC, 2026-12-11, was the first call that never returned; every later
+  call timed out); source for the cause (not confirmed with a debugger).
 
 ### 1.2 `-bootstrap` sets a misspelled option, so its wallet clean-up never runs
 
@@ -134,6 +135,8 @@ out wrong when checked live.
 | `getidentitieswithaddress` | `unspent` "default=false" | The code defaults it to true (`src/rpc/pbaasrpc.cpp:18075`); the recovery and revocation variants default to false | source only (needs `-idindex=1`) |
 | `signdata` | Usage block names the field `mmrhash` | The code reads `mmrhashtype` (`src/wallet/rpcwallet.cpp:1377`); the argument list further down the same help text has it right | source and help text |
 | `updateidentity` | Nothing about content being replaced | `contentmultimap` is always cleared first (`src/rpc/pbaasrpc.cpp:16199-16206`); with `returntx` true and no `feeoffer`, no fee is calculated (`:16697-16698`) | source only |
+| `getlaunchinfo` | Result fields `txid`, `voutnum`, `transactionproof` | The code returns `notarizationtxid`, `notarizationvoutnum`, `notarizationproof`, `exporttxid`, `exportvoutnum`, `exportproof`, … (`src/rpc/pbaasrpc.cpp:5225-5241`) | source only |
+| `definecurrency` | `notarizationprotocol`: "if 2, currency can be minted by whoever controls the ID" (the `proofprotocol` text repeated) | The values are 1 = auto-notarization, 2 = notary confirmation, 3 = chain identity controls notarization (`src/pbaas/crosschainrpc.h:592-597`) | source and help text |
 | `takeoffer` | Result key `hextx` | The code returns `tx` (with optional `errors`) or `txid`, plus `fee` (`src/rpc/pbaasrpc.cpp:9862`) | source only |
 | `help walletpassphrase`, `walletlock`, `walletpassphrasechange` | "unknown command" on an unencrypted wallet | The commands are registered (`src/rpc/server.cpp:388-390`); `help` hides them until the wallet is encrypted, so the `help` listing shows 200 commands | live for the message, source for the rest |
 
