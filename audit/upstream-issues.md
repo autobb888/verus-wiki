@@ -131,6 +131,9 @@ out wrong when checked live.
 | `getblockhashes` | `options` is "required" | Two or three arguments are accepted | source only |
 | `definecurrency` | `idregistrationfees`, `idreferrallevels` are "required" | Both have defaults | source only |
 | `getnewaddress` and the other account arguments | Any string other than `""` "will result in an error" | Any string is accepted; the check in `AccountFromValue` is commented out (`src/wallet/rpcwallet.cpp:130-136`) | live |
+| `getidentitieswithaddress` | `unspent` "default=false" | The code defaults it to true (`src/rpc/pbaasrpc.cpp:18075`); the recovery and revocation variants default to false | source only (needs `-idindex=1`) |
+| `signdata` | Usage block names the field `mmrhash` | The code reads `mmrhashtype` (`src/wallet/rpcwallet.cpp:1377`); the argument list further down the same help text has it right | source and help text |
+| `updateidentity` | Nothing about content being replaced | `contentmultimap` is always cleared first (`src/rpc/pbaasrpc.cpp:16199-16206`); with `returntx` true and no `feeoffer`, no fee is calculated (`:16697-16698`) | source only |
 | `takeoffer` | Result key `hextx` | The code returns `tx` (with optional `errors`) or `txid`, plus `fee` (`src/rpc/pbaasrpc.cpp:9862`) | source only |
 | `help walletpassphrase`, `walletlock`, `walletpassphrasechange` | "unknown command" on an unencrypted wallet | The commands are registered (`src/rpc/server.cpp:388-390`); `help` hides them until the wallet is encrypted, so the `help` listing shows 200 commands | live for the message, source for the rest |
 
