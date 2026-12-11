@@ -118,6 +118,9 @@ Live result, node started with `verusd -testnet -fastload -bootstrap` at
 | a rescan of the whole chain | `Rescanning last 609 blocks (from block 1348116)...` |
 | wallet transaction count reset, then rebuilt by the rescan | `mapWallet.size() = 2039`; the previous start that morning logged `2031` |
 
+A second `-bootstrap` start the same evening (21:17:55, see 1.6) gave the same
+picture: no zap lines, `mapWallet.size() = 2039`.
+
 The practical effect is mild: transactions newer than the snapshot stay in the
 wallet and confirm again as the node catches up. The stated intent of the code
 is not carried out, though.
@@ -205,6 +208,11 @@ The chain served by the first peer is a side chain:
 The side chain's first block was produced about two and a half hours after the
 block it competes with, and it was still being extended at 21:13 (heights
 1355840 to 1355878 carry block times 20:12:00 to 21:13:47).
+
+The second bootstrap, two hours later, went through: its first peer reported
+`blocks=1356656` (the main chain) and the node was at the tip, height 1356660,
+four minutes after its first connection. Whether a new node survives therefore
+depends on which peer answers first.
 
 Why it matters:
 
