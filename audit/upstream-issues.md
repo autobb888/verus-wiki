@@ -20,7 +20,6 @@ strength of a guess.
 | **Reproduced live** | Run on a v1.3.0 node. The command and the output are quoted, and it can be repeated. |
 | **Observed live, once** | Happened on a v1.3.0 node and was deliberately not repeated; the reason is given. |
 | **Source only** | Read in the v1.3.0 code and not run; the reason is given. Three source-only readings in this audit turned out wrong when run, so treat these as leads to confirm. |
-| **Pending** | A live check is planned and has not been run yet. |
 
 ## Summary
 
@@ -32,12 +31,12 @@ strength of a guess.
 | 1.4 | `definecurrency` succeeds while DeFi is disabled; the reason for the rejection is only in `debug.log` | Bug / usability | Reproduced live |
 | 1.5 | `clearrawmempool` reads only the first entry of its cache list | Bug | Source only |
 | 1.6 | A freshly bootstrapped node followed a side chain from its only peer, then shut down on the 99-block reorg limit | Bug / robustness | Observed live, once + source |
-| 2.1 | Identity commands pay from the whole wallet when `sourceoffunds` is left out | Risky default | Source + help; live check pending |
-| 2.2 | `makeoffer` silently ignores a low `expiryheight` | Risky default | Source only; live check pending |
-| 2.3 | An i-address in `primaryaddresses` is silently dropped | Risky default | Source only; live check pending |
+| 2.1 | Identity commands pay from the whole wallet when `sourceoffunds` is left out | Risky default | Reproduced live + source |
+| 2.2 | `makeoffer` silently ignores a low `expiryheight` | Risky default | Reproduced live + source |
+| 2.3 | An i-address in `primaryaddresses` is silently dropped | Risky default | Reproduced live + source |
 | 2.4 | `setgenerate` thread count and staking switch | Undocumented behaviour | Source only |
-| 2.5 | `makeoffer` with `returntx` true still broadcasts a transaction | Risky default | Source only; live check pending |
-| 3 | Help text that does not match the code (18 commands) | Documentation | Per row |
+| 2.5 | `makeoffer` with `returntx` true still broadcasts a transaction | Risky default | Reproduced live + source |
+| 3 | Help text that does not match the code (19 rows) | Documentation | Per row |
 | 4 | Behaviour worth documenting upstream | Documentation | Per item |
 
 ## 1. Bugs
@@ -236,7 +235,7 @@ Why it matters:
 
 ### 2.1 Identity commands pay from the whole wallet when `sourceoffunds` is left out
 
-**Checked: source and help text. Live check pending.**
+**Checked: reproduced live on VRSCTEST (one call, deliberately), plus source and help text.**
 
 - `registernamecommitment` (`src/rpc/pbaasrpc.cpp:15054`) and
   `registeridentity` (`:15530`) default the funding source to the wildcard
@@ -255,25 +254,62 @@ including coins held by other identities.
 Suggestion: say it in every command's help; consider defaulting to the control
 address or to the identity being changed.
 
-Live check planned: one `registernamecommitment` with only a name and an empty
-control address, then decode the transaction and list where its inputs came
-from.
+Live result (evidence E001241, 23:36 UTC). The control address was a fresh
+address in the same wallet with a balance of 0, and the name was unused:
+
+```
+verus -testnet registernamecommitment wikiauditnosrc <empty control address>
+```
+
+The call succeeded. The commitment transaction
+`bcac35538b803ddc1e0334613b6d18c6183a53cab6477f55f39a69f8a7ee1df2` has:
+
+| | Value | Address |
+|---|---|---|
+| Input | 0.01125 | an unrelated R-address elsewhere in the wallet |
+| Output 0 (commitment) | 0 | the control address |
+| Output 1 (change) | 0.01115 | the control address |
+
+Two things follow:
+
+1. The wildcard default is real: the fee came from an address that was never
+   named in the command.
+2. **The change did not go back where it came from. It went to the control
+   address.** `src/rpc/pbaasrpc.cpp:15201-15221`: with no source given, the
+   change is sent to the control address whenever the wallet holds its key (or
+   can spend for it, if it is an identity). Whatever coin the wallet selects
+   is moved there in full, less the fee. Here that was 0.011 test coins; with
+   a large UTXO selected it would be that whole amount. The help mentions the
+   wildcard and says nothing about where the change goes.
+
+Not tested: a control address the wallet does not hold. The code sets no
+change address in that case.
 
 ### 2.2 `makeoffer` silently ignores an `expiryheight` at or below the default
 
-**Checked: source only. Live check pending.**
+**Checked: reproduced live on VRSCTEST, plus source.**
 
 `src/rpc/pbaasrpc.cpp:8132-8136`: the value is used only if it is greater than
 the transaction's default expiry (current height + 20). A lower or past height
 is ignored without a message, and the offer expires after about 20 blocks.
 
+| Height at call | `expiryheight` passed | Result | `blockexpiry` in `getoffers` |
+|---|---|---|---|
+| 1356683 | 1000 (far in the past) | accepted, no warning (E001264) | 1356704 |
+| 1356686 | 1356886 (tip + 200) | accepted (E001311) | 1356886 |
+
 ### 2.3 An identity or i-address in `primaryaddresses` is silently dropped
 
-**Checked: source only. Live check pending.**
+**Checked: reproduced live on VRSCTEST (`returntx` true, nothing sent), plus source.**
 
 `src/key_io.cpp:818-826` keeps only public-key and key-hash destinations.
-Other entries vanish, which can leave fewer addresses than
-`minimumsignatures`. Suggestion: refuse the request.
+Other entries vanish. Suggestion: refuse the request with a message that names
+the entry.
+
+| `primaryaddresses` passed | `minimumsignatures` | Result |
+|---|---|---|
+| one R-address and one i-address | 1 | Transaction built; decoded identity has the R-address only (E001235) |
+| the same two | 2 | `error code: -8`, `Invalid JSON ID parameter` (E001237): one address is left, fewer than the signatures required, and the message does not say why |
 
 ### 2.4 `setgenerate` thread count and staking switch interact in ways the help does not describe
 
@@ -296,13 +332,24 @@ nothing about the rest. Community guides had it wrong in several directions.
 
 ### 2.5 `makeoffer` with `returntx` true still broadcasts a transaction
 
-**Checked: source only. Live check pending.**
+**Checked: reproduced live on VRSCTEST, plus source.**
 
 `src/rpc/pbaasrpc.cpp:8608-8626`: the preparatory transaction that commits the
 offered funds is added to the mempool and relayed before the `returntx` branch
 at `:8631`. The help says `returntx` "returns a transaction waiting for taker
 completion instead of posting". A caller who uses it as a dry run has already
 moved the offered funds.
+
+Live result (E001260): `makeoffer <address> '{... "offer":{"currency":"VRSCTEST","amount":0.5}, "for":{identity} }' true`
+returned `{"signstatus": "complete", "hex": "..."}`. A new transaction was in
+the mempool straight afterwards,
+`352f9c3a0bf24bd23edb9c50645a44183efcb0180b0293e7c774f26cd91c95be`, moving
+0.5 from the funding address into a commitment output (plus change). It
+confirmed and was still unspent eight blocks later; nothing returns it
+automatically. How it is reclaimed was not tested here.
+
+`takeoffer` behaves as the help says: with `returntx` true it returned the
+transaction and nothing new appeared in the mempool (E001323).
 
 ## 3. Help text that does not match the code
 
@@ -316,16 +363,17 @@ moved the offered funds.
 | 3.6 | `getlaunchinfo` | Result fields `txid`, `voutnum`, `transactionproof` | `getlaunchinfo vARRR` returns `currencydefinition`, `notarizationtxid`, `notarizationvoutnum`, `notarizationproof`, `exporttxid`, `exportvoutnum`, `exportproof`, `launchnotarization`, `notarynotarization` (`src/rpc/pbaasrpc.cpp:5225-5241`) | Reproduced live (mainnet) |
 | 3.7 | `getnewaddress` and the other account arguments | Any string other than `""` "will result in an error" | `getnewaddress mining` returns an address; the check in `AccountFromValue` is commented out (`src/wallet/rpcwallet.cpp:130-136`) | Reproduced live |
 | 3.8 | `help walletpassphrase`, `walletlock`, `walletpassphrasechange` | "help: unknown command: walletpassphrase" on an unencrypted wallet | The commands are registered (`src/rpc/server.cpp:388-390`); `help` hides them until the wallet is encrypted, so the listing shows 200 commands | Reproduced live for the message; source for the rest |
-| 3.9 | `getcurrencytrust` | The currency list is "optional" | Exactly one argument is required (`src/rpc/pbaasrpc.cpp:18537`); pass `'[]'` for all | Source only; live check pending |
-| 3.10 | `signdata` | Usage block names the field `mmrhash` | The code reads `mmrhashtype` (`src/wallet/rpcwallet.cpp:1377`); the argument list lower in the same help has it right | Source and help; live check pending |
-| 3.11 | `takeoffer` | Result key `hextx` | The code returns `tx` (with optional `errors`) or `txid`, plus `fee` (`src/rpc/pbaasrpc.cpp:9862`) | Source only; live check pending |
-| 3.12 | `updateidentity` | Nothing about content being replaced | `contentmultimap` is always cleared first (`src/rpc/pbaasrpc.cpp:16199-16206`); with `returntx` true and no `feeoffer`, no fee is calculated (`:16697-16698`) | Source only; live check pending |
+| 3.9 | `getcurrencytrust` | The currency list is "optional" | Exactly one argument is required (`src/rpc/pbaasrpc.cpp:18537`); pass `'[]'` for all | Reproduced live: no argument gives error -1 and the usage text (E001228); `'[]'` returns `setratings` and `currencytrustmode` (E001229) |
+| 3.10 | `signdata` | Usage block names the field `mmrhash` | The code reads `mmrhashtype` (`src/wallet/rpcwallet.cpp:1377`); the argument list lower in the same help has it right | Reproduced live: `"mmrhash":"keccak256"` is ignored and the result says `blake2b` (E001233); `"mmrhashtype":"keccak256"` is honoured (E001234) |
+| 3.11 | `takeoffer` | Result key `hextx` | The code returns `tx` (with optional `errors`) or `txid`, plus `fee` (`src/rpc/pbaasrpc.cpp:9862`) | Reproduced live: `{"fee", "txid"}` when sent (E001287, E001325), `{"fee", "tx"}` with `returntx` true (E001323) |
+| 3.12 | `updateidentity` | Nothing about content being replaced | `contentmultimap` is always cleared first (`src/rpc/pbaasrpc.cpp:16199-16206`); with `returntx` true and no `feeoffer`, no fee is calculated (`:16697-16698`) | Reproduced live: see section 4 for the content; with `returntx` true and `feeoffer` 0 the transaction has one input and one output, no fee input (E001244) |
 | 3.13 | `getidentitieswithaddress` | `unspent` "default=false" | The code defaults it to true (`src/rpc/pbaasrpc.cpp:18075`); the recovery and revocation variants default to false | Source only (needs `-idindex=1`) |
 | 3.14 | `sendcurrency` | `minconf` "default=1" | Starts at 0 (`src/rpc/pbaasrpc.cpp:11187`); raised to 1 only when the source is a z-address (`:12978`) | Source only |
 | 3.15 | `definecurrency` | `notarizationprotocol`: "if 2, currency can be minted by whoever controls the ID" (the `proofprotocol` text repeated) | 1 = auto-notarization, 2 = notary confirmation, 3 = chain identity controls notarization (`src/pbaas/crosschainrpc.h:592-597`) | Source and help |
 | 3.16 | `definecurrency` | `idregistrationfees`, `idreferrallevels` are "required" | Both have defaults (100 and 3) | Source only |
 | 3.17 | `processupgradedata` | Field `activationtime` | The code reads `activationtargettime` (`src/pbaas/pbaas.cpp:7352`) | Source only |
 | 3.18 | `getblockhashes` | `options` is "required" | Two or three arguments are accepted | Source only |
+| 3.19 | `makeoffer` | Result is `txid`, or `hex` "if hex is requested" | Sent: `txid`, `postingfee`, `oprettxid`; also `closefee` in the one run that offered an identity. With `returntx` true: `signstatus`, `hex` | Reproduced live (E001264, E001311, E001260) |
 
 ## 4. Behaviour worth documenting upstream (not bugs)
 
@@ -343,7 +391,11 @@ moved the offered funds.
   source for the failure.
 - **`updateidentity` always starts from an empty `contentmultimap`**
   (`src/rpc/pbaasrpc.cpp:16199-16206`): the new identity state holds only the
-  content passed in that update. *Source only; live check pending.* A public
+  content passed in that update. *Reproduced live* on a test identity: an
+  update that wrote one value under a key (E001246), then an update of
+  `{"name": ...}` alone (E001252). `getidentity` afterwards shows
+  `"contentmultimap": {}`; `getidentitycontent` still returns the value
+  (E001256), so the data stays in the history and leaves the current state. A public
   mainnet identity's history shows content keys appearing and disappearing
   between updates, which fits.
 - **Content removal has no documented RPC form.** There is no
@@ -388,18 +440,13 @@ moved the offered funds.
   help text for the option could say that it must be removed after the first
   start.
 
-## 5. Live checks still to run
+## 5. Live checks
 
-These wait for the VRSCTEST node (re-syncing after 1.1). Each result will
-replace the "pending" label above.
+All nine live checks planned for this document were run on VRSCTEST on
+2026-12-11 after the node was re-synced, and every one matched the reading of
+the source. Results are in the sections above. The evidence ids (E...) refer to
+the audit's call log, which holds the full command and output of each call and
+can be supplied on request.
 
-| For | Check |
-|---|---|
-| 2.1 | One `registernamecommitment` with no funding source and an empty control address; list the inputs of the transaction |
-| 2.2 | `makeoffer` with a low `expiryheight`, then read the offer's expiry |
-| 2.3 | `updateidentity` with `returntx` true and an i-address among `primaryaddresses`; decode the result |
-| 2.5 | `makeoffer` with `returntx` true, then look for the commit transaction in the mempool |
-| 3.9 | `getcurrencytrust` with no argument |
-| 3.10 | `signdata` with `mmrhash` against `mmrhashtype` |
-| 3.11 | Result keys of a real `takeoffer` |
-| 3.12, 4 | `updateidentity` twice on a test identity: does the first update's content remain in `getidentity` |
+Still source only, with the reason given in each item: 1.5, 2.4 and rows
+3.13 to 3.18.
