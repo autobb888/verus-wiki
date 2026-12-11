@@ -6,7 +6,7 @@ icon: terminal
 
 # Wallet Commands
 
-> **Placeholder convention:** Examples in this reference use `yourapp` / `yourapp-registration` as example token and account names, `<R-address>` for transparent addresses, `<txid>` for transaction IDs, `<blockhash>` for block hashes, and `<WIF-private-key>` for private key output. Commands shown were tested on VRSCTEST — only these project-specific values have been genericized.
+> **Placeholder convention:** Examples in this reference use `<account>` and `<currency>` as example account and currency names, `<R-address>` for transparent addresses, `zs1...` for shielded addresses, `<amount>`, `<balance>`, `<n>` and `<timestamp>` for wallet-specific values that are not shown, `<exportdir>` for the `-exportdir` directory, `opid-<uuid>` for operation ids, `<txid>` for transaction IDs, `<blockhash>` for block hashes, and `<WIF-private-key>` for private key output. Commands shown were tested on VRSCTEST — only these project-specific values have been genericized.
 
 ---
 
@@ -28,7 +28,7 @@ addmultisigaddress nrequired ["key",...] ( "account" )
 |---|------|------|----------|-------------|
 | 1 | nrequired | numeric | Yes | Number of required signatures out of n keys/addresses |
 | 2 | keysobject | string (JSON array) | Yes | JSON array of addresses or hex-encoded public keys |
-| 3 | account | string | No | **DEPRECATED.** Must be `""` (empty string) for default account |
+| 3 | account | string | No | **DEPRECATED.** Address-book label for the new address. Any string is accepted in v1.3.0; pass `""` or omit |
 
 **Result**
 
@@ -45,7 +45,7 @@ verus addmultisigaddress 2 '["RAddr1...","RAddr2..."]'
 
 ```bash
 ## JSON-RPC
-curl --user myusername --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"addmultisigaddress","params":[2,"[\"RAddr1\",\"RAddr2\"]"]}' -H 'content-type:text/plain;' http://127.0.0.1:27486/
+curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"addmultisigaddress","params":[2,"[\"RAddr1\",\"RAddr2\"]"]}' -H 'content-type:text/plain;' http://127.0.0.1:18843/
 ```
 
 **Common Errors**
@@ -64,11 +64,11 @@ curl --user myusername --data-binary '{"jsonrpc":"1.0","id":"curltest","method":
 
 - The resulting address is added to the wallet and can be used to receive funds.
 - To spend from multisig, you need the required number of signatures via `signrawtransaction`.
-- The `account` parameter is deprecated — pass `""` or omit.
+- The `account` parameter is deprecated — pass `""` or omit. v1.3.0 does not reject other strings; the value becomes the address-book label of the new address.
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026) (sandbox addresses)
 
 ---
 
@@ -106,7 +106,7 @@ verus -testnet backupwallet "testbackup"
 
 **Output:**
 ```
-/home/cluster/.komodo/vrsctest/testbackup
+<exportdir>/testbackup
 ```
 
 **RPC (curl)**
@@ -128,6 +128,7 @@ curl --user user:pass --data-binary \
 | Error | Cause |
 |-------|-------|
 | `Filename is invalid as only alphanumeric characters are allowed` | Filename contains special characters, slashes, or dots |
+| `Cannot backup wallet until the -exportdir option has been set` | verusd was started without `-exportdir` |
 | `Error: Wallet backup failed!` | File system error or permissions issue |
 
 **Related Commands**
@@ -139,7 +140,7 @@ curl --user user:pass --data-binary \
 **Notes**
 
 - The filename must be **alphanumeric only** — no paths, dots, or special characters.
-- The file is saved to the data directory (e.g., `~/.komodo/vrsctest/`) or the `-exportdir` if configured.
+- The file is saved in the directory set by `-exportdir`. Without `-exportdir` the command fails.
 - The backup is a copy of `wallet.dat` — it contains all private keys. **Store securely.**
 - Delete test backups after verification.
 
@@ -204,7 +205,7 @@ verus convertpassphrase "my wallet passphrase words here"
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026) (with a throwaway passphrase)
 
 ---
 
@@ -251,24 +252,23 @@ decryptdata '{
 
 **Result**
 
-Returns the decrypted data descriptor object with as much decryption as possible completed.
+Returns the decrypted result with as much decryption as possible completed. Decrypting one encrypted data descriptor of a `message` returns the hex encoding of the message (for `hello world`, `68656c6c6f20776f726c64`). If nothing can be decrypted the call fails with `Invalid data descriptor or cannot decrypt`.
 
 **Examples**
 
 ```bash
-## Encrypt data first
-verus signdata '{"address":"Verus Coin Foundation.vrsc@", "createmmr":true, "data":[{"message":"hello world", "encrypttoaddress":"zs1..."}]}'
+## Encrypt data first (sign with an identity you control)
+verus signdata '{"address":"myid@", "message":"hello world", "encrypttoaddress":"zs1..."}'
 
-## Then decrypt
-verus decryptdata '{"datadescriptor":{...encrypted output...}}'
+## Then decrypt one encrypted data descriptor from the output (an entry of mmrdescriptor_encrypted.datadescriptors)
+verus decryptdata '{"datadescriptor":{...encrypted descriptor...}}'
 ```
 
 **Common Errors**
 
 | Error | Cause |
 |-------|-------|
-| No decryption possible | Neither viewing key nor SSK matches the encrypted data |
-| Missing required fields | Neither `datadescriptor` nor `iddata` provided |
+| `Invalid data descriptor or cannot decrypt` | Neither viewing key nor SSK matches the encrypted data, the descriptor is malformed, or neither `datadescriptor` nor `iddata` was provided |
 
 **Related Commands**
 
@@ -284,7 +284,7 @@ verus decryptdata '{"datadescriptor":{...encrypted output...}}'
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026) (sandbox identity and z-address)
 
 ---
 
@@ -404,7 +404,7 @@ verus dumpwallet "my-wallet-backup"
 | Error | Cause |
 |-------|-------|
 | `Cannot overwrite existing file` | File already exists at destination |
-| `exportdir` not set | verusd not started with `-exportdir` option |
+| `Cannot export wallet until the verusd -exportdir option has been set` | verusd not started with `-exportdir` option |
 
 **Related Commands**
 
@@ -468,8 +468,8 @@ Shuts down the server after encrypting.
 ## Encrypt the wallet
 verus encryptwallet "my pass phrase"
 
-## After restart, unlock for operations
-verus walletpassphrase "my pass phrase"
+## After restart, unlock for operations (the timeout in seconds is required)
+verus walletpassphrase "my pass phrase" 60
 
 ## Lock again
 verus walletlock
@@ -480,13 +480,13 @@ verus walletlock
 | Error | Cause |
 |-------|-------|
 | `encryptwallet is disabled` | Experimental features not enabled |
-| Wallet already encrypted | Use `walletpassphrasechange` instead |
+| `Error: running with an encrypted wallet, but encryptwallet was called.` | Wallet already encrypted. Use `walletpassphrasechange` instead |
 
 **Related Commands**
 
-- `walletpassphrase` — Unlock encrypted wallet (not a standalone RPC — wallet is unlocked via daemon startup flags or `encryptwallet` workflow)
-- `walletlock` — Lock the wallet (not a standalone RPC in Verus)
-- `walletpassphrasechange` — Change encryption passphrase (not a standalone RPC in Verus)
+- `walletpassphrase "passphrase" timeout` — Unlock the encrypted wallet for `timeout` seconds
+- `walletlock` — Lock the wallet again
+- `walletpassphrasechange "oldpassphrase" "newpassphrase"` — Change the passphrase
 
 **Notes**
 
@@ -494,6 +494,7 @@ verus walletlock
 - The server shuts down after encryption completes.
 - This is an experimental feature inherited from zcashd.
 - After encryption, `dumpprivkey`, `z_exportkey`, signing, and sending all require unlocking first.
+- `walletpassphrase`, `walletlock` and `walletpassphrasechange` are registered RPCs, but while the wallet is not encrypted `help` does not list them (`help walletpassphrase` answers `unknown command`) and calling them fails with `Error: running with an unencrypted wallet, but walletpassphrase was called.`
 
 **Tested On**
 
@@ -531,16 +532,18 @@ getaccount "address"
 verus getaccount "<R-address>"
 ```
 
-**Live output (testnet):**
+**Output (testnet, address with no account label):**
 ```
-yourapp-registration
+""
 ```
+
+The CLI prints an empty line; the JSON-RPC result is the empty string, the default account.
 
 **Common Errors**
 
 | Error | Cause |
 |-------|-------|
-| Invalid address | Address not recognized |
+| `Invalid Verus address` | Address not recognized |
 
 **Related Commands**
 
@@ -551,11 +554,11 @@ yourapp-registration
 **Notes**
 
 - The account system is **deprecated**. Accounts were a Bitcoin Core feature removed in later versions.
-- Default account is `""` (empty string).
+- Default account is `""` (empty string). An address with no label, including one that is not in the wallet, returns `""`.
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026)
 
 ---
 
@@ -575,7 +578,7 @@ getaccountaddress "account"
 
 | # | Name | Type | Required | Description |
 |---|------|------|----------|-------------|
-| 1 | account | string | Yes | Must be `""` for default account. Any other string causes an error. |
+| 1 | account | string | Yes | Account name. `""` is the default account. Any string is accepted in v1.3.0. |
 
 **Result**
 
@@ -589,9 +592,9 @@ getaccountaddress "account"
 verus getaccountaddress ""
 ```
 
-**Live output (testnet):**
+**Output (testnet):**
 ```
-<redacted-R-address-08>
+<R-address>
 ```
 
 **Related Commands**
@@ -602,7 +605,7 @@ verus getaccountaddress ""
 **Notes**
 
 - The account system is **deprecated**.
-- Only `""` (empty string) is accepted as the account parameter.
+- Use `""` (empty string) for the default account. v1.3.0 accepts any account string.
 
 **Tested On**
 
@@ -626,7 +629,7 @@ getaddressesbyaccount "account"
 
 | # | Name | Type | Required | Description |
 |---|------|------|----------|-------------|
-| 1 | account | string | Yes | Must be `""` for default account |
+| 1 | account | string | Yes | Account name. `""` is the default account. Any string is accepted; an account with no addresses returns `[]` |
 
 **Result**
 
@@ -641,14 +644,9 @@ verus getaddressesbyaccount ""
 **Live output (testnet):**
 ```json
 [
-  "<redacted-R-address-02>",
-  "<redacted-R-address-04>",
   "<R-address>",
-  "<redacted-R-address-08>",
   "<R-address>",
-  "<redacted-R-address-10>",
-  "<redacted-R-address-11>",
-  "<redacted-R-address-12>"
+  "<R-address>"
 ]
 ```
 
@@ -664,7 +662,7 @@ verus getaddressesbyaccount ""
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026)
 
 ---
 
@@ -684,7 +682,7 @@ getbalance ( "account" minconf includeWatchonly )
 
 | # | Name | Type | Required | Default | Description |
 |---|------|------|----------|---------|-------------|
-| 1 | account | string | No | `""` | DEPRECATED. Must be `""` or `"*"` for total balance. |
+| 1 | account | string | No | `""` | DEPRECATED. `"*"` (or omitting all arguments) gives the whole-wallet balance. `""` is the default account, whose balance can differ from the wallet total. |
 | 2 | minconf | numeric | No | 1 | Only include transactions confirmed at least this many times. |
 | 3 | includeWatchonly | bool | No | false | Also include balance in watch-only addresses. |
 
@@ -704,7 +702,7 @@ verus -testnet getbalance
 
 **Output:**
 ```
-122.88450000
+<balance>
 ```
 
 **With Minimum Confirmations**
@@ -731,7 +729,7 @@ curl --user user:pass --data-binary \
 
 | Error | Cause |
 |-------|-------|
-| `Invalid account name` | Passing an account name other than `""` or `"*"` |
+| (none) | Any account name is accepted. An account with no transactions returns `0.00000000` |
 
 **Related Commands**
 
@@ -741,14 +739,14 @@ curl --user user:pass --data-binary \
 
 **Notes**
 
-- The `account` parameter is deprecated. Always use `""` or `"*"`.
+- The `account` parameter is deprecated. For the whole-wallet balance pass no arguments or `"*"`; `getbalance ""` returns only the default account.
 - Returns the balance for the entire wallet, not a specific address.
 
 **Tested On**
 
 - **Network:** VRSCTEST (testnet)
-- **Version:** 1.2.14-2
-- **Block Height:** 926990
+- **Version:** 1.3.0
+- **Block Height:** 1356302
 
 ---
 
@@ -785,11 +783,18 @@ Returns an object with currency names as keys and balances as values.
 verus -testnet getcurrencybalance "<R-address>"
 ```
 
-**Output:**
+**Output (sandbox address):**
 ```json
 {
-  "VRSCTEST": 52.88540000,
-  "yourapp": 109.99000000
+  "SUPERNET": 10.00000000,
+  "YEN": 1000.00000000,
+  "AUD": 1000.00000000,
+  "CAD": 1000.00000000,
+  "USD": 1000.00000000,
+  "EUR": 1000.00000000,
+  "GBP": 1000.00000000,
+  "kneipe": 1.00000000,
+  "GOLD": 100.00000000
 }
 ```
 
@@ -817,7 +822,7 @@ curl --user user:pass --data-binary \
 
 | Error | Cause |
 |-------|-------|
-| `Invalid address` | Address not recognized or not in wallet |
+| `Invalid from address, should be a taddr or zaddr.` | Address is not a valid address. A valid address that is not in the wallet returns an empty object `{}` |
 
 > ⚠️ **CAUTION:** If the wallet only has an incoming viewing key for the address, spends cannot be detected and the returned balance may be larger than actual.
 
@@ -830,13 +835,13 @@ curl --user user:pass --data-binary \
 **Notes**
 
 - Unlike `getbalance`, this command shows **all currencies** held at an address.
-- The `address` parameter can be an object: `{"address":"R...","currency":"VRSCTEST"}` to filter by currency.
+- The `address` parameter can be an object: `{"address":"R...","currency":"VRSCTEST"}` to filter by currency. In the object form the balances are returned inside a `balances` member: `{"balances": {"VRSCTEST": 509.9995}}`.
 
 **Tested On**
 
 - **Network:** VRSCTEST (testnet)
-- **Version:** 1.2.14-2
-- **Block Height:** 926990
+- **Version:** 1.3.0
+- **Block Height:** 1356302
 
 ---
 
@@ -856,7 +861,7 @@ getnewaddress ( "account" )
 
 | # | Name | Type | Required | Default | Description |
 |---|------|------|----------|---------|-------------|
-| 1 | account | string | No | `""` | DEPRECATED. Must be `""` for default account. |
+| 1 | account | string | No | `""` | DEPRECATED. Address-book label for the new address. Any string is accepted in v1.3.0; `""` is the default account. |
 
 **Result**
 
@@ -874,7 +879,7 @@ verus -testnet getnewaddress
 
 **Output:**
 ```
-<redacted-R-address-02>
+<R-address>
 ```
 
 **RPC (curl)**
@@ -895,7 +900,7 @@ curl --user user:pass --data-binary \
 
 | Error | Cause |
 |-------|-------|
-| `Error: Keypool ran out` | Key pool exhausted — wallet may need unlocking |
+| `Error: Keypool ran out, please call keypoolrefill first` | Key pool exhausted — wallet may need unlocking |
 
 **Related Commands**
 
@@ -906,13 +911,13 @@ curl --user user:pass --data-binary \
 **Notes**
 
 - Each call generates a new address from the HD key pool.
-- The `account` parameter is deprecated — do not pass anything other than `""`.
+- The `account` parameter is deprecated — pass `""` or omit it.
 
 **Tested On**
 
 - **Network:** VRSCTEST (testnet)
-- **Version:** 1.2.14-2
-- **Block Height:** 926990
+- **Version:** 1.3.0
+- **Block Height:** 1356302
 
 ---
 
@@ -948,7 +953,7 @@ verus -testnet getrawchangeaddress
 
 **Output:**
 ```
-RPLRRViL6KqckYSyR2EUSBx1Dcos2F2qho
+<R-address>
 ```
 
 **RPC (curl)**
@@ -968,7 +973,7 @@ curl --user user:pass --data-binary \
 
 | Error | Cause |
 |-------|-------|
-| `Keypool ran out` | Key pool exhausted |
+| `Error: Keypool ran out, please call keypoolrefill first` | Key pool exhausted |
 
 **Related Commands**
 
@@ -983,8 +988,8 @@ curl --user user:pass --data-binary \
 **Tested On**
 
 - **Network:** VRSCTEST (testnet)
-- **Version:** 1.2.14-2
-- **Block Height:** 926990
+- **Version:** 1.3.0
+- **Block Height:** 1356302
 
 ---
 
@@ -1004,7 +1009,7 @@ getreceivedbyaccount "account" ( minconf )
 
 | # | Name | Type | Required | Description |
 |---|------|------|----------|-------------|
-| 1 | account | string | Yes | Must be `""` for default account |
+| 1 | account | string | Yes | Account name. `""` is the default account. Any string is accepted; an unknown account returns `0.00000000` |
 | 2 | minconf | numeric | No | Minimum confirmations (default: 1) |
 
 **Result**
@@ -1019,9 +1024,9 @@ getreceivedbyaccount "account" ( minconf )
 verus getreceivedbyaccount ""
 ```
 
-**Live output (testnet):**
+**Output (testnet):**
 ```
-766.98690000
+<amount>
 ```
 
 **Related Commands**
@@ -1035,7 +1040,7 @@ verus getreceivedbyaccount ""
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026)
 
 ---
 
@@ -1070,9 +1075,9 @@ getreceivedbyaddress "address" ( minconf )
 verus getreceivedbyaddress "<R-address>"
 ```
 
-**Live output (testnet):**
+**Output (testnet, sandbox address):**
 ```
-520.23650000
+4739.99930000
 ```
 
 ```bash
@@ -1084,7 +1089,7 @@ verus getreceivedbyaddress "<R-address>" 6
 
 | Error | Cause |
 |-------|-------|
-| Invalid address | Address not in wallet or malformed |
+| `Invalid Verus address` | Address is malformed. An address that is not in the wallet returns `0.00000000` |
 
 **Related Commands**
 
@@ -1095,11 +1100,11 @@ verus getreceivedbyaddress "<R-address>" 6
 **Notes**
 
 - Only counts received amounts, not current balance (doesn't subtract sends).
-- Address must belong to the wallet.
+- An address that is not in the wallet returns `0.00000000` (no error).
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026)
 
 ---
 
@@ -1132,7 +1137,9 @@ gettransaction "txid" ( includeWatchonly )
 | blockhash | string | Block hash containing the tx |
 | blockindex | numeric | Index within the block |
 | blocktime | numeric | Block time (epoch seconds) |
+| expiryheight | numeric | Block height at which the transaction expires |
 | txid | string | Transaction id |
+| walletconflicts | array | Ids of wallet transactions that conflict with this one |
 | time | numeric | Transaction time (epoch) |
 | timereceived | numeric | Time received (epoch) |
 | details | array | Array of send/receive detail objects |
@@ -1147,28 +1154,36 @@ gettransaction "txid" ( includeWatchonly )
 verus -testnet gettransaction "<txid>"
 ```
 
-**Output (trimmed):**
+**Output (trimmed, a funding transaction received by the sandbox address):**
 ```json
 {
-  "amount": 0.00000000,
-  "fee": -0.00100000,
-  "confirmations": 326,
+  "amount": 1000.00000000,
+  "confirmations": 12,
   "blockhash": "<blockhash>",
   "blockindex": 1,
-  "blocktime": 1770429214,
+  "blocktime": 1797007519,
+  "expiryheight": 1356311,
   "txid": "<txid>",
+  "walletconflicts": [],
+  "time": 1797007519,
+  "timereceived": 1797007519,
+  "vjoinsplit": [],
   "details": [
     {
       "account": "",
       "address": "<R-address>",
-      "category": "send",
-      "amount": -0.92700000,
-      "vout": 1,
-      "fee": -0.00100000
-    }
-  ]
+      "category": "receive",
+      "amount": 1000.00000000,
+      "vout": 0,
+      "size": 69832
+    },
+    ...
+  ],
+  "hex": "..."
 }
 ```
+
+For a transaction the wallet sent, `fee` (negative) is present at the top level and in each `send` entry of `details`.
 
 **RPC (curl)**
 
@@ -1203,8 +1218,8 @@ curl --user user:pass --data-binary \
 **Tested On**
 
 - **Network:** VRSCTEST (testnet)
-- **Version:** 1.2.14-2
-- **Block Height:** 926990
+- **Version:** 1.3.0
+- **Block Height:** 1356302
 
 ---
 
@@ -1240,7 +1255,7 @@ verus -testnet getunconfirmedbalance
 
 **Output:**
 ```
-0.00000000
+<amount>
 ```
 
 **RPC (curl)**
@@ -1273,8 +1288,8 @@ None typical — this command takes no arguments.
 **Tested On**
 
 - **Network:** VRSCTEST (testnet)
-- **Version:** 1.2.14-2
-- **Block Height:** 926990
+- **Version:** 1.3.0
+- **Block Height:** 1356302
 
 ---
 
@@ -1302,17 +1317,18 @@ None.
 | balance | numeric | Total confirmed balance |
 | unconfirmed_balance | numeric | Total unconfirmed balance |
 | immature_balance | numeric | Total immature (coinbase) balance |
-| reserve_balance | object | PBaaS reserve token balances |
-| unconfirmed_reserve_balance | object | Unconfirmed reserve token balances |
-| immature_reserve_balance | object | Immature reserve token balances |
+| reserve_balance | object | Balances of currencies other than the native coin. Omitted when the wallet holds none |
+| unconfirmed_reserve_balance | object | Unconfirmed currency balances. Omitted when empty |
+| immature_reserve_balance | object | Immature currency balances. Omitted when empty |
 | eligible_staking_outputs | numeric | Number of outputs eligible for staking |
 | eligible_staking_balance | numeric | Total balance eligible for staking |
 | txcount | numeric | Total transaction count |
 | keypoololdest | numeric | Timestamp of oldest pre-generated key |
 | keypoolsize | numeric | Number of pre-generated keys |
-| unlocked_until | numeric | Unlock expiry (0 if locked) |
+| unlocked_until | numeric | Unlock expiry (0 if locked). Present only when the wallet is encrypted |
 | paytxfee | numeric | Transaction fee config (VRSC/kB) |
 | seedfp | string | BLAKE2b-256 hash of HD seed |
+| unlocked_balance, sharedbalance, unlocked_shared_balance, unlocked_reserve_balance, shared_reserve_balance, unlocked_shared_reserve_balance | numeric / object | Returned only when applicable (locked identities or outputs shared with other keys exist) |
 
 **Examples**
 
@@ -1326,19 +1342,19 @@ verus -testnet getwalletinfo
 ```json
 {
   "walletversion": 60000,
-  "balance": 122.88450000,
-  "unconfirmed_balance": 0.00000000,
-  "immature_balance": 0.00000000,
-  "eligible_staking_outputs": 8,
-  "eligible_staking_balance": 122.88450000,
+  "balance": <balance>,
+  "unconfirmed_balance": <amount>,
+  "immature_balance": <amount>,
+  "eligible_staking_outputs": <n>,
+  "eligible_staking_balance": <amount>,
   "reserve_balance": {
-    "yourapp": 210.00000000
+    "<currency>": <amount>
   },
-  "txcount": 57,
-  "keypoololdest": 1770080498,
-  "keypoolsize": 101,
+  "txcount": <n>,
+  "keypoololdest": <timestamp>,
+  "keypoolsize": <n>,
   "paytxfee": 0.00010000,
-  "seedfp": "2187fa609bc5b8507d961fa009ee7acd8658964e1dc4a4ef1e04a63a805811de"
+  "seedfp": "<seed-fingerprint>"
 }
 ```
 
@@ -1369,14 +1385,14 @@ None typical — this command takes no arguments.
 
 **Notes**
 
-- `reserve_balance` only appears on PBaaS-enabled chains with non-native tokens.
+- `reserve_balance` only appears when the wallet holds currencies other than the native coin.
 - `seedfp` is a fingerprint of the HD seed — useful for verifying wallet identity without exposing the seed.
 
 **Tested On**
 
 - **Network:** VRSCTEST (testnet)
-- **Version:** 1.2.14-2
-- **Block Height:** 926990
+- **Version:** 1.3.0
+- **Block Height:** 1356302
 
 ---
 
@@ -1639,9 +1655,8 @@ verus listaccounts
 **Live output (testnet):**
 ```json
 {
-  "": -404.33180000,
-  "bootstrap-test": 0.00000000,
-  "yourapp-registration": 527.21640000
+  "": <balance>,
+  "<account>": <balance>
 }
 ```
 
@@ -1656,7 +1671,7 @@ verus listaccounts
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026)
 
 ---
 
@@ -1678,7 +1693,7 @@ None.
 
 **Result**
 
-Nested JSON array: groups of `[address, amount, account]` tuples.
+Nested JSON array: groups of `[address, amount, account]` tuples. The `account` element is present only when the address has an address-book entry; otherwise the tuple is `[address, amount]`.
 
 **Examples**
 
@@ -1690,9 +1705,9 @@ verus listaddressgroupings
 ```json
 [
   [
-    ["<R-address>", 52.88540000, "yourapp-registration"],
-    ["<R-address>", 0.00000000, ""],
-    ["<R-address>", 0.00000000, ""]
+    ["<R-address>", <amount>, "<account>"],
+    ["<R-address>", <amount>],
+    ["<R-address>", <amount>, ""]
   ]
 ]
 ```
@@ -1709,7 +1724,7 @@ verus listaddressgroupings
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026)
 
 ---
 
@@ -1755,7 +1770,7 @@ verus listlockunspent
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026)
 
 ---
 
@@ -1794,13 +1809,13 @@ verus listreceivedbyaccount
 [
   {
     "account": "",
-    "amount": 766.98690000,
-    "confirmations": 1448
+    "amount": <amount>,
+    "confirmations": <n>
   },
   {
-    "account": "yourapp-registration",
-    "amount": 527.21640000,
-    "confirmations": 333
+    "account": "<account>",
+    "amount": <amount>,
+    "confirmations": <n>
   }
 ]
 ```
@@ -1816,7 +1831,7 @@ verus listreceivedbyaccount
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026)
 
 ---
 
@@ -1864,9 +1879,9 @@ verus listreceivedbyaddress 6 true
 [
   {
     "address": "<R-address>",
-    "account": "yourapp-registration",
-    "amount": 527.21640000,
-    "confirmations": 333,
+    "account": "<account>",
+    "amount": <amount>,
+    "confirmations": <n>,
     "txids": ["<txid>", "<txid>"]
   }
 ]
@@ -1879,7 +1894,7 @@ verus listreceivedbyaddress 6 true
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026)
 
 ---
 
@@ -1910,7 +1925,7 @@ listsinceblock ( "blockhash" target-confirmations includeWatchonly )
 | transactions | array | Array of transaction objects |
 | lastblock | string | Hash of the last block |
 
-Each transaction contains: `account`, `address`, `category` (send/receive), `amount`, `vout`, `fee`, `confirmations`, `blockhash`, `blockindex`, `blocktime`, `txid`, `time`, `timereceived`.
+Each transaction contains: `account`, `address`, `category` (send/receive), `amount`, `vout`, `fee`, `confirmations`, `blockhash`, `blockindex`, `blocktime`, `expiryheight`, `txid`, `walletconflicts`, `time`, `timereceived`, `vjoinsplit`, `size`. `blockhash`, `blockindex`, `blocktime` and `expiryheight` are present only for confirmed transactions.
 
 **Examples**
 
@@ -1931,10 +1946,11 @@ verus listsinceblock "000000000000000bacf66f7497b7dc45ef753ee9a7d38571037cdb1a57
 
 - Useful for tracking new transactions since a known block.
 - Can return very large result sets if no blockhash is specified.
+- A blockhash the node does not know is ignored, and all wallet transactions are returned.
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026)
 
 ---
 
@@ -1961,7 +1977,7 @@ listtransactions ( "account" count from includeWatchonly )
 
 **Result**
 
-Array of transaction objects with fields: `account`, `address`, `category` (send/receive/move), `amount`, `vout`, `fee`, `confirmations`, `blockhash`, `blockindex`, `txid`, `time`, `timereceived`, `comment`, `otheraccount` (for category "move"), `size`.
+Array of transaction objects with fields: `account`, `address`, `category` (send/receive/move), `amount`, `vout`, `fee`, `confirmations`, `blockhash`, `blockindex`, `blocktime`, `expiryheight`, `txid`, `walletconflicts`, `time`, `timereceived`, `vjoinsplit`, `comment`, `otheraccount` (for category "move"), `size`. `blockhash`, `blockindex`, `blocktime` and `expiryheight` are present only for confirmed transactions.
 
 **Examples**
 
@@ -1977,14 +1993,20 @@ verus -testnet listtransactions "*" 3
   {
     "account": "",
     "address": "<R-address>",
-    "category": "send",
-    "amount": -0.92700000,
-    "vout": 1,
-    "fee": -0.00100000,
-    "confirmations": 326,
+    "category": "receive",
+    "amount": 1000.00000000,
+    "vout": 0,
+    "confirmations": 17,
+    "blockhash": "<blockhash>",
+    "blockindex": 1,
+    "blocktime": 1797007519,
+    "expiryheight": 1356311,
     "txid": "<txid>",
-    "time": 1770429209,
-    "size": 1155
+    "walletconflicts": [],
+    "time": 1797007519,
+    "timereceived": 1797007519,
+    "vjoinsplit": [],
+    "size": 69832
   }
 ]
 ```
@@ -2024,13 +2046,13 @@ curl --user user:pass --data-binary \
 
 - Both `send` and `receive` entries appear for self-sends.
 - The `account` parameter is deprecated — use `"*"`.
-- Results are ordered newest-first.
+- The result holds the `count` most recent transactions, listed oldest first (ascending `time`).
 
 **Tested On**
 
 - **Network:** VRSCTEST (testnet)
-- **Version:** 1.2.14-2
-- **Block Height:** 926990
+- **Version:** 1.3.0
+- **Block Height:** 1356302
 
 ---
 
@@ -2065,7 +2087,7 @@ Array of UTXO objects:
 | vout | numeric | Output index |
 | generated | boolean | True if coinbase/staking output |
 | address | string | Address of the output |
-| account | string | DEPRECATED. Associated account |
+| account | string | DEPRECATED. Associated account. Present only when the address has an address-book entry |
 | scriptPubKey | string | Hex-encoded script |
 | amount | numeric | Amount in native currency |
 | currencyvalues | object | Non-native token amounts (if present) |
@@ -2086,12 +2108,16 @@ verus -testnet listunspent
 [
   {
     "txid": "<txid>",
-    "vout": 2,
+    "vout": 1,
     "generated": false,
     "address": "<R-address>",
-    "account": "yourapp-registration",
-    "amount": 1.00000000,
-    "confirmations": 649,
+    "account": "",
+    "amount": 0.00000000,
+    "currencyvalues": {
+      "iFawzbS99RqGs7J2TNxME1TmmayBGuRkA2": 1000.00000000
+    },
+    "scriptPubKey": "1a0403...",
+    "confirmations": 12,
     "spendable": true
   }
 ]
@@ -2122,7 +2148,7 @@ curl --user user:pass --data-binary \
 
 | Error | Cause |
 |-------|-------|
-| `Invalid address` | Address in filter array is malformed |
+| `Invalid Verus address: <address>` | Address in filter array is malformed |
 
 **Related Commands**
 
@@ -2134,12 +2160,13 @@ curl --user user:pass --data-binary \
 
 - UTXOs with `currencyvalues` may show `amount: 0.00000000` for the native coin while holding non-native tokens.
 - The `generated` field indicates coinbase (mining/staking) outputs.
+- `currencyvalues` is keyed by currency i-address, not by friendly name.
 
 **Tested On**
 
 - **Network:** VRSCTEST (testnet)
-- **Version:** 1.2.14-2
-- **Block Height:** 926990
+- **Version:** 1.3.0
+- **Block Height:** 1356302
 
 ---
 
@@ -2210,8 +2237,8 @@ move "fromaccount" "toaccount" amount ( minconf "comment" )
 
 | # | Name | Type | Required | Description |
 |---|------|------|----------|-------------|
-| 1 | fromaccount | string | Yes | Must be `""` for default account |
-| 2 | toaccount | string | Yes | Must be `""` for default account |
+| 1 | fromaccount | string | Yes | Account name. `""` is the default account. Any string is accepted in v1.3.0 |
+| 2 | toaccount | string | Yes | Account name. `""` is the default account. Any string is accepted in v1.3.0 |
 | 3 | amount | numeric | Yes | Amount to move |
 | 4 | minconf | numeric | No | Minimum confirmations (default: 1) |
 | 5 | comment | string | No | Optional comment |
@@ -2415,7 +2442,7 @@ sendfrom "fromaccount" "toVRSCTESTaddress" amount ( minconf "comment" "comment-t
 
 | # | Name | Type | Required | Default | Description |
 |---|------|------|----------|---------|-------------|
-| 1 | fromaccount | string | Yes | — | MUST be `""` for default account. |
+| 1 | fromaccount | string | Yes | — | Account whose balance is checked. `""` is the default account; any string is accepted in v1.3.0. |
 | 2 | toVRSCTESTaddress | string | Yes | — | The destination address. |
 | 3 | amount | numeric | Yes | — | Amount in VRSCTEST (fee added on top). |
 | 4 | minconf | numeric | No | 1 | Minimum confirmations on inputs. |
@@ -2454,7 +2481,7 @@ curl --user user:pass --data-binary \
 
 | Error | Cause |
 |-------|-------|
-| `Invalid account name` | Using an account name other than `""` |
+| `Account has insufficient funds` | The named account's balance is lower than `amount` |
 | `Insufficient funds` | Not enough confirmed balance |
 
 **Related Commands**
@@ -2465,7 +2492,7 @@ curl --user user:pass --data-binary \
 **Notes**
 
 - **DEPRECATED** — use `sendtoaddress` for all new code.
-- The `fromaccount` parameter must be `""`. Named accounts are no longer supported.
+- Pass `""` as `fromaccount` for the default account. v1.3.0 accepts any string and checks that account's balance.
 
 **Tested On**
 
@@ -2491,9 +2518,9 @@ sendmany "fromaccount" {"address":amount,...} ( minconf "comment" ["address",...
 
 | # | Name | Type | Required | Default | Description |
 |---|------|------|----------|---------|-------------|
-| 1 | fromaccount | string | Yes | — | MUST be `""` for default account. |
+| 1 | fromaccount | string | Yes | — | Account whose balance is checked. `""` is the default account; any string is accepted in v1.3.0. |
 | 2 | amounts | object | Yes | — | JSON object: `{"address": amount, ...}` |
-| 3 | minconf | numeric | No | 1 | Minimum confirmations on inputs. |
+| 3 | minconf | numeric | No | 1 | Minimum confirmations on inputs. Must be 0 or 1. |
 | 4 | comment | string | No | — | Wallet-only comment. |
 | 5 | subtractfeefromamount | array | No | — | Array of addresses to subtract fee from. |
 
@@ -2514,7 +2541,7 @@ verus -testnet sendmany "" '{"RAddr1":0.01,"RAddr2":0.02}'
 **With Comment**
 
 ```bash
-verus -testnet sendmany "" '{"RAddr1":0.01,"RAddr2":0.02}' 6 "testing"
+verus -testnet sendmany "" '{"RAddr1":0.01,"RAddr2":0.02}' 1 "testing"
 ```
 
 **Subtract Fee from Recipients**
@@ -2527,7 +2554,7 @@ verus -testnet sendmany "" '{"RAddr1":0.01,"RAddr2":0.02}' 1 "" '["RAddr1","RAdd
 
 ```bash
 curl --user user:pass --data-binary \
-  '{"jsonrpc":"1.0","id":"curltest","method":"sendmany","params":["",{"RAddr1":0.01,"RAddr2":0.02},6,"testing"]}' \
+  '{"jsonrpc":"1.0","id":"curltest","method":"sendmany","params":["",{"RAddr1":0.01,"RAddr2":0.02},1,"testing"]}' \
   -H 'content-type:text/plain;' http://127.0.0.1:18843/
 ```
 
@@ -2541,7 +2568,7 @@ curl --user user:pass --data-binary \
 
 | Error | Cause |
 |-------|-------|
-| `Invalid account name` | Using anything other than `""` |
+| `mindepth is unsupported and must be 0 or 1` | `minconf` greater than 1 |
 | `Insufficient funds` | Total amounts + fee exceeds balance |
 | `Invalid address` | One or more addresses are malformed |
 | `Transaction too large` | Too many inputs/outputs |
@@ -2554,7 +2581,7 @@ curl --user user:pass --data-binary \
 **Notes**
 
 - Creates a single transaction regardless of recipient count — more efficient than multiple `sendtoaddress` calls.
-- The `fromaccount` parameter must be `""`.
+- Pass `""` as `fromaccount` for the default account; v1.3.0 accepts any string.
 
 **Tested On**
 
@@ -2673,11 +2700,11 @@ setaccount "address" "account"
 | # | Name | Type | Required | Description |
 |---|------|------|----------|-------------|
 | 1 | address | string | Yes | The Verus address |
-| 2 | account | string | Yes | Must be `""` for default account |
+| 2 | account | string | Yes | Account name. `""` is the default account. Any string is accepted in v1.3.0 |
 
 **Result**
 
-No return value on success.
+No return value on success. The address must belong to the wallet (`setaccount can only be used with own address`).
 
 **Related Commands**
 
@@ -2687,7 +2714,7 @@ No return value on success.
 **Notes**
 
 - The account system is **deprecated**.
-- Only `""` (empty string) is accepted as the account parameter.
+- Pass `""` for the default account. v1.3.0 accepts any account string.
 
 **Tested On**
 
@@ -2827,7 +2854,7 @@ z_exportviewingkey "zaddr"
 **Examples**
 
 ```bash
-verus z_exportviewingkey "<redacted-z-address-01>"
+verus z_exportviewingkey "zs1..."
 ```
 
 **Related Commands**
@@ -2882,7 +2909,7 @@ verus z_exportwallet "full-backup"
 | Error | Cause |
 |-------|-------|
 | `Cannot overwrite existing file` | File already exists |
-| `exportdir` not configured | Start verusd with `-exportdir` |
+| `Cannot export wallet until the verusd -exportdir option has been set` | Start verusd with `-exportdir` |
 
 **Related Commands**
 
@@ -2938,7 +2965,7 @@ verus z_getbalance "zs1..." 5
 
 | Error | Cause |
 |-------|-------|
-| Invalid address | Address not in wallet |
+| `Invalid from address, should be a taddr or zaddr.` | Address is not a valid t- or z-address |
 
 **Related Commands**
 
@@ -2953,7 +2980,7 @@ verus z_getbalance "zs1..." 5
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026) (sandbox z-address; wildcard forms not run)
 
 ---
 
@@ -3065,7 +3092,7 @@ verus z_getmigrationstatus
 ```json
 {
   "enabled": false,
-  "destination_address": "<redacted-z-address-01>",
+  "destination_address": "zs1...",
   "unmigrated_amount": "0.00",
   "unfinalized_migrated_amount": "0.00",
   "finalized_migrated_amount": "0.00",
@@ -3086,7 +3113,7 @@ verus z_getmigrationstatus
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026)
 
 ---
 
@@ -3135,7 +3162,7 @@ verus z_getnewaddress sapling
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026) (default call only; the `sprout` type was not run)
 
 ---
 
@@ -3168,7 +3195,7 @@ JSON array of operation result objects with `id`, `status`, `creation_time`, and
 verus z_getoperationresult
 
 ## Get specific operation
-verus z_getoperationresult '["opid-42f729bf-106a-441e-868e-866a2a2c12ac"]'
+verus z_getoperationresult '["opid-<uuid>"]'
 ```
 
 **Related Commands**
@@ -3184,7 +3211,7 @@ verus z_getoperationresult '["opid-42f729bf-106a-441e-868e-866a2a2c12ac"]'
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested with an operation id that does not exist (returns `[]`); the no-argument form was not run
 
 ---
 
@@ -3214,16 +3241,22 @@ JSON array of operation status objects.
 
 ```bash
 verus z_getoperationstatus
-verus z_getoperationstatus '["opid-42f729bf-..."]'
+verus z_getoperationstatus '["opid-<uuid>"]'
 ```
 
 **Live output (testnet, partial):**
 ```json
 [
   {
-    "id": "opid-42f729bf-106a-441e-868e-866a2a2c12ac",
+    "id": "opid-<uuid>",
     "status": "success",
-    "creation_time": 1770423015
+    "creation_time": <timestamp>,
+    "result": {
+      "txid": "<txid>"
+    },
+    "execution_secs": <seconds>,
+    "method": "<rpc-method>",
+    "params": [...]
   }
 ]
 ```
@@ -3239,7 +3272,7 @@ verus z_getoperationstatus '["opid-42f729bf-..."]'
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026)
 
 ---
 
@@ -3280,9 +3313,9 @@ verus z_gettotalbalance 5
 **Live output (testnet):**
 ```json
 {
-  "transparent": "122.8845",
-  "private": "1.00",
-  "total": "123.8845"
+  "transparent": "<amount>",
+  "private": "<amount>",
+  "total": "<amount>"
 }
 ```
 
@@ -3298,7 +3331,7 @@ verus z_gettotalbalance 5
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026)
 
 ---
 
@@ -3494,7 +3527,8 @@ verus z_listaddresses
 **Live output (testnet):**
 ```json
 [
-  "<redacted-z-address-01>"
+  "zs1...",
+  "zs1..."
 ]
 ```
 
@@ -3505,7 +3539,7 @@ verus z_listaddresses
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026)
 
 ---
 
@@ -3541,13 +3575,8 @@ verus z_listoperationids "success"
 **Live output (testnet):**
 ```json
 [
-  "opid-0b1d7fe5-a2e7-47ed-bf27-01cfb49fd094",
-  "opid-92d661e2-588a-4b5a-9187-a041a92b9bf7",
-  "opid-ea97f749-23d2-46d4-bb6a-5b91d148e079",
-  "opid-9b96eb69-962e-4e26-a2e5-c194ba2e8d5e",
-  "opid-a1e6b781-5020-4c8e-97b2-4c7749a94f1e",
-  "opid-4e63f6fa-7ee2-42c7-8fad-dde7393d9952",
-  "opid-42f729bf-106a-441e-868e-866a2a2c12ac"
+  "opid-<uuid>",
+  "opid-<uuid>"
 ]
 ```
 
@@ -3558,7 +3587,7 @@ verus z_listoperationids "success"
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026)
 
 ---
 
@@ -3609,7 +3638,7 @@ verus z_listreceivedbyaddress "zs1..."
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026) (sandbox z-address, no notes received)
 
 ---
 
@@ -3644,16 +3673,16 @@ JSON array of unspent note objects with `txid`, `outindex`, `confirmations`, `sp
 verus z_listunspent
 ```
 
-**Live output (testnet):**
+**Output shape (the audit wallet holds no shielded notes, so values are placeholders):**
 ```json
 [
   {
-    "txid": "7db301e131fe1edb78e2761f98a82b9440e073230f9f572f10f7f28b3eff7036",
+    "txid": "<txid>",
     "outindex": 0,
-    "confirmations": 4817,
+    "confirmations": <n>,
     "spendable": true,
-    "address": "<redacted-z-address-01>",
-    "amount": 1.00000000,
+    "address": "zs1...",
+    "amount": <amount>,
     "memo": "f600000000...",
     "change": false
   }
@@ -3672,7 +3701,7 @@ verus z_listunspent
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (returns `[]`: no shielded notes in the audit wallet)
 
 ---
 
@@ -3972,7 +4001,7 @@ z_viewtransaction "txid"
 **Examples**
 
 ```bash
-verus z_viewtransaction "7db301e131fe1edb78e2761f98a82b9440e073230f9f572f10f7f28b3eff7036"
+verus z_viewtransaction "<txid>"
 ```
 
 **Related Commands**
@@ -3982,12 +4011,12 @@ verus z_viewtransaction "7db301e131fe1edb78e2761f98a82b9440e073230f9f572f10f7f28
 
 **Notes**
 
-- Only works for transactions involving this wallet's shielded addresses.
+- Works for any in-wallet transaction. A transaction with no shielded spends or outputs returns empty `spends` and `outputs` arrays.
 - Provides the shielded spend/output details not visible in `gettransaction`.
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — Block 1356302 ✅ live tested (audit, December 2026) (transparent transaction; shielded spends and outputs not exercised)
 
 ---
 

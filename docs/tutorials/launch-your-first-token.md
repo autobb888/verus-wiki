@@ -6,6 +6,8 @@
 **Difficulty:** Beginner–Intermediate  
 **What you'll learn:** What tokens are, why you'd create one, and exactly how to launch and mint your own.
 
+> **Status (as of v1.3.0, December 2026):** DeFi functions are temporarily disabled on the network by its notification oracle, after the 2026-05-17 Ethereum bridge exploit. Any transaction with a cross-chain import or export is rejected, which includes defining a new currency. On VRSCTEST on 2026-12-11, `definecurrency` built a plain centralized token (`options` 32, `proofprotocol` 2) but broadcasting it failed with `bad-txns-failed-precheck`. Until DeFi is re-enabled you cannot get past Step 3 on testnet (mainnet was not tested); the steps below are checked against the v1.3.0 help text and source, not against a launched token.
+
 ## What Is a Token?
 
 A **token** on Verus is a custom currency that lives on the Verus blockchain. Unlike starting a whole new blockchain, a token runs on top of Verus — lightweight and instant.
@@ -23,7 +25,7 @@ On Verus, tokens are **real DeFi primitives** — they can be part of liquidity 
 
 - Verus CLI installed and synced to **testnet**
 - A registered **VerusID** (this becomes your token name) — see [Your First VerusID tutorial](your-first-verusid.md)
-- ~200 VRSCTEST in your wallet (currency definition fee)
+- ~200 VRSCTEST **held by the VerusID itself** (currency definition fee). The definition is paid from the identity's own funds, not from the rest of your wallet, so send the coins to `YOUR_TOKEN_NAME@` first
 - The VerusID must NOT already have a currency defined on it
 
 ## Step 1: Verify Your Setup
@@ -34,7 +36,7 @@ On Verus, tokens are **real DeFi primitives** — they can be part of liquidity 
 ./verus -testnet getinfo
 ```
 
-Confirm `blocks` ≈ `headers` and `connections` > 0.
+Confirm `blocks` ≈ `longestchain` and `connections` > 0.
 
 ### Check your VerusID exists
 
@@ -50,15 +52,15 @@ Confirm `blocks` ≈ `headers` and `connections` > 0.
 ./verus -testnet getcurrency "YOUR_TOKEN_NAME"
 ```
 
-**What you should see:** `Cannot find currency`. If it returns data, this identity already has a currency — use a different one.
+**What you should see:** `error code: -8` / `Invalid currency or currency not found`. If it returns data, this identity already has a currency — use a different one.
 
 ### Check your balance
 
 ```bash
-./verus -testnet getbalance
+./verus -testnet getcurrencybalance "YOUR_TOKEN_NAME@"
 ```
 
-You need ~200 VRSCTEST for the definition fee.
+You need ~200 VRSCTEST in this identity for the definition fee. With too little, the command fails with `Insufficient funds held by YOUR_TOKEN_NAME identity.`
 
 ## Step 2: Understand Your Options
 
@@ -126,15 +128,21 @@ Let's say your VerusID is `mytoken@`:
 **What you should see:**
 ```json
 {
-  "txid": "abc123def456789...",
   "tx": {
+    "txid": "abc123def456789...",
     ...
   },
   "hex": "0400008085..."
 }
 ```
 
-📝 **Save the `txid`** — you'll use it to check confirmation.
+`definecurrency` only builds and signs the transaction; it does not broadcast it. The transaction id is `tx.txid`. Broadcast the `hex`:
+
+```bash
+./verus -testnet sendrawtransaction "THE_HEX"
+```
+
+📝 **Save the txid** — you'll use it to check confirmation.
 
 ## Step 4: Wait for Confirmation and Launch
 
@@ -144,7 +152,7 @@ Let's say your VerusID is `mytoken@`:
 
 Wait until `"confirmations"` is at least 1 (~1 minute) for the tx to be mined. Then wait a **minimum of 20 blocks** (~20 minutes) for the currency to become active. During this launch period, preconversions can occur for basket currencies.
 
-> 💡 **Note:** In some versions, `definecurrency` may return a hex that needs to be broadcast separately via `sendrawtransaction`. If `definecurrency` returns a `txid` directly, it auto-broadcast. If it only returns `hex`, run: `./verus -testnet sendrawtransaction "THE_HEX"`
+> 💡 **Note:** In v1.3.0 `definecurrency` never broadcasts. You must always send the returned `hex` with `sendrawtransaction`.
 
 ## Step 5: Verify Your Token Exists
 
@@ -161,27 +169,33 @@ Wait until `"confirmations"` is at least 1 (~1 minute) for the tx to be mined. T
   "proofprotocol": 2,
   "idregistrationfees": 0.01000000,
   "currencyid": "iABC123...",
-  "supply": 1000.00000000,
   ...
+  "bestcurrencystate": {
+    ...
+    "supply": 1000.00000000,
+    ...
+  }
 }
 ```
 
-🎉 **Your token exists!** Notice `supply: 1000` from the preallocation.
+🎉 **Your token exists!** Notice `supply: 1000` (inside `bestcurrencystate`) from the preallocation.
 
 ## Step 6: Check Your Token Balance
 
 ```bash
-./verus -testnet getcurrencybalance "*" "YOUR_TOKEN_NAME"
+./verus -testnet getcurrencybalance '{"address":"YOUR_TOKEN_NAME@","currency":"YOUR_TOKEN_NAME"}'
 ```
 
 **What you should see:**
 ```json
 {
-  "YOUR_TOKEN_NAME": 1000.00000000
+  "balances": {
+    "YOUR_TOKEN_NAME": 1000.00000000
+  }
 }
 ```
 
-You have 1000 of your tokens from the preallocation.
+The preallocation is held by the identity, so you have 1000 of your tokens there.
 
 ## Step 7: Send Tokens to Someone
 
@@ -237,13 +251,16 @@ Since you used `proofprotocol: 2`, you can create new tokens anytime:
 Check the new supply:
 
 ```bash
-./verus -testnet getcurrency "YOUR_TOKEN_NAME" | grep supply
+./verus -testnet getcurrency "YOUR_TOKEN_NAME" | grep '"supply"'
 ```
 
 **What you should see:**
 ```
-"supply": 6000.00000000
+    "supply": 6000.00000000,
+    "supply": 6000.00000000,
 ```
+
+(The key appears twice, in `bestcurrencystate` and in `lastconfirmedcurrencystate`.)
 
 (1000 preallocation + 5000 minted = 6000)
 
@@ -276,9 +293,9 @@ You now have a fully functional cryptocurrency token that can:
 | Problem | What You See | Solution |
 |---------|-------------|---------|
 | Identity not found | `Identity not found` | Create the VerusID first with `registernamecommitment` + `registeridentity` |
-| Currency already exists | `Currency already defined` | Use a different VerusID — each ID can only have one currency |
-| Not enough funds | `Insufficient funds` | Need ~200 VRSCTEST for currency definition |
-| Can't mint | `Cannot mint currency` | Check: (1) `fromaddress` must be the currency's ID, (2) `proofprotocol` must be 2 |
+| Currency already exists | `mytoken currency already defined. see help.` | Use a different VerusID — each ID can only have one currency |
+| Not enough funds | `Insufficient funds held by mytoken identity.` | The identity needs ~200 VRSCTEST for currency definition |
+| Can't mint | `Only the ID of a mintable currency can mint such a currency on its system chain.` | Check: (1) `fromaddress` must be the currency's ID, (2) `proofprotocol` must be 2 |
 | JSON parse error | `Error parsing JSON` | Check your JSON carefully — matching quotes, commas, brackets |
 | Token not in wallet | Balance shows 0 | Wait for confirmation; check with `getcurrencybalance` |
 
@@ -301,7 +318,7 @@ Want a token backed by reserves with automatic market-making? Change your defini
 }'
 ```
 
-This creates a token backed by VRSCTEST reserves with built-in conversion.
+This creates a token backed by VRSCTEST reserves with built-in conversion. The 1000 VRSCTEST of `initialcontributions` must also be held by the identity, on top of the definition fee.
 
 ### Mainnet Notes
 

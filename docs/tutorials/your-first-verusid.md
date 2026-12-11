@@ -33,20 +33,22 @@ A **VerusID** is a self-sovereign blockchain identity. Think of it like a userna
 ```json
 {
   "version": 2000753,
-  "blocks": 926961,
-  "headers": 926961,
-  "connections": 8,
+  "blocks": 1356306,
+  "longestchain": 1356306,
+  "connections": 3,
   ...
 }
 ```
 
-✅ `blocks` should equal `headers` (fully synced).  
+✅ `blocks` should equal `longestchain` (fully synced).  
 ✅ `connections` should be > 0 (connected to network).
 
 **If you get an error:** Start the daemon first:
 ```bash
-./verusd -testnet -bootstrap
+./verusd -testnet
 ```
+
+> Only add `-bootstrap` on a brand-new install that has no chain data worth keeping. The flag removes the chain data already on disk (the `blocks` and `chainstate` directories) and downloads the bootstrap archive again.
 
 ## Step 2: Get a Wallet Address
 
@@ -92,16 +94,22 @@ Before committing, check if your desired name is available:
 
 **If available (what you want to see):**
 ```
-Cannot find identity
+error code: -5
+error message:
+Identity not found
 ```
 
 **If taken (pick a different name):**
 ```json
 {
+  "friendlyname": "alice.VRSCTEST@",
+  "fullyqualifiedname": "alice.VRSCTEST@",
   "identity": {
     "name": "alice",
     ...
-  }
+  },
+  "status": "active",
+  ...
 }
 ```
 
@@ -121,6 +129,8 @@ This is a security step. It hides your chosen name in a hash so miners can't see
 ```bash
 ./verus -testnet registernamecommitment "YOUR_NAME" "YOUR_ADDRESS" "REFERRAL_IDENTITY"
 ```
+
+The arguments are, in order: `name`, `controladdress`, `referralidentity` (optional), `parentnameorid` (optional, leave out for a normal ID) and `sourceoffunds` (optional).
 
 The referral identity is optional but recommended. If you don't have a referrer, use `"Verus Coin Foundation@"` as the default — it supports the project and can reduce your registration cost:
 
@@ -142,11 +152,21 @@ The referral identity is optional but recommended. If you don't have a referrer,
     "name": "alice",
     "parent": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
     "salt": "7f8a9b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a",
-    "referral": "",
+    "referral": "iDN1ru9peD84ecoKravZWwPy97MqBFL95K",
     "nameid": "iJKLmnoPQRstUVwxYZ123..."
   }
 }
 ```
+
+`referral` holds the i-address of the referral identity you passed (here `Verus Coin Foundation@` on testnet), or `""` if you passed none.
+
+**Which coins pay for it?** If you leave out `sourceoffunds`, v1.3.0 may spend from any transparent address and any identity in your wallet that it can spend for (the default is the wildcard `"*"`). To pay from one address only, pass it as the 5th argument, with `""` for the unused `parentnameorid`:
+
+```bash
+./verus -testnet registernamecommitment "YOUR_NAME" "YOUR_ADDRESS" "Verus Coin Foundation@" "" "YOUR_ADDRESS"
+```
+
+The commitment costs only the network fee (0.0001); the registration fee is paid in Step 7.
 
 > ⚠️ **CRITICAL: Copy and save this ENTIRE output somewhere safe!**  
 > You need the `txid`, `salt`, and `nameid` for the next step. If you lose the `salt`, your commitment is wasted and you'll need to start over.
@@ -156,9 +176,11 @@ The referral identity is optional but recommended. If you don't have a referrer,
 Why not just register in one command? Security!
 
 1. **Commit** (this step) — publishes a hash of your name. No one can see what name you chose.
-2. **Register** (next step) — reveals your name. Since your commitment was first, no one can front-run you.
+2. **Register** (next step) — reveals your name. A miner who sees your registration cannot take the name from you unless they have also made their own commitment for the same name.
 
 This prevents miners from seeing "alice" in the mempool and quickly registering it themselves.
+
+> **A commitment does not reserve the name.** If someone else commits to and registers the same name before you register, they get it, and your commitment can never be used. Register as soon as the commitment has confirmed.
 
 ## Step 6: Wait for the Commitment to Confirm
 
@@ -190,7 +212,7 @@ Now use the commitment output to register. **Replace the values below with YOUR 
     "name": "YOUR_NAME",
     "parent": "YOUR_PARENT_FROM_STEP5",
     "salt": "YOUR_SALT",
-    "referral": "",
+    "referral": "YOUR_REFERRAL_FROM_STEP5",
     "nameid": "YOUR_NAMEID"
   },
   "identity": {
@@ -202,7 +224,7 @@ Now use the commitment output to register. **Replace the values below with YOUR 
 }'
 ```
 
-> ⚠️ **CRITICAL:** The `namereservation` must include ALL fields exactly as returned in Step 5 — `version`, `name`, `parent`, `salt`, `referral`, and `nameid`. Missing any field causes a hash mismatch error. **The safest approach: copy your entire `namereservation` output from Step 5 exactly as-is.**
+> ⚠️ **CRITICAL:** The `namereservation` must include ALL fields exactly as returned in Step 5 — `version`, `name`, `parent`, `salt`, `referral`, and `nameid`. Leaving out `version` or `parent` makes the daemon treat it as a basic reservation, and a wrong or missing `salt` or `referral` fails with `Invalid commitment salt or referral ID` (a hash mismatch). The daemon does not read `nameid`, but keep it. **The safest approach: copy your entire `namereservation` output from Step 5 exactly as-is.**
 >
 > **Note:** The `parent` field will be `"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq"` on testnet (VRSCTEST) or `"i5w5MuNik5NtLcYmNzcvaoixooEebB6MGV"` on mainnet (VRSC). Always use the exact value from your Step 5 output.
 
@@ -215,7 +237,7 @@ Now use the commitment output to register. **Replace the values below with YOUR 
     "name": "alice",
     "parent": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
     "salt": "7f8a9b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a",
-    "referral": "",
+    "referral": "iDN1ru9peD84ecoKravZWwPy97MqBFL95K",
     "nameid": "iJKLmnoPQRstUVwxYZ123..."
   },
   "identity": {
@@ -234,6 +256,14 @@ f6e5d4c3b2a1f6e5d4c3b2a1f6e5d4c3b2a1f6e5d4c3b2a1f6e5d4c3b2a1f6e5
 
 That's the registration transaction ID. 🎉
 
+**Cost and funding.** The registration fee is 100 VRSCTEST (VRSC on mainnet), or 80 if the commitment named a valid referral. With a referral, 20 of the 80 goes to the referring identity. Without a funding source, v1.3.0 may spend from any transparent address and any identity in your wallet (default wildcard `"*"`). To pay from one address, pass the optional arguments `returntx`, `feeoffer` and `sourceoffunds` after the JSON (`feeoffer` is the fee you offer: 100, or 80 with a referral):
+
+```bash
+./verus -testnet registeridentity '{ ...same JSON as above... }' false 80 "YOUR_ADDRESS"
+```
+
+Do not send a second registration from the same address until the first has confirmed: it fails with `bad-txns-inputs-spent`.
+
 ## Step 8: Verify Your New Identity
 
 Wait for 1 confirmation, then:
@@ -245,6 +275,8 @@ Wait for 1 confirmation, then:
 **What you should see:**
 ```json
 {
+  "friendlyname": "alice.VRSCTEST@",
+  "fullyqualifiedname": "alice.VRSCTEST@",
   "identity": {
     "version": 3,
     "name": "alice",
@@ -252,16 +284,18 @@ Wait for 1 confirmation, then:
       "<R-address>"
     ],
     "minimumsignatures": 1,
-    "revocationauthority": "alice@",
-    "recoveryauthority": "alice@",
+    "revocationauthority": "iJKLmnoPQRstUVwxYZ123...",
+    "recoveryauthority": "iJKLmnoPQRstUVwxYZ123...",
     ...
-  }
+  },
+  "status": "active",
+  ...
 }
 ```
 
 **Congratulations! You now own `alice@` on the Verus blockchain!** 🎉
 
-Notice that `revocationauthority` and `recoveryauthority` default to yourself. This means:
+Notice that `revocationauthority` and `recoveryauthority` default to yourself (they show your own i-address, which is also the `identityaddress` field). This means:
 - You can revoke your own ID if compromised
 - You can recover it after revocation
 
@@ -283,7 +317,7 @@ Check balance:
 
 ## Using a Referral (Save on Mainnet)
 
-On mainnet, a root VerusID costs ~100 VRSC (80 VRSC with a referral (as low as ~20 net with a full referral chain)). Other options: free IDs from the Valu community program, cheap IDs on PBaaS chains (pennies), or subIDs under an existing namespace (fractions of a cent). Example with referral:
+On mainnet, a root VerusID costs ~100 VRSC (80 VRSC with a referral: 20 of it goes to your referrer, and up to two more referrers further back in the chain also receive 20 each). Other options: free IDs from the Valu community program, cheap IDs on PBaaS chains (pennies), or subIDs under an existing namespace (fractions of a cent). Example with referral:
 
 ```bash
 ./verus registernamecommitment "alice" "YOUR_ADDRESS" "existingfriend@"
@@ -296,12 +330,13 @@ The referral identity must already exist. Both you and the referrer benefit.
 | Problem | What You See | Solution |
 |---------|-------------|---------|
 | Name taken | `getidentity` returns data | Choose a different name |
-| Commitment not confirmed | `Must wait for commitment to be mined` | Wait ~1 minute for a block |
+| Commitment not confirmed | `Invalid or unconfirmed commitment transaction id` | Wait ~1 minute for a block |
 | Lost the salt | Can't complete registration | Create a new commitment (old one is wasted) |
-| Insufficient funds | `Insufficient funds` | Fund your wallet with more VRSCTEST |
-| Invalid name | `Invalid name` | Remove special characters from your name |
+| Insufficient funds | `Insufficient funds for identity commitment registration` or `Insufficient funds for identity registration` | Fund your wallet with more VRSCTEST |
+| Invalid name | `Invalid name for commitment` | Remove special characters from your name |
 | Typo in JSON | Parse error | Check JSON syntax carefully — quotes, commas, brackets |
-| Commitment expired | `Name commitment not found` | Commitments expire — create a new one and register quickly |
+| Wrong salt or referral in `namereservation` | `Invalid commitment salt or referral ID` | Copy `namereservation` exactly from Step 5, including `referral` |
+| Two registrations from one address in a row | `bad-txns-inputs-spent` | Wait for the first to confirm |
 
 ## What You've Learned
 

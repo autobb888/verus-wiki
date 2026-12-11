@@ -55,7 +55,7 @@ ZK parameters are auto-downloaded on first daemon start (~1.5GB). To pre-downloa
 We'll use **testnet** so you can practice without real money:
 
 ```bash
-./verusd -testnet -bootstrap
+./verusd -testnet
 ```
 
 **Expected output:**
@@ -63,7 +63,7 @@ We'll use **testnet** so you can practice without real money:
 Verus Daemon starting...
 ```
 
-The daemon runs in the background. The `-bootstrap` flag speeds up initial sync.
+The daemon runs in the background. On a brand-new install you can add `-bootstrap` to speed up the initial sync. It downloads a chain snapshot and first removes any chain data already on disk (the `blocks` and `chainstate` directories), so do not add it to a node that is already synced: it would download everything again.
 
 Wait for it to sync. Check progress:
 
@@ -76,13 +76,13 @@ Wait for it to sync. Check progress:
 {
   "version": 2000753,
   "protocolversion": 170010,
-  "blocks": 926950,
-  "headers": 926961,
+  "blocks": 1356300,
+  "longestchain": 1356307,
   ...
 }
 ```
 
-When `blocks` equals `headers`, you're fully synced. This can take 10-30 minutes with bootstrap.
+When `blocks` equals `longestchain`, you're fully synced. This can take 10-30 minutes with bootstrap.
 
 ## Step 3: Get Your First Address
 
@@ -230,17 +230,17 @@ The balance went down by 1.0 (sent) + 0.0001 (fee).
 
 | Problem | Cause | Solution |
 |---------|-------|---------|
-| `Cannot connect to daemon` | Daemon not running | Start it: `./verusd -testnet -bootstrap` |
+| `couldn't connect to server` | Daemon not running | Start it: `./verusd -testnet` |
 | `Insufficient funds` | Not enough balance | Check `getbalance`; wait for confirmations on incoming tx |
 | `Invalid address` | Typo in recipient address | Double-check the R-address or VerusID |
 | Balance shows 0 but coins were sent | Transaction not yet confirmed | Wait for 1+ confirmations |
-| `Block index not ready` | Daemon still syncing | Wait until `blocks` = `headers` in `getinfo` |
+| `Loading block index...` (error -28) | Daemon is still starting up | Wait, then check that `blocks` = `longestchain` in `getinfo` |
 
 ## Moving to Mainnet
 
 Once comfortable on testnet, switch to mainnet:
 
-1. Start daemon without `-testnet`: `./verusd -bootstrap` (first time) or `./verusd -fastload` (after clean shutdown)
+1. Start daemon without `-testnet`: `./verusd` (add `-bootstrap` only on a brand-new install with no chain data to keep; `-fastload` loads faster but needs up to 4GB more RAM)
 2. All commands drop the `-testnet` flag: `./verus getbalance`
 3. Mainnet RPC port: 27486 (vs testnet 18843)
 4. **Real VRSC has real value** — double-check addresses before sending!

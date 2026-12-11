@@ -129,6 +129,8 @@ The release notes do not use the name "2.3"; the source does.
 | `Verus Coin Foundation@` exists on VRSCTEST and works as a referral | i-address `iDN1ru9peD84ecoKravZWwPy97MqBFL95K` | E000239 (`"referral"` in the reservation), registration tx output 1 |
 | Two registrations sent back to back from the same funding address | The second fails with `bad-txns-inputs-spent` until the first confirms | E000315 (failed), E000334 (same call succeeded after one block) |
 | Commitment must be mined before `registeridentity` | Registration was sent one block after the commitment confirmed | E000239, E000314 |
+| Root identity whose referrer was itself referred | Registrant still pays 80 in total. 20 goes to the referrer and 20 to the referrer's own referrer; 40 is the registration fee. Observed: `wikiaudit3@` referred by `wikiaudit@` (which was referred by `Verus Coin Foundation@`): input 509.9994, outputs 20.0 to each, change 429.9994 | E000728; registration tx `e91a30e6…bd23`; `src/rpc/pbaasrpc.cpp:15776-15796` |
+| An identity can name other identities as its revocation and recovery authorities at registration | yes: `wikiaudit3@` has revocation `wikiaudit@`, recovery `wikiaudit2@` | E000728; `getidentity wikiaudit3@` |
 | VRSCTEST block interval during the audit | Irregular; several blocks took 10 minutes or more against a 60-second target | `getinfo` tip times during fixture setup |
 
 ## Private data found in the published wiki (2026-12-11)
@@ -138,3 +140,17 @@ The release notes do not use the name "2.3"; the source does.
 | A generated RPC credential pair was printed in curl examples | 22 occurrences in `command-reference/identity.md`, `mining.md`, `generating.md`, published since 2026-02-10. Not in use by either running daemon. Replaced with `rpcuser:rpcpassword` | `python3 audit/leakcheck.py --all` before and after |
 | A real peer IP and this node's own public address were printed in the `getpeerinfo` example | `command-reference/network.md`; replaced with documentation-range addresses | commit `02ea4d7` |
 | Real addresses from the owner's testnet wallet appear in pages | `command-reference/wallet.md`, `concepts/on-chain-file-storage.md`, `command-reference/rawtransactions.md` (13 occurrences) | `python3 audit/leakcheck.py --all`; fixed in each page's audit |
+
+## Daemon start-up and wallet behaviour (established during the audit)
+
+| Fact | Value | Evidence |
+|---|---|---|
+| `-bootstrap` | Removes the chain data on disk (`blocks`, `chainstate`, `notarisations`, `peers.dat`, komodostate files) and downloads the bootstrap archive. It does **not** wipe wallet transactions: the code sets an option spelled `-zappwallettxes`, which nothing reads (the real option is `-zapwallettxes`). Do not write that it wipes the wallet | `src/init.cpp:337` (help), `:1697-1706` (removal), `:1699` (misspelled option), `:449` (real option). Source only |
+| `-fastload` | Loads much faster and needs up to 4 GB more RAM | `src/init.cpp:427` (help text) |
+| `getinfo` sync fields | `blocks` and `longestchain`. There is no `headers` field | live `getinfo` |
+| Account arguments (`getnewaddress "x"`, `getbalance "x"`, …) | Any string is accepted; the "accounts are unsupported" check is commented out. `getbalance ""` is the default account only and can differ from `getbalance` with no argument | `src/wallet/rpcwallet.cpp:130-136`; wallet page evidence |
+| `sendmany` `minconf` | Must be 0 or 1 | `src/wallet/rpcwallet.cpp:2743-2745` |
+| `backupwallet`, `dumpwallet`, `z_exportwallet` | Refuse to run unless the daemon was started with `-exportdir` | `src/wallet/rpcwallet.cpp:4249-4250` |
+| `walletpassphrase`, `walletlock`, `walletpassphrasechange` | Real commands, hidden from `help` while the wallet is unencrypted. So v1.3.0 has 203 registered wallet-facing commands by that count, 200 listed by `help` on an unencrypted wallet | `src/rpc/server.cpp:388-390` |
+| Minting a centralized token after its `endblock` | Refused, even for the currency's own identity | `src/rpc/pbaasrpc.cpp:11716-11723`. Source only (`retest: defi`) |
+

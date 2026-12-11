@@ -11,7 +11,7 @@ examples that need them get verdict `pending-fixture`.
 | z-address (`zs…`) | `zs1k4wkjn3qkpafm7y0ukjjl59sycm37gffga87eg5vqsk424njzly3gn4fvfrr0q8v5n3cxwn9dzl` | ready (empty) |
 | `myid@`, `YOUR_NAME@`, your own identity | `wikiaudit@` (`wikiaudit.VRSCTEST@`, i-address `iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ`), primary address `RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu`, its own revocation and recovery authority. Registered at block 1356294 | ready for read-only lookups (`getidentity`, `getidentityhistory`, `getidentitycontent`, `verify*`). Changes to it are pass B |
 | a second identity (counterparty) | `wikiaudit2@` (i-address `i6dSwHKEaoQPo8oX2pmKKanetUu5hrR8bn`), primary address `RY2rfsz8k2uBkcVGtESAH6Mwzgxb3Fp3yb`, registered at block 1356297 | ready for read-only lookups |
-| `recovery@`, `revocation@` authority identities | — | *pending* |
+| an identity with separate revocation and recovery authorities | `wikiaudit3@` (i-address `i89W2w2MPMKyiqHtPGDFSN7GKERxcHQkz9`), primary address `RTmL4eskC4oj4DTp5b7fE3XQdyHmTMURPy`, revocation authority `wikiaudit@`, recovery authority `wikiaudit2@`, registered at block 1356308 (tx `e91a30e6289765d11be9468e99fa68d3e40a25ce748fe63483add2e191f2bd23`) | ready for read-only lookups; revoke and recover are run by the lead in pass B |
 | sub-identity (`name.myid@`) | none | **not available** (needs a token; see above). `norun` / `defi-disabled` |
 | `YOUR_TOKEN_NAME`, a token you control | none | **not available**: DeFi is disabled on the chain, token definitions are rejected. Use verdict `norun` / `defi-disabled` |
 | an open marketplace offer of yours | — | *pending* |
