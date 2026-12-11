@@ -90,9 +90,23 @@ The release notes do not use the name "2.3"; the source does.
 - Why `minerids`, `notaries`, `refundfailedlaunch` were documented at all (possibly from older help text) is **unknown**; the wiki should not list them as available in v1.3.0.
 - Mainnet block subsidy, halving schedule and supply figures are not captured here; settle per page from `getblocksubsidy` and source.
 
+## Identity registration, observed live on VRSCTEST (2026-12-11)
+
+| Fact | Value | Evidence |
+|---|---|---|
+| `registernamecommitment` with all five arguments and `sourceoffunds` = one address | Spends only from that address; change returns to it; fee 0.0001 | E000239; commitment tx `e618d174…baba` inputs and outputs |
+| Empty strings are accepted for the optional `referralidentity` and `parentnameorid` arguments | yes | E000239, E000240 |
+| A name commitment does not reserve the name | Help: "creating a name commitment is not a registration, and if one is created for a name that exists, it may succeed, but will never be able to be used" | `help/registernamecommitment.txt` |
+| Root identity with a referral | Registrant pays 80 in total: 20 to the referring identity, 60 as the registration fee. `feeoffer` given as 80 | E000314; registration tx `41f81eb2…81f5` (input 999.9998, referral output 20.0, change 919.9998) |
+| `Verus Coin Foundation@` exists on VRSCTEST and works as a referral | i-address `iDN1ru9peD84ecoKravZWwPy97MqBFL95K` | E000239 (`"referral"` in the reservation), registration tx output 1 |
+| Two registrations sent back to back from the same funding address | The second fails with `bad-txns-inputs-spent` until the first confirms | E000315 (failed), E000334 (same call succeeded after one block) |
+| Commitment must be mined before `registeridentity` | Registration was sent one block after the commitment confirmed | E000239, E000314 |
+| VRSCTEST block interval during the audit | Irregular; several blocks took 10 minutes or more against a 60-second target | `getinfo` tip times during fixture setup |
+
 ## Private data found in the published wiki (2026-12-11)
 
 | Fact | Value | Evidence |
 |---|---|---|
 | A generated RPC credential pair was printed in curl examples | 22 occurrences in `command-reference/identity.md`, `mining.md`, `generating.md`, published since 2026-02-10. Not in use by either running daemon. Replaced with `rpcuser:rpcpassword` | `python3 audit/leakcheck.py --all` before and after |
+| A real peer IP and this node's own public address were printed in the `getpeerinfo` example | `command-reference/network.md`; replaced with documentation-range addresses | commit `02ea4d7` |
 | Real addresses from the owner's testnet wallet appear in pages | `command-reference/wallet.md`, `concepts/on-chain-file-storage.md`, `command-reference/rawtransactions.md` (13 occurrences) | `python3 audit/leakcheck.py --all`; fixed in each page's audit |
