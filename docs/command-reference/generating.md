@@ -246,7 +246,9 @@ curl --user rpcuser:rpcpassword \
 - [`getlocalsolps`](mining.md#getlocalsolps) — monitor local hashrate after enabling
 
 **Notes**
-- `setgenerate true` without `genproclimit` turns on staking **and** CPU mining: the thread count comes from the `-genproclimit` startup option, or all cores (-1) if unset. Use `setgenerate true 0` for staking only
+- `setgenerate true` without `genproclimit` turns staking on and reuses the daemon's stored thread count. On a daemon started without `-gen` or `-genproclimit` that count is 0, so the result is staking only. If the daemon was started with `-gen` (all cores) or `-genproclimit=N`, or `setgenerate true N` was run earlier, it also mines with that many threads
+- `setgenerate true 0` leaves the stored thread count unchanged in the same way: after an earlier `setgenerate true N` it keeps mining. Run `setgenerate false` first to reset the count to 0, then `setgenerate true 0` for staking only
+- `setgenerate true N` (N > 0) sets the mining threads but does not itself turn staking on; staking is switched on by `setgenerate true 0`, `setgenerate true`, or the `-mint` startup option
 - Staking requires a wallet with mature coins (150+ confirmations)
 - `setgenerate false` stops **both** mining and staking
 - Changes take effect immediately — no restart required
