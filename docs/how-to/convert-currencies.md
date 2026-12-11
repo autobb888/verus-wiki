@@ -2,6 +2,8 @@
 
 > Swap between currencies using the protocol-level AMM — estimate first, then execute
 
+> **Status (as of v1.3.0, December 2026):** executing conversions does not work on the network right now. The network's notification oracle has DeFi functions temporarily disabled (after the 2026-05-17 Ethereum bridge exploit), and every transaction with a cross-chain import or export, which includes conversions, is rejected. The read-only calls in this guide (`getcurrencyconverters`, `estimateconversion`, `getcurrency`) still answer on VRSCTEST, but an estimate is not proof that a conversion would be mined.
+
 ---
 
 ## Prerequisites
@@ -18,7 +20,7 @@ Not all currencies can convert directly. Conversions work between **reserve curr
 
 ```bash
 # Find converters between VRSC and a USD token
-verus getcurrencyconverters '["VRSCTEST","USD"]'
+verus getcurrencyconverters "VRSCTEST" "USD"
 ```
 
 This returns basket currencies that have both VRSCTEST and USD as reserves — meaning you can convert between them.
@@ -53,7 +55,8 @@ Example output:
   "inputcurrencyid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
   "netinputamount": 9.99750000,
   "outputcurrencyid": "i4QdaEnkSxkAK4FRhRJcq7V7WgRN2XhzMD",
-  "estimatedcurrencyout": 53.30897428
+  "estimatedcurrencyout": 53.30897428,
+  "estimatedcurrencystate": { ... }
 }
 ```
 
@@ -80,7 +83,7 @@ Read this as: "100 VRSCTEST ≈ 568.27 USD through the VRSC-USD basket."
 Compare `amount` vs `netinputamount`:
 - **amount**: What you specified (e.g., 100)
 - **netinputamount**: What actually enters the conversion (e.g., 99.95)
-- **Difference**: Conversion fees (0.025% basket↔reserve, 0.05% reserve↔reserve) + standard 0.0001 VRSC tx fee
+- **Difference**: the conversion fee only: 0.025% for one conversion (basket↔reserve), 0.05% when routed through a basket (reserve↔reserve, two conversions). A network transaction fee is paid separately and is not part of `netinputamount`
 
 ---
 
@@ -186,9 +189,8 @@ verus sendcurrency '*' '[{
 
 | Fee | Rate | Description |
 |---|---|---|
-| Conversion fee | ~0.025% | Goes into basket reserves (benefits all holders) |
-| Transaction fee | 0.0001 VRSC | Standard flat transaction fee |
-| **Total** | **~0.045%** | Visible in `netinputamount` vs `amount` |
+| Conversion fee | 0.025% per conversion (0.05% via a basket) | Protocol constant, not set per currency. Visible in `netinputamount` vs `amount` |
+| Transaction fee | Paid separately | Network fee for the transaction; not included in `netinputamount` |
 
 ### Slippage
 
@@ -210,7 +212,8 @@ The estimated output from `estimateconversion` may differ from the actual output
 |---|---|---|
 | `Source currency cannot be converted to destination` | No valid conversion path | Use `getcurrencyconverters` to find paths; use `via` for reserve↔reserve |
 | `Insufficient funds` | Not enough source currency | Check balance with `getbalance` |
-| `Currency not found` | Typo in currency name | Verify with `getcurrency "name"` |
+| `Invalid "convertto" currency <name> specified` | Typo in currency name | Verify with `getcurrency "name"` |
+| `<name> must be a fractional currency or prior to start block to estimate a conversion price` | Reserve-to-reserve estimate without `via` (`<name>` is the target currency) | Add `"via":"<basket>"` |
 | No output / zero estimated | Amount too small | Increase amount or check if basket has liquidity |
 
 ---
@@ -219,7 +222,7 @@ The estimated output from `estimateconversion` may differ from the actual output
 
 ```bash
 # Find conversion paths
-verus getcurrencyconverters '["CurrencyA","CurrencyB"]'
+verus getcurrencyconverters "CurrencyA" "CurrencyB"
 
 # Estimate (direct)
 verus estimateconversion '{"currency":"SRC","convertto":"DST","amount":N}'

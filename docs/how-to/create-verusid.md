@@ -80,6 +80,8 @@ This hides your name choice to prevent front-running:
 
 > ⚠️ **Save this entire output!** You need it for the next step. If you lose the `salt`, your commitment is wasted.
 
+> **Source of funds:** both `registernamecommitment` and `registeridentity` take an optional `sourceoffunds` argument (address or identity). If you omit it, v1.3.0 uses the transparent wildcard `*`, so the fee may be paid from any address or identity your wallet can spend for. To pay from one address only, pass it: `registernamecommitment "alice" "<R-address>" "" "" "<R-address>"` (the empty strings skip `referralidentity` and `parentnameorid`). For `registeridentity` it is the fourth argument: `registeridentity '{...}' false 80 "<R-address>"` (`returntx`, `feeoffer`, `sourceoffunds`).
+
 #### With a Referral (saves ~20% on mainnet — you pay 80 instead of 100 VRSC)
 
 ```bash
@@ -153,12 +155,12 @@ You should see your identity details including your primary address. Check that 
 
 | Problem | Cause | Solution |
 |---------|-------|---------|
-| `Insufficient funds` | Not enough VRSC in wallet | Fund your address first |
+| `Insufficient funds for identity commitment registration` | Not enough VRSC at the funding address | Fund your address first |
 | `Identity not found` after registering | Transaction not yet confirmed | Wait for 1+ confirmations |
 | Lost the commitment output | Salt is gone forever | Create a new commitment (old one is wasted) |
-| `Name already registered` | Someone beat you to it | Choose a different name |
-| `Invalid name` | Name has forbidden characters (`\ / : * ? " < > \| @ .`) | Use only letters, numbers, hyphens, spaces (no leading/trailing) |
-| `Must wait for commitment` | Commitment not yet mined | Wait for at least 1 block |
+| `Identity already exists.` | The name is already registered (`registernamecommitment` and `registeridentity` both refuse it) | Choose a different name |
+| `Invalid name for commitment...` | Name has leading or trailing spaces or one of the characters `\ / : * ? " < > \| @` | Remove them. (A `.` is read as a parent separator, not rejected as an invalid character.) |
+| `Invalid or unconfirmed commitment transaction id` | The commitment transaction is not yet in a block (or the txid is wrong) | Wait for at least 1 block |
 
 ## Advanced Options
 

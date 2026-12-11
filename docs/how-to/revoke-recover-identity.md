@@ -13,6 +13,10 @@ Every VerusID has three key authorities:
 
 By default, all three point to the identity itself. For real security, you should set revocation and recovery to **different** identities that you (or a trusted party) control.
 
+> ⚠️ In v1.3.0 `revokeidentity` refuses an identity whose recovery authority is itself ("Identity's recovery authority is itself; revoking would make it irrecoverable"), unless it has tokenized ID control. Until you set a different recovery authority (Step 1), a default identity cannot be revoked at all.
+
+> **Who pays:** `updateidentity`, `revokeidentity` and `recoveridentity` each take an optional `sourceoffunds` as their last argument. If it is omitted, the fee can be taken from any address or identity in the wallet that runs the command (the transparent wildcard `*` is used).
+
 ## Prerequisites
 
 - A VerusID you want to protect

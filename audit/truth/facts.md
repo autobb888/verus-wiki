@@ -131,6 +131,13 @@ The release notes do not use the name "2.3"; the source does.
 | Commitment must be mined before `registeridentity` | Registration was sent one block after the commitment confirmed | E000239, E000314 |
 | Root identity whose referrer was itself referred | Registrant still pays 80 in total. 20 goes to the referrer and 20 to the referrer's own referrer; 40 is the registration fee. Observed: `wikiaudit3@` referred by `wikiaudit@` (which was referred by `Verus Coin Foundation@`): input 509.9994, outputs 20.0 to each, change 429.9994 | E000728; registration tx `e91a30e6…bd23`; `src/rpc/pbaasrpc.cpp:15776-15796` |
 | An identity can name other identities as its revocation and recovery authorities at registration | yes: `wikiaudit3@` has revocation `wikiaudit@`, recovery `wikiaudit2@` | E000728; `getidentity wikiaudit3@` |
+| `revokeidentity` on an identity that is its own recovery authority (the default) | Refused: error -8 "Identity's recovery authority is itself; revoking would make it irrecoverable" (unless the identity has tokenized control). To be revocable, an identity needs a recovery authority other than itself | E001009 (`returntx` true, nothing broadcast); `src/rpc/pbaasrpc.cpp:17068-17071` |
+| `registernamecommitment` for a name that is already registered | Refused: error -8 "Identity already exists." (the help text says it "may succeed") | E001010; `src/rpc/pbaasrpc.cpp:15047-15050` |
+| Characters not allowed in a name | `\ / : * ? " < > | @`, and no leading or trailing spaces. A `.` is read as the parent separator | E001013; `src/rpc/pbaasrpc.cpp:14978` |
+| `registeridentity` name reservation for a sub-identity | Must carry both `version` and `parent` (the "advanced" reservation); with `parent` but no `version` it is parsed as a plain reservation and the commitment hash does not match | `src/rpc/pbaasrpc.cpp:15304-15316`. Source only |
+| `getcurrencyconverters` arguments | Separate strings (`getcurrencyconverters "VRSCTEST" "USD"`). The JSON-array form shown in the help text fails with "Invalid first currency" | E001011 and the convert-currencies evidence |
+| Conversion fee observed in estimates | 0.025% for reserve ↔ basket; 0.05% for reserve → reserve through a basket (two steps) | convert-currencies and bridge evidence (`estimateconversion` on testnet and mainnet) |
+| Basket reserve weights | Relative (normalized); no reserve may fall below 5% | `src/rpc/pbaasrpc.cpp:13836-13840`, `src/pbaas/crosschainrpc.cpp:898+`. Source only (`retest: defi`) |
 | VRSCTEST block interval during the audit | Irregular; several blocks took 10 minutes or more against a 60-second target | `getinfo` tip times during fixture setup |
 
 ## Private data found in the published wiki (2026-12-11)

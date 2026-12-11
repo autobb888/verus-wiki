@@ -4,6 +4,8 @@ SubIDs are child identities created under a parent namespace (currency). If you 
 
 > **Prerequisites**: You must own a currency/namespace on Verus. See [Launch a Token](launch-token.md).
 
+> **Status (as of v1.3.0, December 2026):** DeFi functions are temporarily disabled on the network by its notification oracle, after the 2026-05-17 Ethereum bridge exploit. Any transaction with a cross-chain import or export is rejected, which includes defining a new currency, so you cannot currently create the parent namespace this guide starts from (a plain token definition was rejected on VRSCTEST on 2026-12-11). Registering sub-IDs under a currency that already exists was not tested.
+
 ## What Are SubIDs?
 
 SubIDs are VerusIDs that exist **under your namespace**:
@@ -47,7 +49,7 @@ The fee can be set as low as 1 satoshi (0.00000001) or as high as you want. A st
 ./verus registernamecommitment "alice" "RControllerAddress" "" "MyPlatform"
 ```
 
-The last parameter (`"MyPlatform"`) specifies the **parent namespace**.
+The fourth parameter (`"MyPlatform"`) specifies the **parent namespace**. A fifth, optional `sourceoffunds` argument limits which address or identity pays; if it is omitted, v1.3.0 uses the transparent wildcard `*` and the fee may come from any address or identity your wallet can spend for. `registeridentity`, `updateidentity`, `revokeidentity` and `recoveridentity` behave the same way when their `sourceoffunds` is omitted.
 
 Wait for 1 confirmation, then use the output to register:
 
@@ -57,6 +59,7 @@ Wait for 1 confirmation, then use the output to register:
 ./verus registeridentity '{
   "txid": "commitment-txid",
   "namereservation": {
+    "version": 1,
     "name": "alice",
     "salt": "salt-from-commitment",
     "referral": "",
@@ -189,6 +192,8 @@ If a subID is compromised, the revocation authority can disable it:
 ```
 
 The recovery authority can then restore it with new keys using `recoveridentity`.
+
+> ⚠️ `revokeidentity` refuses an identity whose recovery authority is itself ("Identity's recovery authority is itself; revoking would make it irrecoverable"), unless it has tokenized ID control. A subID registered with `"recoveryauthority": "alice.MyPlatform@"`, as in the example above, therefore cannot be revoked. Name a different recovery authority when you register it.
 
 ## Cost Summary
 
