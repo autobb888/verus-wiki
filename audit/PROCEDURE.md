@@ -28,6 +28,7 @@ So for examples that define a currency, convert, mint a token, register a sub-id
 - Read-only calls about existing currencies still work (`getcurrency`, `listcurrencies`, `getcurrencystate`, `estimateconversion`) and should be run.
 - `definecurrency` only builds a transaction and broadcasts nothing; the lead auditor has already run it once (facts.md has the result shape). You do not need to run it.
 - Where a page presents these features as simply working today, it gets the dated status note (see step 5).
+- The owner keeps a running list of everything that must be re-run once DeFi is back (`audit/defi-retest.md`, generated from the evidence files). Every `norun` / `defi-disabled` line lands on it automatically. If you settle a DeFi-dependent **claim** or fix a DeFi example from source or help text alone, add `"retest": "defi"` to that evidence line so it lands on the list too.
 
 ## Community suggestions
 
