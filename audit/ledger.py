@@ -13,7 +13,8 @@ Evidence file: audit/evidence/<slug>.jsonl, one JSON object per line:
   verdict   "confirmed" | "fixed" | "flagged" | "norun" | "pending-fixture"
   reason    for norun: one of NORUN_REASONS; for flagged / pending-fixture: why
   evidence  list of: "E000123" (wrapper log id), "help/<cmd>.txt", "facts.md",
-            "release-notes/<file>", "src/<path>:<line>"
+            "release-notes/<file>", "src/<path>:<line>" (VerusCoin source),
+            "repo/<path>:<line>" (a file in this wiki repository, e.g. repo/form-api/server.js:40)
   excerpt   trimmed output or the quoted source/help line (max 40 lines)
   pass      "A" | "B"
 """
@@ -33,7 +34,7 @@ KINDS = ("example", "syntax", "claim")
 NORUN_REASONS = ("wildcard-rule", "never-list", "needs-idindex", "needs-other-chain", "mainnet-write",
                  "daemon-startup", "gui-or-mobile", "illustrative")
 EXTRA_PAGES = ("docs/llms.txt", "docs/openapi.yaml", "docs/agent-index.json", "docs/ai-plugin.json")
-EVIDENCE_REF = re.compile(r"^(E\d{6}|help/[a-z_0-9]+\.txt|facts\.md|release-notes/[\w.\-]+|src/[\w./\-]+:\d+(-\d+)?)$")
+EVIDENCE_REF = re.compile(r"^(E\d{6}|help/[a-z_0-9]+\.txt|facts\.md|release-notes/[\w.\-]+|src/[\w./\-]+:\d+(-\d+)?|repo/[\w./\-]+:\d+(-\d+)?)$")
 MAX_EXCERPT_LINES = 40
 
 
