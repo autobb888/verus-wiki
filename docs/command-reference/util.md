@@ -40,16 +40,26 @@ createmultisig nrequired ["key",...]
 **Examples**
 
 ```bash
-verus -testnet createmultisig 2 '["RTZMZHDFSTFQst8XmX2dR4DaH87cEUs3gC","RNKiEBduBru6Siv1cZRVhp4fkZNyPska6z"]'
+verus -testnet createmultisig 2 '["<R-address-1>","<R-address-2>"]'
+```
+
+Both addresses must be in the wallet so that their public keys are known (or pass hex-encoded public keys instead).
+
+**Testnet output:**
+```json
+{
+  "address": "bU5qVLrkimmhJx2eSaaEWcTDULZ4m5uck2",
+  "redeemScript": "522102cec9ec5e31b631a84c7e68e855b57bafeea8533f891e9b3bce10f097b00110562103ee2bdc59b10da32579fd11c6c3635984a66b035021ac7bfb6b7b983e350475e252ae"
+}
 ```
 
 **Common Errors**
 
 | Error | Cause |
 |-------|-------|
-| `a]multisignature address must require at least one key` | nrequired < 1 |
-| `not enough keys supplied` | nrequired > number of keys |
-| `Invalid public key` | Malformed key in the array |
+| `a multisignature address must require at least one key to redeem` | nrequired < 1 |
+| `not enough keys supplied (got 2 keys, but need at least 3 to redeem)` | nrequired > number of keys |
+| ` Invalid public key: <key>` | Malformed key in the array, or an address whose public key is not known to the wallet |
 
 **Related Commands**
 
@@ -63,7 +73,7 @@ verus -testnet createmultisig 2 '["RTZMZHDFSTFQst8XmX2dR4DaH87cEUs3gC","RNKiEBdu
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356293 | Version: v1.3.0
 
 ---
 
@@ -117,7 +127,7 @@ None typical.
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356293 | Version: v1.3.0
 
 ---
 
@@ -172,7 +182,7 @@ None typical.
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356293 | Version: v1.3.0
 
 ---
 
@@ -249,7 +259,7 @@ jumblr_deposit "depositaddress"
 
 **Result**
 
-Confirmation of the deposit address being set.
+An object. On success `{"result": n}` (the daemon's return code for adding the address); for an invalid address `{"error": "invalid address"}`.
 
 **Examples**
 
@@ -295,7 +305,7 @@ None.
 
 **Result**
 
-Confirmation that Jumblr has been paused.
+`{"result": "paused"}`
 
 **Examples**
 
@@ -339,7 +349,7 @@ None.
 
 **Result**
 
-Confirmation that Jumblr has been resumed.
+`{"result": "resumed"}`
 
 **Examples**
 
@@ -385,7 +395,7 @@ jumblr_secret "secretaddress"
 
 **Result**
 
-Confirmation of the secret address being set.
+An object. On success `{"result": "success", "num": n}`; for an invalid address `{"error": "invalid address"}`.
 
 **Examples**
 
@@ -486,7 +496,6 @@ validateaddress "address"
   "isvalid": true,
   "address": "verusaddress",
   "scriptPubKey": "hex",
-  "segid": 60,
   "ismine": false,
   "iswatchonly": false,
   "isscript": false
@@ -498,7 +507,6 @@ validateaddress "address"
 | isvalid        | boolean | Whether the address is valid |
 | address        | string  | The validated address |
 | scriptPubKey   | string  | Hex encoded scriptPubKey |
-| segid          | numeric | Segment ID |
 | ismine         | boolean | Whether the address belongs to the wallet |
 | issharedownership | boolean | Whether ownership is shared |
 | iswatchonly    | boolean | Whether the address is watch-only |
@@ -518,12 +526,14 @@ verus -testnet validateaddress "<R-address>"
 {
   "isvalid": true,
   "address": "<R-address>",
-  "scriptPubKey": "76a914fa0d06f4b97c6f570e72f480441f4f24aed0da7588ac",
-  "segid": 60,
-  "ismine": false,
+  "scriptPubKey": "76a91452b393e653ce0f399a7b8359faccc851b8b9735288ac",
+  "ismine": true,
   "issharedownership": false,
   "iswatchonly": false,
-  "isscript": false
+  "isscript": false,
+  "pubkey": "02cec9ec5e31b631a84c7e68e855b57bafeea8533f891e9b3bce10f097b0011056",
+  "iscompressed": true,
+  "account": ""
 }
 ```
 
@@ -544,7 +554,7 @@ None — invalid addresses return `{"isvalid": false}`.
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356293 | Version: v1.3.0
 
 ---
 
@@ -622,4 +632,4 @@ None — invalid addresses return `{"isvalid": false}`.
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356293 | Version: v1.3.0
