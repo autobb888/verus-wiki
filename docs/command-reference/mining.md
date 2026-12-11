@@ -39,9 +39,9 @@ verus getblocksubsidy [height]
 ## Current block reward
 ./verus -testnet getblocksubsidy
 
-## Actual Output (tested on VRSCTEST)
+## Actual Output (tested on VRSCTEST, v1.3.0)
 {
-  "miner": 6.00000000
+  "miner": 3.00000000
 }
 ```
 
@@ -49,7 +49,7 @@ verus getblocksubsidy [height]
 ```bash
 ./verus -testnet getblocksubsidy 1000
 
-## Actual Output (tested on VRSCTEST)
+## Actual Output (tested on VRSCTEST, v1.3.0)
 {
   "miner": 6.00000000
 }
@@ -70,19 +70,19 @@ curl --user rpcuser:rpcpassword \
 **Common Errors**
 | Error | Cause | Solution |
 |-------|-------|---------|
-| Block height out of range | Height exceeds current chain height significantly | Use a valid block height |
+| Block height out of range | Height is negative | Use a height of 0 or higher (a height beyond the chain's reward schedule returns a `miner` value of 0) |
 
 **Related Commands**
 - [`getmininginfo`](#getmininginfo) — comprehensive mining status
 - [`getblocktemplate`](#getblocktemplate) — get data for constructing blocks
 
 **Notes**
-- VRSCTEST block reward is 6 VRSCTEST per block
+- VRSCTEST block reward at the current tip (block 1356297) is 3 VRSCTEST per block; at height 1000 it is 6. VRSC mainnet also returns 3 for the current height (as of v1.3.0, December 2026)
 - The help text references "KMD" in the result description — this is inherited from the Komodo codebase; the actual currency is VRSC/VRSCTEST
 
 **Tested On**
-- VRSCTEST block height: 926961
-- Verus version: v1.2.14-2
+- VRSCTEST block height: 1356297
+- Verus version: v1.3.0
 
 ---
 
@@ -120,6 +120,7 @@ verus getblocktemplate ["jsonrequestobject"]
   "version": n,                        // (numeric) Block version
   "previousblockhash": "xxxx",         // (string) Hash of current highest block
   "finalsaplingroothash": "xxxx",      // (string) Final sapling root hash
+  "solution": "xxxx",                  // (string) Block solution template, hex (returned by the daemon, not listed in help)
   "transactions": [],                  // (array) Non-coinbase transactions to include
   "coinbasetxn": { ... },              // (object) Coinbase transaction info
   "target": "xxxx",                    // (string) Hash target
@@ -130,6 +131,9 @@ verus getblocktemplate ["jsonrequestobject"]
   "sizelimit": n,                      // (numeric) Block size limit
   "curtime": ttt,                      // (numeric) Current timestamp (epoch seconds)
   "bits": "xxx",                       // (string) Compressed target
+  "longpollid": "xxxx",                // (string) Long-poll id (returned by the daemon, not listed in help)
+  "mergeminebits": "xxx",              // (string) Compressed target for merge mining (not listed in help)
+  "nonce": "xxxx",                     // (string) Nonce of the template block (not listed in help)
   "height": n                          // (numeric) Next block height
 }
 ```
@@ -140,31 +144,35 @@ verus getblocktemplate ["jsonrequestobject"]
 ```bash
 ./verus -testnet getblocktemplate
 
-## Actual Output (tested on VRSCTEST, truncated)
+## Actual Output (tested on VRSCTEST, v1.3.0, truncated)
 {
   "capabilities": ["proposal"],
   "version": 65540,
-  "previousblockhash": "31e25bb6f23bf71424b2c39142329d8dc2985ecdc28ca05247a734bf6e2b2a39",
-  "finalsaplingroothash": "1486454686b458641e8cd2465320bf3693926007ba7c4a6497b51d5a1c4723bd",
+  "previousblockhash": "0000000a0b132e5bc6e9da413314cdc810bfe7b6ec9b596a4d10615393f838ad",
+  "finalsaplingroothash": "60573ed815d25e7599474dd487d767f37bc87359846e1e5500794ee165118880",
+  "solution": "0900000000010400e5b069bb83f6e544a558ff...",
   "transactions": [],
   "coinbasetxn": {
     "data": "0400008085202f8901...",
-    "hash": "1c82e90c9b8871cecc416d6a330b681c354100ea9fcd183a392e50c68189cd76",
+    "hash": "99a3ee89cf4af89b3c2e134875e31f74f5524162d2f665cc1ce9de4f681245ad",
     "depends": [],
     "fee": 0,
     "sigops": 1,
-    "coinbasevalue": 600000000,
+    "coinbasevalue": 300000000,
     "required": true
   },
-  "target": "00000004792b0000000000000000000000000000000000000000000000000000",
-  "mintime": 1770447385,
+  "longpollid": "0000000a0b132e5bc6e9da413314cdc810bfe7b6ec9b596a4d10615393f838ad713",
+  "target": "0000000f67370000000000000000000000000000000000000000000000000000",
+  "mintime": 1797007541,
   "mutable": ["time", "transactions", "prevblock"],
   "noncerange": "00000000ffffffff",
   "sigoplimit": 60000,
   "sizelimit": 2000000,
-  "curtime": 1770448016,
-  "bits": "1d04792b",
-  "height": 926962
+  "curtime": 1797008314,
+  "bits": "1d0f6737",
+  "mergeminebits": "1d0f6737",
+  "nonce": "0000135a842e247ec4524ff445b373ca5f89815c25479963869cd9bd9a6c174f",
+  "height": 1356298
 }
 ```
 
@@ -183,8 +191,7 @@ curl --user rpcuser:rpcpassword \
 **Common Errors**
 | Error | Cause | Solution |
 |-------|-------|---------|
-| Node is not connected | No peers connected | Ensure node is synced and has peer connections |
-| Node is downloading blocks | Blockchain not fully synced | Wait for sync to complete |
+| Cannot get a block template while no peers are connected or chain not in sync! | No peers connected, or the chain is not synced | Ensure node is synced and has peer connections |
 
 **Related Commands**
 - [`submitblock`](#submitblock) — submit a constructed block
@@ -193,14 +200,14 @@ curl --user rpcuser:rpcpassword \
 - [`getmininginfo`](#getmininginfo) — current mining status
 
 **Notes**
-- The `coinbasevalue` is in satoshis (600000000 = 6.0 VRSCTEST)
+- The `coinbasevalue` is in satoshis (300000000 = 3.0 VRSCTEST at the current VRSCTEST height)
 - The `miningdistribution` parameter allows splitting coinbase reward across multiple addresses
 - See [BIP 0022](https://en.bitcoin.it/wiki/BIP_0022) for full specification
-- The `solution` field in the response contains the Equihash solution template
+- The `solution` field in the response contains the block solution template (hex). Its first byte is the block solution version: in the live v1.3.0 output it starts `09`, solution version 9, which is VerusHash 2.3 (activated 2026-12-04 19:00 UTC)
 
 **Tested On**
-- VRSCTEST block height: 926961
-- Verus version: v1.2.14-2
+- VRSCTEST block height: 1356297
+- Verus version: v1.3.0
 
 ---
 
@@ -229,7 +236,7 @@ xxx.xxxxx     (numeric) Solutions per second average
 ```bash
 ./verus -testnet getlocalsolps
 
-## Actual Output (tested on VRSCTEST)
+## Actual Output (tested on VRSCTEST, v1.3.0)
 0
 ```
 
@@ -260,8 +267,8 @@ curl --user rpcuser:rpcpassword \
 - This is a local metric only — it reflects this node's hashrate, not the network
 
 **Tested On**
-- VRSCTEST block height: 926961
-- Verus version: v1.2.14-2
+- VRSCTEST block height: 1356297
+- Verus version: v1.3.0
 
 ---
 
@@ -295,7 +302,7 @@ Returns `null` if not set. If set:
 ```bash
 ./verus -testnet getminingdistribution
 
-## Actual Output (tested on VRSCTEST) — no distribution set
+## Actual Output (tested on VRSCTEST, v1.3.0) — no distribution set
 (empty/null response)
 ```
 
@@ -326,8 +333,8 @@ curl --user rpcuser:rpcpassword \
 - The values are relative weights, not absolute amounts (e.g., `{"addr1": 0.5, "addr2": 0.5}` splits 50/50)
 
 **Tested On**
-- VRSCTEST block height: 926961
-- Verus version: v1.2.14-2
+- VRSCTEST block height: 1356297
+- Verus version: v1.3.0
 
 ---
 
@@ -375,18 +382,18 @@ None.
 ```bash
 ./verus -testnet getmininginfo
 
-## Actual Output (tested on VRSCTEST)
+## Actual Output (tested on VRSCTEST, v1.3.0)
 {
-  "blocks": 926961,
-  "currentblocksize": 0,
-  "currentblocktx": 0,
-  "averageblockfees": 0.09729953,
-  "difficulty": 56478309.28295863,
-  "stakingsupply": 31566038.74104909,
+  "blocks": 1356297,
+  "currentblocksize": 1119,
+  "currentblocktx": 1,
+  "averageblockfees": 0.01795931,
+  "difficulty": 16402137.16037141,
+  "stakingsupply": 6370218.02484358,
   "errors": "",
   "genproclimit": 0,
   "localhashps": 0,
-  "networkhashps": 16857317,
+  "networkhashps": 4750630,
   "pooledtx": 0,
   "testnet": true,
   "chain": "main",
@@ -428,8 +435,8 @@ curl --user rpcuser:rpcpassword \
 - `averageblockfees` is useful for estimating mining profitability beyond the base block reward
 
 **Tested On**
-- VRSCTEST block height: 926961
-- Verus version: v1.2.14-2
+- VRSCTEST block height: 1356297
+- Verus version: v1.3.0
 
 ---
 
@@ -463,8 +470,8 @@ x    (numeric) Estimated solutions per second
 ```bash
 ./verus -testnet getnetworkhashps
 
-## Actual Output (tested on VRSCTEST)
-16857317
+## Actual Output (tested on VRSCTEST, v1.3.0)
+4750630
 ```
 
 **RPC (curl)**
@@ -488,8 +495,8 @@ curl --user rpcuser:rpcpassword \
 - Kept only for backward compatibility with older mining software
 
 **Tested On**
-- VRSCTEST block height: 926961
-- Verus version: v1.2.14-2
+- VRSCTEST block height: 1356297
+- Verus version: v1.3.0
 
 ---
 
@@ -521,15 +528,15 @@ x    (numeric) Estimated solutions per second
 ```bash
 ./verus -testnet getnetworksolps
 
-## Actual Output (tested on VRSCTEST)
-16857317
+## Actual Output (tested on VRSCTEST, v1.3.0)
+4750630
 ```
 
 **At a Specific Height**
 ```bash
 ./verus -testnet getnetworksolps 120 900000
 
-## Actual Output (tested on VRSCTEST)
+## Actual Output (tested on VRSCTEST, v1.3.0)
 24731593
 ```
 
@@ -558,11 +565,11 @@ curl --user rpcuser:rpcpassword \
 **Notes**
 - This is the preferred command over the deprecated `getnetworkhashps`
 - Using `-1` for blocks averages over the difficulty averaging window for a more stable estimate
-- Network hashrate dropped from ~24.7M Sol/s at block 900,000 to ~16.9M Sol/s at block 926,961 on VRSCTEST
+- On VRSCTEST the estimate was ~24.7M Sol/s at block 900,000 and ~4.75M Sol/s at block 1,356,297 (v1.3.0)
 
 **Tested On**
-- VRSCTEST block height: 926961
-- Verus version: v1.2.14-2
+- VRSCTEST block height: 1356297
+- Verus version: v1.3.0
 
 ---
 
@@ -612,7 +619,7 @@ curl --user rpcuser:rpcpassword \
 **Common Errors**
 | Error | Cause | Solution |
 |-------|-------|---------|
-| Invalid or non-wallet transaction id | txid not in mempool or invalid | Provide a valid txid currently in the mempool |
+| txid must be hexadecimal string (not '...') | The txid argument is not a hex string | Provide the txid as a 64-character hex string |
 
 **Related Commands**
 - [`getmininginfo`](#getmininginfo) — check mempool size (`pooledtx`)
@@ -622,7 +629,7 @@ curl --user rpcuser:rpcpassword \
 - This only affects the local node's block construction — it doesn't broadcast any changes
 - The fee adjustment is virtual; the actual transaction fee is unchanged on-chain
 - Effects persist until the transaction is mined or leaves the mempool
-- Requires a valid txid in the mempool to test; documented from help output
+- The txid does not have to be in the mempool: the daemon stores the delta for any well-formed txid hash. Documented from help output and source (`src/rpc/mining.cpp:558-584`, `src/txmempool.cpp:1148`); not run on the shared daemon
 
 **Tested On**
 - VRSCTEST block height: 926961
@@ -679,7 +686,7 @@ curl --user rpcuser:rpcpassword \
 **Common Errors**
 | Error | Cause | Solution |
 |-------|-------|---------|
-| Invalid address | Destination address is not valid | Use valid R-addresses or VerusIDs |
+| Invalid destination or zero weight specified in miningdistribution array | An address is not valid, or a weight is zero | Use valid R-addresses or VerusIDs with non-zero weights |
 | Exception on invalid JSON | Malformed JSON input | Ensure proper JSON formatting with quotes |
 
 **Related Commands**
@@ -691,7 +698,7 @@ curl --user rpcuser:rpcpassword \
 - Values are relative weights, not percentages — `{"a":1, "b":1}` is equivalent to `{"a":0.5, "b":0.5}`
 - The distribution applies to all future blocks mined by this node
 - Use `getminingdistribution` to verify the setting was applied
-- Pass an empty object or call without parameters to clear the distribution
+- The command requires exactly one argument. An empty object `{}` is accepted but changes nothing (it does not clear an existing distribution); calling it with no argument returns the help text as an error
 
 **Tested On**
 - VRSCTEST block height: 926961
@@ -731,7 +738,7 @@ Returns a string indicating the result:
 | `"duplicate-invalid"` | Node has the block but it is invalid |
 | `"duplicate-inconclusive"` | Node has the block but hasn't validated it |
 | `"inconclusive"` | Node hasn't validated; may not be on best chain |
-| `"rejected"` | Block was rejected as invalid |
+| `"rejected"` | Block was rejected as invalid (when the daemon has a specific reject reason, that reason string is returned instead) |
 | *(empty/null)* | Block accepted successfully |
 
 **Examples**
