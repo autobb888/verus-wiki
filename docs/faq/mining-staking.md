@@ -2,7 +2,7 @@
 label: Mining & Staking
 icon: cpu
 order: 70
-description: "Frequently asked questions about Verus mining and staking — VerusHash 2.2, CPU mining, staking requirements, and rewards."
+description: "Frequently asked questions about Verus mining and staking — VerusHash 2.3, CPU mining, staking requirements, and rewards."
 ---
 
 # Mining and Staking FAQ
@@ -13,7 +13,7 @@ Common questions about mining and staking on Verus.
 
 ## How do I mine Verus?
 
-**Run `verus setgenerate true <threads>` on your Verus node. Verus uses VerusHash 2.2, a CPU-optimized algorithm — no GPU or ASIC needed.**
+**Run `verus setgenerate true <threads>` on your Verus node. Verus uses VerusHash 2.3 (VerusHash 2.2 before 2026-12-04), a CPU-optimized algorithm — no GPU or ASIC needed.**
 
 Quick start:
 ```bash
@@ -35,7 +35,7 @@ Learn more: [How to Mine VRSC](/how-to/mine-vrsc/) | [Mining and Staking Concept
 
 ## What is VerusHash?
 
-**VerusHash 2.2 is Verus's custom mining algorithm, designed to keep CPU mining competitive against specialized hardware (FPGAs and GPUs).**
+**VerusHash 2.3 is Verus's custom mining algorithm, designed to keep CPU mining competitive against specialized hardware (FPGAs and GPUs).**
 
 Key properties:
 - Uses AES and AVX instructions that map well to modern CPUs
@@ -56,7 +56,7 @@ This matters because CPU accessibility supports decentralization — anyone with
 # Enable staking (0 threads = staking only, no mining)
 verus setgenerate true 0
 
-# Or mine and stake simultaneously
+# Or mine and stake simultaneously: with staking already on, add mining threads
 verus setgenerate true 4
 ```
 
@@ -74,16 +74,16 @@ Learn more: [How to Stake VRSC](/how-to/stake-vrsc/)
 
 ## What are the mining/staking rewards?
 
-**The block reward is 3 VRSC per block on mainnet (era 9, starting at block 3,381,840), plus the transaction fee pool. On testnet (VRSCTEST), the block reward is 6 VRSCTEST. Rewards halve approximately every 2 years (~1,051,920 blocks). Half of blocks go to miners, half to stakers.**
+**The block reward is 3 VRSC per block on mainnet (since block 3,381,840), plus the transaction fee pool. On testnet (VRSCTEST), the block reward is also 3 VRSCTEST (since block 1,051,924). Rewards halve approximately every 2 years (1,051,920 blocks on mainnet). Half of blocks go to miners, half to stakers.**
 
 | Fact | Value |
 |------|-------|
-| Current block reward | 3 VRSC (mainnet) / 6 VRSCTEST (testnet) |
+| Current block reward | 3 VRSC (mainnet) / 3 VRSCTEST (testnet) |
 | Fee pool | Yes — transaction fees included in block reward |
 | Block time | ~60 seconds |
 | PoW/PoS split | ~50/50 |
 | Halving schedule | Approximately every 2 years (~1,051,920 blocks) |
-| Next halving | ~August 2026 |
+| Next halving | Mainnet block 4,433,760 (reward becomes 1.5 VRSC), about February 2027 at 60-second blocks |
 | Max supply | 83,540,184 VRSC |
 
 Miners earn the full block reward plus transaction fees for PoW blocks they find. Stakers earn the full block reward plus transaction fees for PoS blocks they validate. There is no developer tax or foundation cut.
@@ -98,9 +98,9 @@ Hardware comparison:
 - **CPUs**: Primary mining hardware (best cost-performance)
 - **FPGAs**: Can mine, equalized to ~2x CPU efficiency
 - **GPUs**: Can mine (ccminer), generally less efficient than CPUs
-- **ASICs**: Don't exist for VerusHash 2.2
+- **ASICs**: Don't exist for VerusHash
 
-This is by design. VerusHash 2.2 was specifically engineered so that CPUs remain competitive, preventing the mining centralization seen in Bitcoin (where only large ASIC farms can compete).
+This is by design. VerusHash was specifically engineered so that CPUs remain competitive, preventing the mining centralization seen in Bitcoin (where only large ASIC farms can compete).
 
 ---
 
@@ -125,9 +125,12 @@ Learn more: [Mining and Staking Concepts](/concepts/mining-and-staking/)
 
 ## Can I mine and stake at the same time?
 
-**Yes. Set mining threads greater than 0 and the daemon will both mine (PoW) and stake (PoS) simultaneously.**
+**Yes. Staking and mining are separate switches: `setgenerate true 0` turns staking on, and `setgenerate true <threads>` then adds mining threads while staking stays on. The daemon will both mine (PoW) and stake (PoS) simultaneously.**
 
 ```bash
+# Turn staking on (or start the daemon with -mint=1)
+verus setgenerate true 0
+
 # Mine with 4 threads AND stake
 verus setgenerate true 4
 ```

@@ -27,6 +27,8 @@ On Ethereum, DeFi runs in smart contracts — separate programs deployed on the 
 
 This doesn't mean Verus is "better" for all use cases — you can't write arbitrary DeFi logic. But for the features it provides (AMM, token launch, conversions), the protocol-level approach eliminates entire categories of risk.
 
+> **Status (as of v1.3.0, December 2026):** DeFi on Verus is not fully re-enabled after the Ethereum bridge exploit of 2026-05-17. Verus v1.3.0 (published 2026-12-02) is the mandatory security release that prepares for re-enabling it; a second cleanup window runs 2026-12-04 to 2026-12-18, and the release notes say one more release may follow before DeFi is fully re-enabled. The mechanisms described on this page are unchanged, but check the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0) before relying on conversions, baskets or the bridge. On mainnet, `estimateconversion` still returns estimates for `Bridge.vETH`.
+
 Learn more: [Basket Currencies and DeFi](/concepts/basket-currencies-defi/) | [Currencies and Tokens](/concepts/currencies-and-tokens/)
 
 ---
@@ -83,7 +85,7 @@ You can estimate the conversion first:
 verus estimateconversion '{"currency":"VRSC","convertto":"Bridge.vETH","amount":100}'
 ```
 
-The conversion fee is typically 0.025% (set at currency launch). There's no slippage in the traditional sense — the price is determined by reserve ratios after all conversions in the block are applied.
+The conversion fee is 0.025%, a fixed protocol constant rather than a per-currency setting. There's no slippage in the traditional sense — the price is determined by reserve ratios after all conversions in the block are applied.
 
 Learn more: [How to Convert Currencies](/how-to/convert-currencies/)
 
@@ -100,7 +102,7 @@ verus -chain=vrsctest definecurrency '{"name":"MyToken","options":32,"preallocat
 
 Basket currency (with reserves):
 ```bash
-verus definecurrency '{"name":"MyBasket","currencies":["VRSC","Bridge.vETH"],"initialcontributions":[1000,5],"conversions":[1,1]}'
+verus definecurrency '{"name":"MyBasket","options":33,"currencies":["VRSC","Bridge.vETH"],"initialcontributions":[1000,5],"conversions":[1,1],"initialsupply":1000}'
 ```
 
 The token exists as a first-class protocol object — it can be sent, received, converted, and traded on the marketplace immediately.
@@ -119,5 +121,7 @@ What you can do:
 - Send ETH and ERC-20 tokens from Ethereum to Verus
 - Send VRSC and Verus currencies from Verus to Ethereum
 - Use ETH and ERC-20 tokens in Verus DeFi (basket currencies)
+
+> **Status (as of v1.3.0, December 2026):** Following the Ethereum bridge exploit of 2026-05-17, the above is not fully available right now. The bridge contract upgrade has not been voted yet: v1.3.0 does not include the hash needed to vote, and an announcement or a minor release will follow. Max reserve currencies per basket is 20 in v1.3.0 (previously 10), for new currency definitions after the cleanup window closes. See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0).
 
 Learn more: [How to Bridge from Ethereum](/how-to/bridge-from-ethereum/) | [Bridge and Cross-Chain](/concepts/bridge-and-crosschain/)

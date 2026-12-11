@@ -20,10 +20,12 @@ Verus (VRSC) launched in May 2018 as a fair launch with no ICO, no premine, and 
 Key capabilities:
 - **VerusID**: Human-readable, revocable, recoverable on-chain identity
 - **Basket currencies**: Protocol-level AMM with MEV resistance
-- **50/50 hybrid mining/staking**: CPU-mineable with VerusHash 2.2
+- **50/50 hybrid mining/staking**: CPU-mineable with VerusHash 2.3
 - **Sapling privacy**: Full zero-knowledge shielded transactions
 - **PBaaS**: Launch independent, interoperable blockchains
 - **Ethereum bridge**: Trustless, decentralized bridge to Ethereum
+
+> **Status (as of v1.3.0, December 2026):** After an Ethereum bridge exploit on 2026-05-17, DeFi (basket conversions, liquidity pools) and the Ethereum bridge are not fully re-enabled. Verus v1.3.0, a mandatory security release published 2026-12-02, prepares for re-enabling them, and the Ethereum bridge contract upgrade has not been voted yet. See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0). Since 2026-12-04 19:00 UTC, blocks must use the new VerusHash 2.3 algorithm (VerusHash 2.2 before).
 
 Learn more: [Key Concepts](/getting-started/key-concepts/) | [The Hidden Power of Verus](/introduction/the-hidden-power-of-verus/)
 
@@ -41,7 +43,7 @@ Learn more: [Key Concepts](/getting-started/key-concepts/) | [The Hidden Power o
 | Privacy | Sapling zk-SNARKs | No native privacy |
 | Fees | ~0.0001 VRSC | Variable gas fees |
 | Smart contracts | No (not needed) | Yes (EVM/Solidity) |
-| Mining | CPU (VerusHash 2.2) | N/A (Proof of Stake) |
+| Mining | CPU (VerusHash 2.3) | N/A (Proof of Stake) |
 | Token launch | CLI command, no code | Requires Solidity contract |
 
 The trade-off: Ethereum has a much larger ecosystem and supports arbitrary programmable logic. Verus's features are powerful but fixed — you can't write custom smart contract logic, because the protocol provides the most-needed features natively.
@@ -59,12 +61,12 @@ The Zcash heritage gives Verus its Sapling zero-knowledge proof system for priva
 - An entirely new identity system (VerusID)
 - Protocol-level DeFi (basket currencies and AMM)
 - PBaaS multi-chain architecture
-- VerusHash 2.2 mining algorithm
+- VerusHash 2.3 mining algorithm
 - A native marketplace with atomic swaps
 - VDXF structured data standard
 - On-chain file storage
 - A trustless Ethereum bridge
-- 201 CLI commands (vs ~80 in base Zcash)
+- 200 CLI commands (vs ~80 in base Zcash)
 
 The relationship is similar to how Android started from Linux — the foundation is there, but the end product is a different system entirely.
 
@@ -87,7 +89,7 @@ The project launched in 2018 with a fair launch model: no ICO, no premine, no in
 
 Key decentralization properties:
 - **Fair launch**: No premine or insider allocation
-- **CPU mining**: VerusHash 2.2 keeps mining accessible to regular hardware
+- **CPU mining**: VerusHash 2.3 keeps mining accessible to regular hardware
 - **No smart contract admin**: Protocol features have no "owner" who can change rules
 - **No dev tax**: Community-funded development
 - **Hybrid consensus**: Both miners and stakers secure the network

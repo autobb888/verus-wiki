@@ -48,7 +48,7 @@ verus -testnet z_getpaymentdisclosure "96f12882450429324d5f3b48630e3168220e49ab7
 
 | Error | Cause |
 |-------|-------|
-| `z_getpaymentdisclosure is disabled` | Feature not enabled at startup |
+| `Error: payment disclosure is disabled.` (code -4) | Feature not enabled at startup |
 
 **Related Commands**
 
@@ -66,7 +66,7 @@ verus -testnet z_getpaymentdisclosure "96f12882450429324d5f3b48630e3168220e49ab7
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2 (documented from help only; feature disabled)
+- **VRSCTEST** — Version: v1.3.0 (run on a daemon without the flags: both commands return error -4 `Error: payment disclosure is disabled.`)
 
 ---
 
@@ -104,7 +104,7 @@ verus -testnet z_validatepaymentdisclosure "zpd:706462ff004c561a0447ba2ec51184e6
 
 | Error | Cause |
 |-------|-------|
-| `z_validatepaymentdisclosure is disabled` | Feature not enabled at startup |
+| `Error: payment disclosure is disabled.` (code -4) | Feature not enabled at startup |
 
 **Related Commands**
 
@@ -122,4 +122,4 @@ verus -testnet z_validatepaymentdisclosure "zpd:706462ff004c561a0447ba2ec51184e6
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2 (documented from help only; feature disabled)
+- **VRSCTEST** — Version: v1.3.0 (run on a daemon without the flags: both commands return error -4 `Error: payment disclosure is disabled.`)

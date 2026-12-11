@@ -47,8 +47,8 @@ getvdxfid "vdxfuri" ({"vdxfkey":"i-address", "uint256":"hexstr", "indexnum":0})
 | Field         | Type   | Description |
 |---------------|--------|-------------|
 | vdxfid        | string | i-address of the VDXF key |
-| indexid       | string | x-address (index form) |
-| hash160result | string | 20-byte hash in hex |
+| indexid       | string | x-address (index form). Omitted when the input is itself an identity i-address |
+| hash160result | string | 20-byte hash in hex. This is the hash160 inside `vdxfid` and `indexid` with its bytes in reverse order |
 | qualifiedname | object | Separated name and namespace (field may appear as `"namespace"` or `"parentid"` depending on context) |
 | bounddata     | object | Returned if additional data was bound |
 
@@ -92,7 +92,9 @@ verus -testnet getvdxfid "vrsc::system.currency.export"
 
 | Error | Cause |
 |-------|-------|
-| `Invalid parameters` | Missing or malformed URI string |
+| `No message to hash` (code -8) | Empty URI string |
+| `Cannot specify index without hash value` (code -8) | `indexnum` given with `vdxfkey` but no `uint256` |
+| Help text printed (code -1) | No argument given |
 
 **Related Commands**
 
@@ -101,11 +103,11 @@ verus -testnet getvdxfid "vrsc::system.currency.export"
 **Notes**
 
 - VDXF provides a decentralized, collision-resistant namespace for data keys.
-- The `namespace` in the result (e.g., `i5w5MuNik5NtLcYmNzcvaoixooEebB6MGV`) represents the VRSC root namespace.
+- The `namespace` in the result (e.g., `i5w5MuNik5NtLcYmNzcvaoixooEebB6MGV`) represents the VRSC root namespace for a `vrsc::` URI. A URI with no `name::` prefix gets the current chain's id as its namespace (on VRSCTEST, `iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq`), and `name.VRSCTEST::key` uses that identity's i-address.
 - URIs follow the format `namespace::category.subcategory.name`.
 - The `vdxfid` (i-address) is the canonical identifier used in VerusID content maps and other VDXF data structures.
 - Optional binding parameters (`vdxfkey`, `uint256`, `indexnum`) create compound keys by hashing additional data with the base key.
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Version: v1.3.0
