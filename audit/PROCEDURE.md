@@ -82,7 +82,7 @@ against the help text now. Pass B will run it later.
    ```
 
    - `verdict`: `confirmed` (page was right), `fixed` (page was wrong; you changed it; say what changed in `claim` or `reason`), `flagged` (could not be settled; page unchanged; say why in `reason`), `norun`, `pending-fixture`.
-   - `norun` reasons, exactly one of: `wildcard-rule`, `never-list`, `needs-idindex`, `needs-other-chain`, `mainnet-write`, `daemon-startup`, `gui-or-mobile`, `illustrative` (pseudo-code or a deliberately broken example), `defi-disabled` (see below).
+   - `norun` reasons, exactly one of: `wildcard-rule`, `never-list`, `needs-idindex`, `needs-other-chain`, `mainnet-write`, `daemon-startup`, `gui-or-mobile`, `illustrative` (pseudo-code or a deliberately broken example), `defi-disabled` (see below), `unknown-command` (the command is not in v1.3.0; cite the E-id of `help <command>` answering "unknown command").
    - `evidence` entries are exactly one of: `E000123`, `help/<cmd>.txt`, `facts.md`, `release-notes/<file>`, `src/<path>:<line>` (path relative to `audit/.cache/VerusCoin/`), `repo/<path>:<line>` (a file in this wiki repository, for claims about the wiki's own API or build).
    - A `confirmed` or `fixed` **example** must cite the `E…` id of the wrapper call that ran that command.
    - `excerpt`: at most 40 lines; trim long output with `…`. Field names only for wallet-wide commands.

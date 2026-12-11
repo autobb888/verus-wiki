@@ -35,6 +35,7 @@ coinsupply <height>
   "coin": "VRSC",         // (string) The currency symbol of the native coin
   "height": 420,           // (integer) The height of this coin supply data
   "supply": "777.0",      // (float) The transparent coin supply
+  "immature": "0.0",      // (float) Coins in immature (not yet spendable) coinbase outputs; returned by the daemon, not in the help text
   "zfunds": "0.777",      // (float) The shielded coin supply (in zaddrs)
   "total": "777.777"      // (float) The total coin supply (supply + zfunds)
 }
@@ -66,7 +67,7 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 | Error | Cause |
 |-------|-------|
-| Block height out of range | Height exceeds current chain tip |
+| `{"error": "invalid height"}` | Height is 0 or exceeds the current chain tip. Returned as a normal result object, not an RPC error |
 
 > **Note:** Querying `coinsupply` at the current height on a large chain can be slow as it iterates blocks.
 
@@ -79,7 +80,7 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 - When called without a height parameter, uses the current chain tip
 - The `total` field equals `supply` + `zfunds`
-- Can be slow on chains with many blocks as it scans the full UTXO set
+- Can be slow on chains with many blocks: it loads and walks every block from height 1 up to the requested height (not the UTXO set)
 
 **Tested On**
 
@@ -120,7 +121,7 @@ verus getbestblockhash
 
 **Testnet output:**
 ```
-0000000107058c677dbae2fa57cfde4f2ffc7dd82d157f208bcdd4d33f800741
+9a15c13851aa759bf94b88f23545390cba93a8c25d67e9fcc8e3aa9423fffd86
 ```
 
 **RPC (curl)**
@@ -153,7 +154,7 @@ None typical — this is a simple read-only query.
 
 **Tested On**
 
-- **VRSCTEST** testnet, block 926992, Verus v1.2.14-2
+- **VRSCTEST** testnet, block 1356302, Verus v1.3.0
 
 ---
 
@@ -223,7 +224,9 @@ verus getblock 1000
 {
   "hash": "a35c8b82c49e55117328385515dc68b5468306ba11997bea89b7069e267b7ab0",
   "validationtype": "stake",
-  "confirmations": 925997,
+  "postarget": "0000000000000f480e0000000000000000000000000000000000000000000000",
+  ...
+  "confirmations": 1355299,
   "size": 3988,
   "height": 1000,
   "version": 65540,
@@ -234,13 +237,23 @@ verus getblock 1000
     "db63760e392d230939622994599b94066e5a914e2aad327c4d5de4678ad362e1"
   ],
   "time": 1713100429,
+  "nonce": "a4271e960078274fb05c0a9758e692abb59ed2894c6c3fea52834bf21a0f480e",
+  "solution": "07000000...",
   "bits": "1d01681a",
   "difficulty": 179608081.3173367,
+  "chainwork": "000000000000000000000000000000000000000000000000000001078358c89c",
+  "chainstake": "00000000000000000000000000000000000000000000000010fbbeb726c26d05",
+  "anchor": "59d2cde5e65c1414c32ba54f0fe4bdb3d67618125286e6a191317917c812c6d7",
   "blocktype": "minted",
+  "valuePools": [ ... ],
   "previousblockhash": "0000000042c11594856f338aac51f5b9199c3fb9a684506f00c53df29338b152",
-  "nextblockhash": "00000000f014cd16d8b3746e277e96357910e4544281d7f5517b1d5ccf757830"
+  "nextblockhash": "00000000f014cd16d8b3746e277e96357910e4544281d7f5517b1d5ccf757830",
+  "proofroot": { "version": 1, "type": 1, "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq", "height": 1000, ... },
+  "prevmmrroot": "0e01c2770c7578edd1c0a3e476395756f3fd9f271970082417a9fa479c00be0c"
 }
 ```
+
+Beyond the fields in the help text, the daemon also returns `validationtype`, the `pos*` fields (staked blocks only), `solution`, `chainwork`, `chainstake`, `anchor`, `blocktype`, `valuePools`, `proofroot` and `prevmmrroot`.
 
 ```bash
 ## By hash
@@ -270,8 +283,8 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 | Error | Cause |
 |-------|-------|
-| Block not found | Invalid hash or height beyond chain tip |
-| Block height out of range | Negative or too-large height value |
+| Block not found | Hash is not a known block |
+| Block height out of range | Negative height, or height above the chain tip |
 
 **Related Commands**
 
@@ -287,7 +300,7 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 **Tested On**
 
-- **VRSCTEST** testnet, block ~926992, Verus v1.2.14-2
+- **VRSCTEST** testnet, block ~1356302, Verus v1.3.0
 - Live tested with block 1000 (staked block)
 
 ---
@@ -321,6 +334,7 @@ None.
   "difficulty": 72291476.38,          // (numeric) current difficulty
   "verificationprogress": 0.999,      // (numeric) verification progress [0..1]
   "chainwork": "xxxx",               // (string) total chain work (hex)
+  "chainstake": "xxxx",              // (string) total chain stake (hex); returned by the daemon, not in the help text
   "size_on_disk": 12345678,          // (numeric) estimated block data size on disk
   "commitments": 123456,             // (numeric) number of note commitments in the commitment tree
   "softforks": [                      // (array) softfork status
@@ -372,22 +386,24 @@ verus getblockchaininfo
   "chain": "test",
   "name": "VRSCTEST",
   "chainid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
-  "blocks": 926996,
-  "headers": 926996,
-  "bestblockhash": "00000003a59f522a082e4c34f921c2e5ef44ebe8db410b1d6484787e271df2a2",
-  "difficulty": 53500896.94362766,
+  "blocks": 1356298,
+  "headers": 1356298,
+  "bestblockhash": "00000001ca4cb5401ffb1d85a45d5e2e26a8e0c5bcf520601eeb3d63fa0a6a98",
+  "difficulty": 16727519.64163435,
   "verificationprogress": 1,
-  "chainwork": "00000000000000000000000000000000000000000000000000070a060d324f5b",
+  "chainwork": "000000000000000000000000000000000000000000000000000be5525a9c6d02",
+  "chainstake": "0000000000000000000000000000000000000000000000ae5dca227bfa9353df",
   "pruned": false,
-  "size_on_disk": 4206361361,
+  "size_on_disk": 6740549447,
+  "commitments": 0,
   "valuePools": [
-    { "id": "sprout", "chainValue": 0.00000000 },
-    { "id": "sapling", "chainValue": 3880.68540983 }
+    { "id": "sprout", "monitored": true, "chainValue": 0.00000000, "chainValueZat": 0 },
+    { "id": "sapling", "monitored": true, "chainValue": 17637.97744983, "chainValueZat": 1763797744983 }
   ],
   "softforks": [
-    { "id": "bip34", "version": 2, "enforce": { "status": true } },
-    { "id": "bip66", "version": 3, "enforce": { "status": true } },
-    { "id": "bip65", "version": 4, "enforce": { "status": true } }
+    { "id": "bip34", "version": 2, "enforce": { "status": true, "found": 4000, "required": 750, "window": 4000 }, "reject": { ... } },
+    { "id": "bip66", "version": 3, "enforce": { "status": true, "found": 4000, "required": 750, "window": 4000 }, "reject": { ... } },
+    { "id": "bip65", "version": 4, "enforce": { "status": true, "found": 4000, "required": 750, "window": 4000 }, "reject": { ... } }
   ],
   "upgrades": {
     "5ba81b19": { "name": "Overwinter", "activationheight": 1, "status": "active" },
@@ -431,7 +447,7 @@ None typical — read-only query.
 
 **Tested On**
 
-- **VRSCTEST** testnet, block 926992, Verus v1.2.14-2
+- **VRSCTEST** testnet, block 1356298, Verus v1.3.0
 
 ---
 
@@ -467,7 +483,7 @@ verus getblockcount
 
 **Testnet output:**
 ```
-926992
+1356302
 ```
 
 **RPC (curl)**
@@ -500,7 +516,7 @@ None typical.
 
 **Tested On**
 
-- **VRSCTEST** testnet, block 926992, Verus v1.2.14-2
+- **VRSCTEST** testnet, block 1356302, Verus v1.3.0
 
 ---
 
@@ -584,8 +600,10 @@ insightexplorer=1
 **Basic Usage**
 
 ```bash
-verus getblockdeltas "00227e566682aebd6a7a5b772c96d7a999cadaebeaf1ce96f4191a3aad58b00b"
+verus getblockdeltas '"00227e566682aebd6a7a5b772c96d7a999cadaebeaf1ce96f4191a3aad58b00b"'
 ```
+
+The CLI parses this argument as JSON, so the hash must keep its double quotes (hence the extra single quotes). Without them the CLI fails with `Error JSON:<hash>` before the command runs.
 
 **RPC (curl)**
 
@@ -689,7 +707,7 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 **Tested On**
 
-- **VRSCTEST** testnet, block 926992, Verus v1.2.14-2
+- **VRSCTEST** testnet, block 1356302, Verus v1.3.0
 
 ---
 
@@ -719,6 +737,10 @@ getblockhashes high low ( options )
 |--------------|---------|----------------------------------------------|
 | noOrphans    | boolean | Only include blocks on the main chain        |
 | logicalTimes | boolean | Include logical timestamps with hashes       |
+
+**Prerequisites**
+
+This command needs the daemon to run with `-timestampindex` (default off). Without it, every call fails with `No information available for block hashes`.
 
 **Result**
 
@@ -769,7 +791,7 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 | Error | Cause |
 |-------|-------|
 | Invalid timestamps | `high` must be greater than `low` |
-| No blocks found | No blocks exist in the given time range |
+| `No information available for block hashes` | The daemon was not started with `-timestampindex`, or the lookup failed |
 
 **Related Commands**
 
@@ -845,15 +867,24 @@ verus getblockheader "a35c8b82c49e55117328385515dc68b5468306ba11997bea89b7069e26
 ```json
 {
   "hash": "a35c8b82c49e55117328385515dc68b5468306ba11997bea89b7069e267b7ab0",
+  "calchash": "a35c8b82c49e55117328385515dc68b5468306ba11997bea89b7069e267b7ab0",
   "validationtype": "stake",
-  "confirmations": 925997,
+  "postarget": "0000000000000f480e0000000000000000000000000000000000000000000000",
+  "rawposhashbh": "00028eac78741333ad97c6267d00fdcbd60bc21c3cf7d51a4594ceda87847f15",
+  "confirmations": 1355299,
   "height": 1000,
   "version": 65540,
   "merkleroot": "ee99aaccd5d98bcc5ce537294bb006e8d947b583fc6e2d0b3b3998ae9e4cd7d0",
   "finalsaplingroot": "3e49b5f954aa9d3545bc6c37744661eea48d7c34e3000d82b7f0010c30f4c2fb",
   "time": 1713100429,
+  "nonce": "a4271e960078274fb05c0a9758e692abb59ed2894c6c3fea52834bf21a0f480e",
+  "solution": "07000000...",
   "bits": "1d01681a",
   "difficulty": 179608081.3173367,
+  "chainwork": "000000000000000000000000000000000000000000000000000001078358c89c",
+  "chainstake": "00000000000000000000000000000000000000000000000010fbbeb726c26d05",
+  "previousstateroot": "0e01c2770c7578edd1c0a3e476395756f3fd9f271970082417a9fa479c00be0c",
+  "blockmmrroot": "1be5cb840cb6a36194ae3ac39d389ca6f634694dcd1792a318ca6cb798261bf5",
   "previousblockhash": "0000000042c11594856f338aac51f5b9199c3fb9a684506f00c53df29338b152",
   "nextblockhash": "00000000f014cd16d8b3746e277e96357910e4544281d7f5517b1d5ccf757830"
 }
@@ -894,10 +925,11 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 - Much lighter than `getblock` — no transaction data included
 - Unlike `getblock`, only accepts hash (not height) as input
 - `finalsaplingroot` is the Sapling note commitment tree root after this block
+- Beyond the fields in the help text, the daemon also returns `calchash`, `validationtype`, `postarget`, `rawposhashbh`, `solution`, `chainwork`, `chainstake`, `previousstateroot` and `blockmmrroot`
 
 **Tested On**
 
-- **VRSCTEST** testnet, block 926992, Verus v1.2.14-2
+- **VRSCTEST** testnet, block 1356302, Verus v1.3.0
 
 ---
 
@@ -958,23 +990,24 @@ verus getchaintips
 ```json
 [
   {
-    "height": 926996,
-    "hash": "00000003a59f522a082e4c34f921c2e5ef44ebe8db410b1d6484787e271df2a2",
+    "height": 1356298,
+    "hash": "00000001ca4cb5401ffb1d85a45d5e2e26a8e0c5bcf520601eeb3d63fa0a6a98",
     "branchlen": 0,
     "status": "active"
   },
   {
-    "height": 926989,
-    "hash": "6bd5bca95c134bbd8c021f5eb07c08dcb9ec21cf0f15ca675c4edfdaa371ff31",
+    "height": 1356270,
+    "hash": "00000009e297ea61b9f6ecbe2470b3ad83628b2e5028c61acd4c68d1654cc308",
     "branchlen": 1,
     "status": "valid-fork"
   },
   {
-    "height": 926962,
-    "hash": "000000027c1dc37b3f085c564ae1e58e7e72840cda64171b17abecec40020d6e",
+    "height": 1356120,
+    "hash": "000000078ff8e69fb378f467724c1d8c9a70387cd3b533b426180867f3b26a18",
     "branchlen": 1,
     "status": "headers-only"
-  }
+  },
+  ...
 ]
 ```
 
@@ -1005,10 +1038,11 @@ None typical.
 - The active tip always has `branchlen: 0` and `status: "active"`
 - Multiple tips indicate forks have been seen by the node
 - `valid-fork` branches were fully validated but have less work than the active chain
+- A long-running testnet node can know hundreds of tips (524 on the audit node, mostly `valid-fork` and `headers-only`), so the output can be large
 
 **Tested On**
 
-- **VRSCTEST** testnet, block 926992, Verus v1.2.14-2
+- **VRSCTEST** testnet, block 1356298, Verus v1.3.0
 
 ---
 
@@ -1056,19 +1090,21 @@ verus getchaintxstats
 **Testnet output:**
 ```json
 {
-  "time": 1770450217,
-  "txcount": 2275130,
-  "window_final_block_hash": "00000003a59f522a082e4c34f921c2e5ef44ebe8db410b1d6484787e271df2a2",
+  "time": 1797008285,
+  "txcount": 3857044,
+  "window_final_block_hash": "00000001ca4cb5401ffb1d85a45d5e2e26a8e0c5bcf520601eeb3d63fa0a6a98",
   "window_block_count": 43200,
-  "window_tx_count": 99691,
-  "window_interval": 2674964,
-  "txrate": 0.03726816510427804
+  "window_tx_count": 66298,
+  "window_interval": 2676814,
+  "txrate": 0.02476750345746847
 }
 ```
 
 ```bash
 verus getchaintxstats 2016
 ```
+
+The CLI has no argument conversion for `getchaintxstats`, so `verus getchaintxstats 2016` sends `"2016"` as a string and fails with `JSON value is not an integer as expected`. Pass `nblocks` as a JSON number through the RPC form below.
 
 **RPC (curl)**
 
@@ -1087,8 +1123,9 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 | Error | Cause |
 |-------|-------|
-| Invalid block hash | Specified blockhash not found |
-| Block count out of range | nblocks larger than chain height |
+| Block not found | Specified blockhash not found |
+| Block is not in main chain | Specified blockhash is on a side branch |
+| Invalid block count: should be between 0 and the block's height - 1 | `nblocks` is negative, or not smaller than the height of the final block |
 
 **Related Commands**
 
@@ -1097,12 +1134,12 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 **Notes**
 
-- `window_tx_count`, `window_interval`, and `txrate` only returned when `window_block_count > 0`
-- Default window size depends on implementation; specify `nblocks` for consistent results
+- `window_tx_count` and `window_interval` are only returned when `window_block_count > 0`; `txrate` only when `window_interval > 0`
+- The default window is one month of blocks (43200 at a 60-second target); specify `nblocks` for a different window
 
 **Tested On**
 
-- **VRSCTEST** testnet, block 926992, Verus v1.2.14-2
+- **VRSCTEST** testnet, block 1356298, Verus v1.3.0
 
 ---
 
@@ -1138,7 +1175,7 @@ verus getdifficulty
 
 **Testnet output:**
 ```
-53500896.94362766
+16727519.64163435
 ```
 
 **RPC (curl)**
@@ -1167,11 +1204,11 @@ None typical.
 
 - Value is relative to the minimum difficulty (difficulty 1)
 - Changes based on Verus's difficulty adjustment algorithm
-- Verus uses VerusHash 2.2 for proof-of-work
+- Verus uses VerusHash 2.3 for proof-of-work (block solution version 9, active since 2026-12-04 19:00 UTC; VerusHash 2.2 was the previous version)
 
 **Tested On**
 
-- **VRSCTEST** testnet, block 926992, Verus v1.2.14-2
+- **VRSCTEST** testnet, block 1356298, Verus v1.3.0
 
 ---
 
@@ -1248,7 +1285,7 @@ None typical.
 
 **Tested On**
 
-- **VRSCTEST** testnet, block 926992, Verus v1.2.14-2
+- **VRSCTEST** testnet, block 1356302, Verus v1.3.0
 
 ---
 
@@ -1261,7 +1298,7 @@ Returns all transaction ids in the memory pool as a JSON array, with optional ve
 **Syntax**
 
 ```
-getrawmempool ( verbose ) '{"include":[],"exclude":[]}'
+getrawmempool ( verbose ) '{"include":[],"exclude":[], "expiresbefore":height, "expiresafter":height, "fulltxes":true | false}'
 ```
 
 **Parameters**
@@ -1269,7 +1306,7 @@ getrawmempool ( verbose ) '{"include":[],"exclude":[]}'
 | Parameter  | Type    | Required | Description                                           |
 |------------|---------|----------|-------------------------------------------------------|
 | verbose    | boolean | No       | true for detailed JSON, false for txid array (default) |
-| qualifiers | object  | No       | Filter by transaction type: `{"include":["type",...],"exclude":["type",...]}` |
+| qualifiers | object  | No       | Selective display: `include` / `exclude` arrays of transaction types, `expiresbefore` / `expiresafter` block heights, and `fulltxes` (boolean, return each transaction in full under a `fulltx` key) |
 
 **Result (verbose = false)**
 
@@ -1326,13 +1363,13 @@ None typical.
 
 **Notes**
 
-- The `qualifiers` parameter allows filtering by transaction type with `include`/`exclude` arrays
+- The `qualifiers` parameter allows filtering by transaction type with `include`/`exclude` arrays, by expiry height with `expiresbefore`/`expiresafter`, and returning full transactions with `fulltxes`
 - `depends` shows unconfirmed transactions that this tx relies on
 - Empty array `[]` when mempool has no pending transactions
 
 **Tested On**
 
-- **VRSCTEST** testnet, block 926992, Verus v1.2.14-2
+- **VRSCTEST** testnet, block 1356302, Verus v1.3.0
 
 ---
 
@@ -1362,7 +1399,8 @@ Passed as a single JSON object argument.
 ```json
 {
   "txid": "hash",    // (string) The spending transaction id
-  "index": n         // (number) The spending input index
+  "index": n,        // (number) The spending input index
+  "height": n        // (number) Height of the block containing the spending transaction; returned by the daemon, not in the help text
 }
 ```
 
@@ -1391,7 +1429,7 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 | Error | Cause |
 |-------|-------|
-| Unable to get spent info | Output is unspent or txid not found |
+| Unable to get spent info | Output is unspent, txid not found, or the daemon was not started with `-spentindex` |
 
 **Related Commands**
 
@@ -1401,13 +1439,13 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 **Notes**
 
 - Only works for spent outputs; use `gettxout` for unspent outputs
-- May require `-txindex` or `-spentindex` for full coverage
+- Requires the daemon to run with `-spentindex`; without it every call fails with `Unable to get spent info`
 - The input is a JSON object, not separate parameters
 
 **Tested On**
 
-- **VRSCTEST** testnet, block 926992, Verus v1.2.14-2
-- Help-only documentation
+- **VRSCTEST** testnet, block 1356302, Verus v1.3.0
+- Live tested with the spending transaction of a block 1000 stake input
 
 ---
 
@@ -1495,7 +1533,7 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 **Tested On**
 
-- **VRSCTEST** testnet, block 926992, Verus v1.2.14-2
+- **VRSCTEST** testnet, block 1356302, Verus v1.3.0
 
 ---
 
@@ -1550,8 +1588,9 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 | Error | Cause |
 |-------|-------|
-| Transaction not yet in block | Tx is in mempool but not confirmed |
-| Not all transactions found | Tx not in UTXO set and no blockhash specified |
+| Transaction not yet in block | No `blockhash` given and the transaction has no unspent output in the UTXO set (it may be unconfirmed, spent, or unknown; `-txindex` lets the daemon find it) |
+| (Not all) transactions not found in specified block | A txid is not in the block found for the first txid (or the block given by `blockhash`) |
+| Block not found | The `blockhash` argument is not a known block |
 
 **Related Commands**
 
@@ -1567,8 +1606,8 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 **Tested On**
 
-- **VRSCTEST** testnet, block 926992, Verus v1.2.14-2
-- Help-only documentation
+- **VRSCTEST** testnet, block 1356302, Verus v1.3.0
+- Live tested with the coinbase transaction of block 1000, with and without `blockhash`
 
 ---
 
@@ -1648,6 +1687,8 @@ None typical, but note this call may take significant time on large chains.
 ## minerids
 
 > **Category:** Blockchain | **Version:** v1.2.x+
+
+> **Not available in v1.3.0:** the v1.3.0 daemon has no `minerids` command (`help minerids` answers `unknown command: minerids`). The description and output below are from an earlier release and cannot be reproduced on v1.3.0.
 
 Returns miner IDs for a given block height.
 
@@ -1736,6 +1777,8 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 > **Category:** Blockchain | **Version:** v1.2.x+
 
+> **Not available in v1.3.0:** the v1.3.0 daemon has no `notaries` command (`help notaries` answers `unknown command: notaries`). The description and output below are from an earlier release and cannot be reproduced on v1.3.0.
+
 Returns notary information for a given block height and timestamp.
 
 **Syntax**
@@ -1821,7 +1864,7 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 > **Category:** Blockchain | **Version:** v1.2.x+
 
-Processes upgrade data for network upgrades. Used internally for managing protocol upgrades.
+Builds an upgrade descriptor from the given fields and returns it with its serialized hex form. In the v1.3.0 source the command only parses and re-encodes the descriptor; it does not submit anything to the network.
 
 **Syntax**
 
@@ -1836,7 +1879,7 @@ processupgradedata {upgradedata}
 | upgradeid              | string | Yes      | The VDXF key identifier                     |
 | minimumdaemonversion   | string | Yes      | Minimum daemon version required for upgrade   |
 | activationheight       | number | Yes      | Block height to activate the upgrade          |
-| activationtime         | number | Yes      | Epoch time to activate (upgrade-dependent)    |
+| activationtargettime   | number | Yes      | Epoch time to activate (upgrade-dependent). The help text calls this field `activationtime`, but the daemon reads `activationtargettime` |
 
 Passed as a single JSON object.
 
@@ -1844,23 +1887,30 @@ Passed as a single JSON object.
 
 ```json
 {
-  "txid": "hash",    // (string) The transaction id
-  "index": n         // (number) The spending input index
+  "version": n,                      // (numeric) descriptor version
+  "upgradeid": "i-address",          // (string) the upgrade's VDXF key id, as an i-address
+  "minimumdaemonversion": n,         // (numeric) minimum daemon version, encoded as a number
+  "minimumdaemonversionstr": "x.y",  // (string) the same version as text
+  "activationheight": n,             // (numeric) block height to activate
+  "activationtargettime": n,         // (numeric) epoch time to activate
+  "hex": "hex"                       // (string) serialized descriptor
 }
 ```
+
+The help text for this command lists a `txid`/`index` result copied from `getspentinfo`; that does not match the source.
 
 **Examples**
 
 **Basic Usage**
 
 ```bash
-verus processupgradedata '{"upgradeid": "vdxf-key", "minimumdaemonversion": "1.2.0", "activationheight": 100000, "activationtime": 1700000000}'
+verus processupgradedata '{"upgradeid": "vdxf-key", "minimumdaemonversion": "1.2.0", "activationheight": 100000, "activationtargettime": 1700000000}'
 ```
 
 **RPC (curl)**
 
 ```bash
-curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "processupgradedata", "params": [{"upgradeid": "vdxf-key", "minimumdaemonversion": "1.2.0", "activationheight": 100000, "activationtime": 1700000000}]}' \
+curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "processupgradedata", "params": [{"upgradeid": "vdxf-key", "minimumdaemonversion": "1.2.0", "activationheight": 100000, "activationtargettime": 1700000000}]}' \
   -H 'content-type: text/plain;' http://127.0.0.1:27486/
 ```
 
@@ -1884,7 +1934,7 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 - ⚠️ **Advanced/internal command** — used for protocol upgrade management
 - Uses VDXF (Verus Data eXchange Format) key identifiers
 - Do not use in production without understanding the upgrade process
-- The `activationtime` behavior depends on the specific upgrade type
+- The `activationtargettime` behavior depends on the specific upgrade type
 
 **Tested On**
 
@@ -1962,7 +2012,7 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 **Notes**
 
 - Higher `checklevel` values are more thorough but slower
-- Default checks the last 288 blocks (~1 day at 1 min blocks)
+- Default checks the last 288 blocks (~4.8 hours at 60-second blocks)
 - Set `numblocks` to 0 to verify the entire chain (very slow)
 - Level 0: Read blocks from disk
 - Level 1: Verify block validity
@@ -2025,6 +2075,7 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 | Error | Cause |
 |-------|-------|
+| `proof must be hexadecimal string` | The argument is not hex (for example the placeholder `hexproofdata...`) |
 | Empty array returned | Proof is invalid |
 | RPC error | Block referenced by proof is not in the best chain |
 
@@ -2040,8 +2091,8 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 **Tested On**
 
-- **VRSCTEST** testnet, block 926992, Verus v1.2.14-2
-- Help-only documentation
+- **VRSCTEST** testnet, block 1356302, Verus v1.3.0
+- Live tested by verifying a proof produced by `gettxoutproof`
 
 ---
 
@@ -2140,7 +2191,8 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 | Error | Cause |
 |-------|-------|
-| Block not found | Invalid hash or height beyond chain tip |
+| Block not found | Hash is not a known block |
+| Block height out of range | Height above the chain tip |
 
 **Related Commands**
 
@@ -2156,5 +2208,5 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 **Tested On**
 
-- **VRSCTEST** testnet, block 926992, Verus v1.2.14-2
-- Live tested with height 1000
+- **VRSCTEST** testnet, block 1356302, Verus v1.3.0
+- Live tested with heights 1000 and 12800, a block hash, and `-1`
