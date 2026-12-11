@@ -16,9 +16,9 @@ That's the surface. Here's what's actually there.
 
 ### A Decentralized File Storage Protocol
 
-Verus has a complete on-chain file storage system built into the identity layer. The `signdata` command can take multiple files, build a Merkle Mountain Range (MMR) for integrity verification, optionally encrypt everything to a Sapling z-address, and store it all on-chain.
+Verus has a complete on-chain file storage system built into the identity layer. The `signdata` command can take multiple files, build a Merkle Mountain Range (MMR) for integrity verification, optionally encrypt everything to a Sapling z-address, and produce the signed data that is then stored on-chain with `updateidentity`.
 
-When data exceeds ~6KB, the protocol automatically splits it into chunks across multiple transaction outputs using `CNotaryEvidence::BreakApart()`. A single transaction can hold up to **2MB** of data — an entire block's worth. For larger files, data is spread across multiple blocks and automatically reassembled via `getidentitycontent`.
+When data exceeds ~6KB, the protocol automatically splits it into chunks across multiple transaction outputs using `CNotaryEvidence::BreakApart()`. A single transaction can be up to **2MB** — an entire block's worth. For larger files, data is spread across multiple blocks and automatically reassembled via `getidentitycontent`.
 
 There's no IPFS dependency. No external storage layer. No centralized pinning service. The data lives on-chain, permanently, with cryptographic proof of authorship.
 
@@ -85,23 +85,25 @@ The `makeoffer`, `takeoffer`, `getoffers`, `listopenoffers`, and `closeoffers` c
 ### Multi-Currency DeFi Primitives
 
 Fractional reserve basket currencies enable:
-- Automated market making (AMM) with up to 10 reserve currencies
+- Automated market making (AMM) with up to 20 reserve currencies (10 before v1.3.0)
 - Conversion fees of 0.025% (basket↔reserve) and 0.05% (reserve↔reserve)
 - Price discovery through reserve ratios
 - Liquidity provision via reserve deposits
 
 This is DeFi without smart contracts — the conversion logic is in the consensus layer itself.
 
+> **Status (as of v1.3.0, December 2026):** After an Ethereum bridge exploit on 2026-05-17, DeFi (basket conversions, currency launches) and the Ethereum bridge are not fully re-enabled. Verus v1.3.0, a mandatory security release published 2026-12-02, prepares for re-enabling them, and the 20-currency limit applies to new currency definitions after the cleanup window closes. See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0).
+
 ## The Hidden Commands
 
-During our source code audit, we found commands that don't appear in `help` output:
+During our source code audit, we found commands that are easy to miss. `hashdata` and `setmocktime` are registered as hidden and do not appear in the `help` list (`help <command>` still answers); the others are listed in `help`:
 
 | Command | What It Does |
 |---------|-------------|
 | `hashdata` | Hash arbitrary data with configurable algorithm and personal string |
 | `invalidateblock` | Force-reject a block and its descendants (fork recovery) |
 | `reconsiderblock` | Reverse a previous `invalidateblock` |
-| `setmocktime` | Set fake internal clock (testing) |
+| `setmocktime` | Set fake internal clock (testing; `-regtest` only) |
 | `resendwallettransactions` | Force re-broadcast of unconfirmed wallet transactions |
 
 And one command that exists in the code but was deliberately disabled:
@@ -132,7 +134,7 @@ Verus isn't competing with where other blockchains are today. It's competing wit
 - **Privacy** — Verus has it, with Sapling shielded transactions and encrypted identity data
 - **Reputation** — Verus has it, with wallet-level trust ratings
 
-All of this is live. Not on a roadmap. Not in a whitepaper. Not in testnet-only.
+All of this is live, except DeFi and the Ethereum bridge (see the status note above). Not on a roadmap. Not in a whitepaper. Not in testnet-only.
 
 The protocol is waiting for the world to catch up to what it can do.
 

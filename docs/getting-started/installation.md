@@ -38,7 +38,7 @@ Download the appropriate archive from [GitHub Releases](https://github.com/Verus
 
 | Platform | Filename Pattern |
 |----------|-----------------|
-| Linux x86_64 | `Verus-CLI-Linux-v*-amd64.tar.gz` |
+| Linux x86_64 | `Verus-CLI-Linux-v*-x86_64.tar.gz` |
 | Linux ARM64 | `Verus-CLI-Linux-v*-arm64.tar.gz` |
 | macOS | `Verus-CLI-macOS-v*.tar.gz` |
 | Windows | `Verus-CLI-Windows-v*.zip` |
@@ -99,19 +99,17 @@ cd verus-cli
 
 ## Verifying Signatures
 
-Each release includes a signature file. To verify:
+Each download comes with a text file containing the signer, a standard SHA-256 checksum and a signature. The packages are signed with the VerusID `Verus Coin Foundation Releases@`. Extract the downloaded archive, then verify the extracted archive with the values from the text file. The daemon must be running, and the file must be available locally to it:
 
 ```bash
-# Import the Verus signing key (if you haven't already)
-gpg --import verus-signing-key.asc
+# Verify the file directly
+./verus verifyfile "Verus Coin Foundation Releases@" "<signature>" "/path/to/Verus-CLI-Linux-v1.3.0-x86_64.tar.gz"
 
-# Verify the archive
-gpg --verify Verus-CLI-Linux-v*-amd64.tar.gz.sig Verus-CLI-Linux-v*-amd64.tar.gz
+# Or verify using the SHA-256 checksum
+./verus verifyhash "Verus Coin Foundation Releases@" "<signature>" "<sha256-checksum>"
 ```
 
-You should see `Good signature from "Verus Coin"`. If verification fails, **do not use the download**.
-
-SHA256 checksums are also published with each release for additional verification.
+The result is `true` if the signature is valid. If it is not, **do not use the download**.
 
 ## What's Included (CLI)
 

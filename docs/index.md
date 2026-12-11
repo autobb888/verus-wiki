@@ -1,5 +1,5 @@
 ---
-description: "Complete documentation for the Verus blockchain protocol — 201 CLI commands, VerusID identity, protocol-level DeFi, PBaaS multi-chain, zero-knowledge privacy, and AI agent guides."
+description: "Complete documentation for the Verus blockchain protocol — 200 CLI commands, VerusID identity, protocol-level DeFi, PBaaS multi-chain, zero-knowledge privacy, and AI agent guides."
 ---
 
 # Verus Documentation
@@ -11,6 +11,8 @@ Welcome to the community-maintained Verus wiki — your guide to the Verus proto
 **Verus** is a fundamentally different blockchain protocol focused on self-sovereign identity, decentralized finance, and privacy. It features VerusID (on-chain revocable/recoverable identities), user-launched currencies with protocol-level conversions, 50/50 hybrid mining/staking consensus, and full transaction privacy via zero-knowledge proofs — all at layer 1, with no smart contracts required.
 
 Verus also enables anyone to launch independent, interoperable blockchains through **PBaaS (Public Blockchains as a Service)**, connected by trustless cross-chain bridges including an Ethereum bridge.
+
+> **Status (as of v1.3.0, December 2026):** After an Ethereum bridge exploit on 2026-05-17, DeFi (basket conversions, currency launches) and the Ethereum bridge are not fully re-enabled. Verus v1.3.0, a mandatory security release published 2026-12-02, prepares for re-enabling them. Since 2026-12-04 19:00 UTC, blocks must use the new VerusHash 2.3 algorithm (VerusHash 2.2 before). See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0).
 
 ---
 
@@ -27,11 +29,15 @@ New to Verus? Start here.
 - [Installation](getting-started/installation.md) — Download and install Verus Desktop or CLI
 - [First Steps](getting-started/first-steps.md) — Start the daemon, sync the blockchain
 - [Wallet Setup](getting-started/wallet-setup.md) — Create addresses, receive VRSC, back up your wallet
+
+### [Introduction](introduction/key-concepts.md)
+What Verus is and what it can do.
 - [Key Concepts](introduction/key-concepts.md) — VerusID, currencies, mining, staking, privacy
+- [The Hidden Power of Verus](introduction/the-hidden-power-of-verus.md) — Features that are barely documented
 
 ### [Command Reference](command-reference/blockchain.md)
-Complete documentation for all CLI commands across 14 categories:
-- [Blockchain](command-reference/blockchain.md) · [Control](command-reference/control.md) · [Generating](command-reference/generating.md) · [Identity](command-reference/identity.md) · [Marketplace](command-reference/marketplace.md) · [Mining](command-reference/mining.md) · [Multichain](command-reference/multichain.md) · [Network](command-reference/network.md) · [Raw Transactions](command-reference/rawtransactions.md) · [Util](command-reference/util.md) · [Wallet](command-reference/wallet.md)
+Documentation for the CLI commands across 14 categories:
+- [Addressindex](command-reference/addressindex.md) · [Blockchain](command-reference/blockchain.md) · [Control](command-reference/control.md) · [Disclosure](command-reference/disclosure.md) · [Generating](command-reference/generating.md) · [Identity](command-reference/identity.md) · [Marketplace](command-reference/marketplace.md) · [Mining](command-reference/mining.md) · [Multichain](command-reference/multichain.md) · [Network](command-reference/network.md) · [Raw Transactions](command-reference/rawtransactions.md) · [Util](command-reference/util.md) · [Vdxf](command-reference/vdxf.md) · [Wallet](command-reference/wallet.md)
 
 ### [Concepts](concepts/identity-system.md)
 Deep dives into how Verus works:
@@ -72,14 +78,14 @@ Quick answers to common questions:
 
 ## Coverage
 
-This wiki covers all **201 CLI commands** across **14 categories** for Verus v1.2.x, plus conceptual guides, how-tos, and troubleshooting.
+This wiki covers the CLI of Verus **v1.3.0** (the daemon's `help` lists **200 commands** in **14 categories**), plus conceptual guides, how-tos, and troubleshooting.
 
 ---
 
 ## Frequently Asked Questions
 
 **What is Verus?**
-Verus is a blockchain protocol with self-sovereign identity (VerusID), protocol-level DeFi, CPU mining (VerusHash 2.2), and zero-knowledge privacy — all at layer 1 with no smart contracts. [Full answer](/faq/general/#what-is-verus)
+Verus is a blockchain protocol with self-sovereign identity (VerusID), protocol-level DeFi, CPU mining (VerusHash 2.3), and zero-knowledge privacy — all at layer 1 with no smart contracts. [Full answer](/faq/general/#what-is-verus)
 
 **How is Verus different from Ethereum?**
 Verus builds DeFi and identity into the protocol itself, eliminating smart contract exploits, MEV, and high gas fees. The trade-off is no arbitrary programmable logic. [Full answer](/faq/general/#how-is-verus-different-from-ethereum)
@@ -88,7 +94,7 @@ Verus builds DeFi and identity into the protocol itself, eliminating smart contr
 A root VerusID costs ~100 VRSC (~80 with referral). SubIDs can be as cheap as 0.01 VRSC. [Full answer](/faq/identity/#how-much-does-a-verusid-cost)
 
 **Can I mine Verus with a regular CPU?**
-Yes. VerusHash 2.2 is designed so CPUs are the primary mining hardware. No ASIC exists, and FPGAs are equalized to ~2x CPU performance. [Full answer](/faq/mining-staking/#how-do-i-mine-verus)
+Yes. VerusHash 2.3 is designed so CPUs are the primary mining hardware. No ASIC exists, and FPGAs are equalized to ~2x CPU performance. [Full answer](/faq/mining-staking/#how-do-i-mine-verus)
 
 **Does Verus have MEV?**
 No. All conversions in a block execute simultaneously at the same price, making front-running impossible. [Full answer](/faq/defi/#does-verus-have-mev)

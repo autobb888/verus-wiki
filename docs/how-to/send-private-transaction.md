@@ -32,7 +32,7 @@ If your VRSC comes from mining:
 ./verus z_shieldcoinbase "*" "zsYourShieldedAddress"
 ```
 
-Both commands return an **operation ID**. Check progress:
+`z_sendmany` returns an **operation ID** (a string starting `opid-`). `z_shieldcoinbase` returns an object (`remainingUTXOs`, `remainingValue`, `shieldingUTXOs`, `shieldingValue`, `opid`); the operation ID is its `opid` field. The v1.3.0 help for `z_shieldcoinbase` says the call is deprecated and not necessary on Verus. Check progress:
 
 ```bash
 ./verus z_getoperationstatus '["opid-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"]'
@@ -63,7 +63,7 @@ echo -n "Payment for services" | xxd -p
 ./verus z_sendmany "zsYourShieldedAddress" '[{"address":"zsRecipientAddress","amount":10.0,"memo":"5061796d656e7420666f72207365727669636573"}]'
 ```
 
-The memo is encrypted and visible only to the recipient (up to 512 bytes of hex data).
+The memo is encrypted and visible only to the recipient. It can be at most 512 bytes (1024 hex characters) and can only be used when the destination is a shielded address; a memo on a transparent address is rejected.
 
 ## Step 4: Check Your Shielded Balance
 
@@ -98,7 +98,7 @@ To get the txid from a completed operation:
 ./verus z_getoperationresult '["opid-xxx"]'
 ```
 
-The `txid` is in the result object.
+The `txid` is in the result object (`result.txid`). `z_getoperationresult` only returns finished operations and then removes them from the node's memory, so a second call for the same ID returns nothing; `z_getoperationstatus` leaves the operation in memory.
 
 ## Sending to a Transparent Address (Partial Privacy)
 

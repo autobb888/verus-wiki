@@ -105,6 +105,10 @@ def decode_contentmultimap(cmm):
     for key, values in cmm.items():
         decoded[key] = []
         for hex_val in values:
+            if not isinstance(hex_val, str):
+                # the daemon returns structured VDXF data as JSON objects, not hex
+                decoded[key].append(hex_val)
+                continue
             try:
                 decoded[key].append(json.loads(bytes.fromhex(hex_val).decode()))
             except (ValueError, json.JSONDecodeError):
@@ -116,7 +120,7 @@ def is_identity_valid(name):
     result = rpc("getidentity", [name])
     flags = result["identity"].get("flags", 0)
     # Check revocation bit
-    return (flags & 2) == 0  # bit 1 = revoked
+    return (flags & 0x8000) == 0  # 0x8000 = revoked (0x2 = locked)
 ```
 
 ### Caching Layer
@@ -145,6 +149,8 @@ def cached_lookup(name):
 ## Pattern 3: DEX / Currency Converter Frontend
 
 Build a frontend for Verus's built-in DEX.
+
+> **As of v1.3.0, December 2026:** DeFi is disabled on the network, so conversions (`sendcurrency` with `convertto`) are rejected until it is re-enabled. The read-only calls in this pattern (`listcurrencies`, `getcurrency`, `estimateconversion`) still work.
 
 ### Get Available Currencies
 
@@ -182,7 +188,7 @@ def convert_currency(from_id, from_currency, to_currency, amount):
             "amount": amount
         }]
     ])
-    return result  # Returns txid
+    return result  # Returns an operation id (opid-...), not a txid; get the txid from z_getoperationstatus
 ```
 
 ### Monitor Conversion Status

@@ -91,7 +91,7 @@ verus getblockcount
 # expiryheight = 926000 + 1440 = 927440
 ```
 
-If omitted, the default is current height + 20 blocks (~20 minutes).
+If omitted, the default is current height + 20 blocks (~20 minutes). An `expiryheight` that is lower than that default is ignored and the default is used, so always base it on the current `getblockcount` (the `930000` in the examples above is a placeholder, far below the current VRSCTEST height).
 
 ---
 
@@ -107,7 +107,7 @@ verus getoffers "coolname@" false true
 verus getoffers "VRSCTEST" true true
 ```
 
-The third parameter (`true`) includes raw transaction hex needed for `takeoffer`.
+The third parameter (`true`) adds the raw transaction hex (`tx`) of each offer. `takeoffer` accepts either the offer's `txid` or its hex in `tx`, so the hex is optional. `getoffers` returns an empty object (`{}`) when there are no offers.
 
 ### Step 2: Review the Offer
 
@@ -116,6 +116,8 @@ The response shows:
 - **accept** — what the seller wants in return
 - **blockexpiry** — when the offer expires
 - **txid** — the offer transaction ID (needed for `takeoffer`)
+
+Each entry is wrapped with `identityid` (or `currencyid`) and a `price`, and the entries are grouped under keys such as `currency_<id>_for_ids`, `ids_for_currency_<id>`, `id_<id>_for_currency_<id>` and `currency_<id>_offers_in_currency_<id>`.
 
 ### Step 3: Take the Offer
 
@@ -162,11 +164,14 @@ verus takeoffer "*" '{
 ## Listing Your Open Offers
 
 ```bash
-# List active offers from your wallet
+# List offers from your wallet: unexpired and expired (both are on by default)
 verus listopenoffers
 
-# Include expired (unreclaimed) offers
-verus listopenoffers true
+# Unexpired offers only
+verus listopenoffers true false
+
+# Expired (unreclaimed) offers only
+verus listopenoffers false true
 ```
 
 ---
@@ -247,9 +252,9 @@ verus takeoffer "*" '{
 |---|---|---|
 | `Insufficient funds for posting offer for identity on chain` | Identity has no balance for tx fee | Send 0.1 VRSC to the identity first |
 | `Unable to fund currency delivery` | Wallet can't cover the offered amount | Check balance; use `"*"` as fromaddress |
-| `Invalid or unconfirmed commitment transaction id` | Using unconfirmed transaction | Wait for 1+ confirmations |
+| `Offer transaction supplied is not valid or expired` | `takeoffer` was given an offer that has expired or is not a valid offer | Check `blockexpiry` in `getoffers` and the `txid` |
 | Empty `getoffers` response | Offer not yet confirmed | Wait ~1 minute for block confirmation |
-| `Invalid identity` | Identity doesn't exist or isn't in wallet | Verify with `getidentity "name@"` |
+| `To offer an identity, this wallet must have signing authority over the identity offered` | The identity offered is not in your wallet, or you cannot sign for it | Verify with `getidentity "name@"` that it is in your wallet |
 
 ---
 
@@ -271,4 +276,4 @@ verus takeoffer "*" '{
 
 ---
 
-*As of Verus v1.2.x.*
+*As of Verus v1.3.0, December 2026. Checked against the v1.3.0 help text and source. Only `getoffers` was run; offers were not made or taken.*

@@ -1,6 +1,6 @@
 # Verus Wiki Project
 
-Comprehensive documentation for all 201 Verus CLI commands + guides.
+Documentation for the Verus v1.3.0 CLI (the daemon's `help` lists 200 commands) + guides.
 
 ## Structure
 - `command-reference/` — Individual command docs (tested on testnet before documenting)
@@ -11,7 +11,6 @@ Comprehensive documentation for all 201 Verus CLI commands + guides.
 - `developers/` — RPC API reference, integration patterns
 - `for-agents/` — AI agent-specific documentation
 - `getting-started/` — Installation, first steps
-- `scripts/` — Auto-generation scripts + raw help data
 
 ## Approach
 Test every command on testnet first, then document what actually works.
@@ -19,7 +18,6 @@ Test every command on testnet first, then document what actually works.
 ## Concepts Pages
 - `identity-system.md` — VerusID fundamentals
 - `vdxf-data-standard.md` — VDXF key-value data standard
-- `definedkey-vdxf-labels.md` — Human-readable labels for VDXF keys
 - `data-descriptor.md` — Structured data containers with metadata/encryption
 - `vdxf-uni-value.md` — Universal value serialization (type system)
 - `vdxf-data-pipeline.md` — **How DefinedKey + DataDescriptor + VdxfUniValue work together**

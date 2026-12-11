@@ -8,7 +8,7 @@ VerusID signatures normally go through the daemon via `signmessage` or `signdata
 
 ## What You Need
 
-- The identity's **WIF private key** (starts with `U` for testnet, `5` for mainnet — obtained once via `dumpprivkey` or key generation)
+- The identity's **WIF private key** (starts with `U` on both testnet and mainnet — obtained once via `dumpprivkey` or key generation)
 - `bitcoinjs-message` — message signing/verification
 - `@bitgo/utxo-lib` (VerusCoin fork: `github:VerusCoin/BitGoJS`) — CIdentitySignature, key utilities
 
@@ -16,7 +16,7 @@ No daemon process. No RPC connection. No network access during signing.
 
 ---
 
-## 1. Offline signmessage (Compatible with daemon verifymessage)
+## 1. Offline signmessage (plain signature, R-address)
 
 The daemon's `signmessage` uses a specific message prefix. Replicate it offline:
 
@@ -24,8 +24,8 @@ The daemon's `signmessage` uses a specific message prefix. Replicate it offline:
 import * as bitcoinMessage from 'bitcoinjs-message';
 import { ECPair, networks } from '@bitgo/utxo-lib';
 
-// Verus message prefix (0x15 = 21 decimal, then "Verus signed data:\n")
-const MESSAGE_PREFIX = '\x15Verus signed data:\n';
+// Verus message prefix (0x13 = 19 decimal, then "Verus signed data:\n")
+const MESSAGE_PREFIX = '\x13Verus signed data:\n';
 
 function signMessage(wif, message, testnet = true) {
   const network = testnet ? networks.verustest : networks.verus;
@@ -46,11 +46,13 @@ function signMessage(wif, message, testnet = true) {
 }
 ```
 
-The resulting signature is identical to what `verus signmessage` produces. Any daemon can verify it with:
+This is the plain 65-byte compact signature that `signmessage` returns for an R-address. A daemon verifies it with:
 
 ```bash
-verus verifymessage "identity@" "<signature>" "the message"
+verus verifymessage "<R-address>" "<signature>" "the message"
 ```
+
+It does **not** verify for a VerusID. For an identity, `signmessage` returns a longer identity signature (a version, block height and signature list, 72 bytes for a single-key identity), and `verifymessage "identity@"` returns `false` for a plain signature from the identity's key. For identities use the format in section 2. The daemon also hashes the message before signing (SHA-256 of the message, then the prefix and that hash are hashed and signed), so confirm your library produces the same bytes.
 
 ---
 
@@ -112,6 +114,7 @@ await fetch('https://service.example/auth/consent/verify', {
   }),
 });
 // Service verifies with its daemon, returns session token
+// (the signature must be an identity signature, section 2: a plain signature from section 1 fails verifymessage for an identity)
 ```
 
 The agent's private key never leaves the machine. The service's daemon does all verification. The agent needs zero Verus infrastructure.
@@ -167,7 +170,7 @@ Register the public key as a primary address on a VerusID (requires one on-chain
 | WIF key storage | Encrypt at rest. Use environment variables, not source code. |
 | Memory exposure | Zero private key buffers after signing (`key.fill(0)`) |
 | Replay attacks | Services must use single-use challenges with short expiry |
-| Key rotation | If identity primary addresses change on-chain, old WIF stops working — by design |
+| Key rotation | If identity primary addresses change on-chain, the old WIF stops working for services that call `verifymessage` with `checklatest` set to `true`. With the default (`false`) a signature made with a former key still verifies against the keys at the height recorded in it. |
 | No daemon verification | Signing side cannot verify service's LoginConsentRequest without a node. Trust TLS, or use a public Verus node for one-time verification. |
 
 ---

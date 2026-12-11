@@ -4,7 +4,7 @@ A quick tour of what makes Verus unique. Each topic links to a deeper guide.
 
 ## VRSC — The Native Currency
 
-**VRSC** is the native coin of the Verus network. It's used for transaction fees, staking, mining rewards, VerusID registration, and as reserve backing for basket currencies. Total supply is uncapped but emission is predictable and decreasing.
+**VRSC** is the native coin of the Verus network. It's used for transaction fees, staking, mining rewards, VerusID registration, and as reserve backing for basket currencies. Block rewards follow a fixed, decreasing schedule: 3 VRSC per block now, halving to 1.5 at block 4,433,760, and reaching zero, so total supply is finite.
 
 ## VerusID — Self-Sovereign Identity
 
@@ -28,13 +28,15 @@ Anyone can launch currencies on Verus — no smart contracts or programming requ
 
 The protocol handles all conversions through its built-in **DeFi engine** — no DEX, no AMM contracts, no oracles. It's consensus-level.
 
+> **Status (as of v1.3.0, December 2026):** After an Ethereum bridge exploit on 2026-05-17, DeFi (currency launches, basket conversions) and the Ethereum bridge are not fully re-enabled. Verus v1.3.0, a mandatory security release published 2026-12-02, prepares for re-enabling them. See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0).
+
 👉 [Currencies & Tokens](../concepts/currencies-and-tokens.md) · [Launch a Currency](../how-to/launch-token.md)
 
 ## Mining & Staking (50/50 Hybrid)
 
 Verus uses **Proof of Power (PoP)** — a hybrid consensus that alternates between:
 
-- **50% Proof of Work** — mining with [VerusHash 2.2](https://verus.io/mining), designed to be competitive on CPUs
+- **50% Proof of Work** — mining with [VerusHash 2.3](https://verus.io/mining) (VerusHash 2.2 before 2026-12-04), designed to be competitive on CPUs
 - **50% Proof of Stake** — staking VRSC to earn rewards
 
 This means half of all blocks are mined, half are staked. You can do either or both.

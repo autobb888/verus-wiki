@@ -57,7 +57,7 @@ This shows chain name, difficulty, verification progress, and consensus paramete
 |--------|-----------------|
 | `./verusd -bootstrap` (recommended for first time) | **Under 3 hours** |
 | `./verusd` (no bootstrap, syncing from peers) | **~3 days** |
-| `./verusd -fastload` (after clean shutdown) | **Minutes** |
+| `./verusd -fastload` (after clean shutdown) | **Faster** (daemon help: can save up to an hour of load time) |
 
 **Always use `-bootstrap` for your first sync.** For subsequent starts after a clean shutdown with `verus stop`, use `-fastload` instead (see below).
 
@@ -141,7 +141,7 @@ If you shut down properly with `verus stop`, you can restart much faster using `
 ./verusd -testnet -fastload
 ```
 
-The `-fastload` flag skips full chain verification since the shutdown was clean. **Only use `-bootstrap` for first-time sync or if your data is corrupted.**
+The `-fastload` flag makes the daemon load much faster, at the cost of up to 4 GB more RAM (daemon help text). **Only use `-bootstrap` for first-time sync or if your data is corrupted** — it removes any existing chain data before downloading the bootstrap.
 
 ## Quick Reference
 

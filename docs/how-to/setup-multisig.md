@@ -17,7 +17,7 @@ Multisig (multi-signature) requires **multiple parties to approve** a transactio
 
 ## Step 1: Gather the Primary Addresses
 
-You need the addresses (or VerusID i-addresses) of all signers. Each signer generates an address:
+You need one transparent R-address from each signer. Each signer generates an address:
 
 ```bash
 # Signer 1
@@ -33,7 +33,7 @@ You need the addresses (or VerusID i-addresses) of all signers. Each signer gene
 # → R3cccc...
 ```
 
-You can also use VerusID i-addresses (e.g., `alice@`, `bob@`, `carol@`).
+Only R-addresses can be primary addresses. A VerusID (`alice@` or its i-address) listed in `primaryaddresses` is silently dropped from the list, which can leave fewer addresses than `minimumsignatures` and so an invalid identity. VerusIDs can be used as the revocation and recovery authorities instead. An identity can have at most 25 primary addresses, and `minimumsignatures` can be at most 13.
 
 ## Step 2: Register a Multisig VerusID
 
@@ -135,7 +135,7 @@ This requires the current minimum signatures to approve.
 ## Tips
 
 - **Start with 2-of-3** — good balance of security and convenience
-- **Use VerusIDs as signers** when possible — they're recoverable if keys are lost
+- **Use VerusIDs as the revocation and recovery authorities** — primary addresses must be plain R-addresses, but the identity can be recovered if keys are lost
 - **Set recovery/revocation** to a separate identity you control
 - **Test with small amounts** before committing significant funds
 - **Document the setup** — make sure all signers know the configuration

@@ -46,7 +46,7 @@ cp ~/.komodo/VRSC/mybackup20260207 /path/to/secure/storage/
 
 ## Method 2: dumpwallet (Full Export)
 
-Exports all private keys and addresses to a human-readable text file. This is the most complete backup method.
+Exports the wallet's transparent (R-address) private keys to a human-readable text file. `dumpwallet` does **not** export shielded (z-address) keys: for those use `z_exportwallet` (same arguments, exports transparent and shielded keys; restore with `z_importwallet`).
 
 ### Step 1: Export
 
@@ -54,7 +54,7 @@ Exports all private keys and addresses to a human-readable text file. This is th
 verus dumpwallet "fullexport20260207"
 ```
 
-> ⚠️ Same naming rules — **alphanumeric only**.
+> ⚠️ Same naming rules — **alphanumeric only**. An existing file is never overwritten (the call fails with `Cannot overwrite existing file`). An optional second argument `omitemptytaddresses` (default `false`) exports only addresses that have indexed UTXOs or control identities; do not use it unless you are sure every address of interest is covered.
 
 ### Step 2: Secure the Export
 
@@ -74,11 +74,11 @@ rm /path/to/secure/storage/fullexport20260207
 
 ### What's in the Export
 
-The dump file contains:
-- All private keys (WIF format)
-- All addresses (transparent and shielded)
+The `dumpwallet` file contains:
+- All transparent private keys (WIF format)
 - Key metadata (creation time, labels)
-- All private keys for transparent and shielded addresses
+
+`z_exportwallet` writes the same file plus the shielded (z-address) spending keys.
 
 ---
 
@@ -113,17 +113,17 @@ The dump file contains:
 
 ### Restore from dumpwallet (using importwallet)
 
-1. **Copy the export file** to the Verus data directory:
+1. **Place the export file** somewhere the daemon can read, for example the Verus data directory:
    ```bash
    cp /path/to/secure/storage/fullexport20260207 ~/.komodo/VRSC/
    ```
 
-2. **Import:**
+2. **Import**, giving the full path of the file (`importwallet` opens the path exactly as given; it is not resolved against `-exportdir`):
    ```bash
-   verus importwallet "fullexport20260207"
+   verus importwallet "$HOME/.komodo/VRSC/fullexport20260207"
    ```
 
-   > ⚠️ Same alphanumeric filename rules apply.
+   > Use `z_importwallet` instead if the file came from `z_exportwallet` and you need the shielded keys.
 
 3. **Wait for rescan.** The import triggers a blockchain rescan to find all transactions associated with the imported keys. This can take a while depending on chain length.
 
@@ -184,11 +184,11 @@ The third parameter triggers a rescan.
 
 | Error | Cause | Solution |
 |---|---|---|
-| `Error: Filename must be alphanumeric` | Special characters in filename | Use only letters and numbers: `backup20260207` |
+| `Filename is invalid as only alphanumeric characters are allowed.  Try '...' instead.` | Special characters in filename | Use only letters and numbers: `backup20260207` |
 | `Error: wallet.dat not found` | Wrong data directory | Check your OS-specific path (see above) |
-| `Error importing wallet` | File not in data directory | Copy the file to `~/.komodo/VRSC/` first |
+| `Cannot open wallet dump file` | `importwallet` could not open the path you gave | Pass the full path of the export file |
 | Missing transactions after restore | Rescan needed | Restart with `verusd -rescan` |
-| Missing z-address funds | z-keys not in backup | Use `dumpwallet` (not `backupwallet`) for complete export including z-keys |
+| Missing z-address funds | z-keys not in the export | `dumpwallet` exports transparent keys only. Use `z_exportwallet` (or keep a `backupwallet` copy of `wallet.dat`) |
 
 ---
 
@@ -198,11 +198,11 @@ The third parameter triggers a rescan.
 # Quick backup
 verus backupwallet "backup20260207"
 
-# Full export (all keys)
+# Export transparent keys (use z_exportwallet to include z-keys)
 verus dumpwallet "export20260207"
 
-# Import full export
-verus importwallet "export20260207"
+# Import an export (full path of the file)
+verus importwallet "$HOME/.komodo/VRSC/export20260207"
 
 # Export single key
 verus dumpprivkey "RAddress"
@@ -223,4 +223,4 @@ verusd -rescan
 
 ---
 
-*As of Verus v1.2.x.*
+*As of Verus v1.3.0, December 2026. Checked against the v1.3.0 help text and source; the backup, export and import commands were not run.*

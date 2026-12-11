@@ -120,7 +120,7 @@ serially in pass B.
 - The sandbox address has unconfirmed and recent transactions from the audit's own fixture setup. That is expected.
 
 - Quoting: page examples are written for a bash shell. Pass JSON arguments to the wrapper as single shell arguments exactly as the page writes them.
-- `help <cmd>` answering "unknown command" means the command is not in v1.3.0.
+- `help <cmd>` answering "unknown command" means the command is not in v1.3.0, with one exception: `walletpassphrase`, `walletlock` and `walletpassphrasechange` exist but are hidden from `help` while the wallet is unencrypted (facts.md).
 - `getidentitieswithaddress`, `getidentitieswithrecovery`, `getidentitieswithrevocation` need `-idindex=1`; this daemon runs without it. Run them once to capture the error, verdict `norun` / `needs-idindex` unless the page's point *is* that error (then `confirmed`).
 - A command in the wrapper's never-run list is verified from help text and source only: `norun` / `never-list`.
 - Testnet examples in the page may reference currencies or identities that no longer exist on VRSCTEST. That is a finding only if the page presents them as existing; otherwise substitute.

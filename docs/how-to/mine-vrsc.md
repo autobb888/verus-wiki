@@ -9,12 +9,12 @@
 ## Prerequisites
 
 - Verus CLI installed and daemon fully synced (setup guide)
-- A modern CPU with AES-NI and AVX support (recommended — GPUs and FPGAs can also mine but CPUs are most cost-effective)
+- A modern CPU with AES-NI and PCLMULQDQ support (recommended — GPUs and FPGAs can also mine but CPUs are most cost-effective)
 - Terminal access
 
-## About VerusHash 2.2
+## About VerusHash 2.3
 
-Verus uses **VerusHash 2.2**, a mining algorithm optimized for CPUs. It leverages AES and AVX instructions. **FPGAs can mine** but are intentionally equalized to ~2x CPU cost-performance — they're not blocked, just not dominant. No ASICs exist. **GPU mining software exists** (ccminer `Verus2.2gpu` branch) but GPUs generally perform worse than modern CPUs. Older CPUs without AES-NI can still mine, just at significantly reduced performance. This keeps mining accessible and fair: anyone with a CPU can participate.
+Verus uses **VerusHash 2.3** (block solution version 9), a mining algorithm optimized for CPUs. It replaced VerusHash 2.2 for blocks from 2026-12-04 19:00 UTC; miners need software that implements 2.3. The optimized path uses the CPU's AES and carry-less multiply (PCLMULQDQ) instructions; other CPUs fall back to a slower portable implementation. **FPGAs can mine** but are intentionally equalized to ~2x CPU cost-performance — they're not blocked, just not dominant. No ASICs exist. **GPU mining software exists** (ccminer `Verus2.2gpu` branch) but GPUs generally perform worse than modern CPUs. Older CPUs without AES-NI can still mine, just at significantly reduced performance. This keeps mining accessible and fair: anyone with a CPU can participate.
 
 ## Steps
 
@@ -52,27 +52,32 @@ Replace `NUM_THREADS` with the number of CPU threads to use:
 ./verus -testnet getmininginfo
 ```
 
-**Expected output:**
+**Expected output** (real output from an idle VRSCTEST v1.3.0 daemon; with mining on, `generate` is `true`, `genproclimit` and `numthreads` show your thread count, and `localhashps` becomes non-zero):
 ```json
 {
-  "blocks": 926961,
-  "difficulty": 56478309.28295863,
+  "blocks": 1356307,
+  "currentblocksize": 1119,
+  "currentblocktx": 1,
+  "averageblockfees": 0.16923204,
+  "difficulty": 13939287.53818553,
+  "stakingsupply": 6075356.66385358,
   "errors": "",
-  "genproclimit": 4,
-  "localhashps": 2500000,
-  "networkhashps": 16857317,
-  "pooledtx": 0,
+  "genproclimit": 0,
+  "localhashps": 0,
+  "networkhashps": 4624848,
+  "pooledtx": 1,
   "testnet": true,
-  "generate": true,
+  "chain": "main",
+  "generate": false,
   "staking": false,
-  "numthreads": 4,
+  "numthreads": 0,
   "mergemining": 0
 }
 ```
 
 **Key fields:**
-- `"generate": true` — mining is enabled
-- `"numthreads": 4` — number of CPU threads mining
+- `"generate": true` — generation is switched on (this is also `true` when only staking; check `numthreads`)
+- `"numthreads": 4` — number of CPU threads mining (0 = staking only or off)
 - `"localhashps"` — your local hash rate (higher = better)
 - `"networkhashps"` — total network hash rate
 
@@ -103,11 +108,14 @@ Mined blocks appear as `"category": "generate"` transactions.
 You can mine with CPU threads while also staking:
 
 ```bash
-# Mine with 4 threads + stake
+# Mine with 4 threads, then turn staking on as well
 ./verus -testnet setgenerate true 4
+./verus -testnet setgenerate true 0
 ```
 
-Any value > 0 enables both mining and staking (if you have mature coins).
+`setgenerate true 4` only sets four mining threads: it does not turn staking on. To also stake, run `setgenerate true 0` afterwards (it turns staking on and keeps the thread count). Staking needs mature coins (150 confirmations).
+
+A bare `setgenerate true` (no thread count) turns staking on and reuses the daemon's stored thread count, which is 0 on a daemon started without `-gen` or `-genproclimit`, so it stakes without mining.
 
 ## Solo Mining vs Pool Mining
 
@@ -176,6 +184,8 @@ gen=1
 genproclimit=4
 ```
 
+`gen=1` with `genproclimit` starts mining only; add `mint=1` to start staking as well.
+
 ## What Could Go Wrong
 
 | Problem | Cause | Solution |
@@ -188,4 +198,4 @@ genproclimit=4
 
 ---
 
-*Last updated: 2026-02-07*
+*Last updated: 2026-12-11 (checked against Verus v1.3.0). Pool names, fees, hash rates and hardware notes on this page are community figures that were not verified.*

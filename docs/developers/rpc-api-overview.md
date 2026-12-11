@@ -276,8 +276,9 @@ async function rpc(method, params = []) {
 | -5 | Invalid address or key |
 | -6 | Insufficient funds |
 | -8 | Invalid parameter |
-| -25 | Transaction already in chain |
+| -25 | Transaction or block submission error |
 | -26 | Transaction rejected |
+| -27 | Transaction already in chain |
 | -28 | Daemon still loading/syncing |
 
 ### Robust Error Handling (Python)

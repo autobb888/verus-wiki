@@ -47,7 +47,7 @@ This shows only UTXOs with 150+ confirmations. If empty, your coins aren't matur
 ./verus -testnet setgenerate true 0
 ```
 
-The `0` means zero mining threads — staking only, no CPU mining.
+The `0` turns staking on without setting any mining threads. It does not reset a thread count set earlier (for example by `setgenerate true 4` or `-genproclimit`): to go back to staking only, run `setgenerate false` first and then `setgenerate true 0`. A bare `setgenerate true` also turns staking on and reuses the stored thread count, which is 0 on a daemon started without `-gen` or `-genproclimit`.
 
 **Expected output:** (none — silence means success)
 
@@ -57,23 +57,24 @@ The `0` means zero mining threads — staking only, no CPU mining.
 ./verus -testnet getmininginfo
 ```
 
-**Expected output:**
+**Expected output** (real output from a VRSCTEST v1.3.0 daemon *before* staking is turned on; after `setgenerate true 0` the fields `generate` and `staking` read `true` while `genproclimit` and `numthreads` stay `0`):
 ```json
 {
-  "blocks": 926961,
-  "currentblocksize": 0,
-  "currentblocktx": 0,
-  "difficulty": 56478309.28295863,
-  "stakingsupply": 31566038.74104909,
+  "blocks": 1356307,
+  "currentblocksize": 1119,
+  "currentblocktx": 1,
+  "averageblockfees": 0.16923204,
+  "difficulty": 13939287.53818553,
+  "stakingsupply": 6075356.66385358,
   "errors": "",
   "genproclimit": 0,
   "localhashps": 0,
-  "networkhashps": 16857317,
-  "pooledtx": 0,
+  "networkhashps": 4624848,
+  "pooledtx": 1,
   "testnet": true,
   "chain": "main",
-  "generate": true,
-  "staking": true,
+  "generate": false,
+  "staking": false,
   "numthreads": 0,
   "mergemining": 0
 }
@@ -98,7 +99,7 @@ Or check recent transactions:
 ./verus -testnet listtransactions "*" 10
 ```
 
-Staking rewards appear as `"category": "stake"` or `"generate"` transactions.
+Staking activity appears as `"category": "stake"` (the stake transaction) or `"mint"` (coinbase outputs of proof-of-stake blocks). `"generate"` is the category for mined (proof-of-work) blocks.
 
 ### 6. Stop Staking (When Needed)
 
@@ -114,23 +115,22 @@ It depends on your balance relative to the total staking supply:
 
 | Your Balance | Network Staking Supply | Approx. Time Between Stakes |
 |-------------|----------------------|---------------------------|
-| 1,000 VRSC | 30,000,000 VRSC | ~42 days |
-| 10,000 VRSC | 30,000,000 VRSC | ~4 days |
-| 100,000 VRSC | 30,000,000 VRSC | ~10 hours |
-| 1,000,000 VRSC | 30,000,000 VRSC | ~1 hour |
+| 1,000 VRSC | 15,000,000 VRSC | ~21 days |
+| 10,000 VRSC | 15,000,000 VRSC | ~2 days |
+| 100,000 VRSC | 15,000,000 VRSC | ~5 hours |
+| 1,000,000 VRSC | 15,000,000 VRSC | ~30 minutes |
 
-**Formula:** `(Staking Supply ÷ Your Balance) ÷ 720 = days between stakes` (720 = avg PoS blocks per day at 50/50 split). These are rough estimates — staking is probabilistic.
+**Formula:** `(Staking Supply ÷ Your Balance) ÷ 720 = days between stakes` (720 = avg PoS blocks per day at a 50/50 split). The table uses a staking supply of about 15 million, which is what `getmininginfo` (`stakingsupply`) showed on VRSC mainnet in December 2026; read the current value from your own node. These are rough estimates — staking is probabilistic.
 
 ## Auto-Start Staking on Boot
 
 Add to your Verus config file (`~/.komodo/VRSC/VRSC.conf` or `~/.komodo/vrsctest/vrsctest.conf`):
 
 ```ini
-gen=1
-genproclimit=0
+mint=1
 ```
 
-This enables staking every time the daemon starts.
+This enables staking every time the daemon starts. Do not add `gen=1` unless you also want to mine: with `gen=1` and no `genproclimit`, the daemon mines with all CPU cores. (`gen=1` with `genproclimit=0` does not start staking; only `mint=1` or a `setgenerate` call does.)
 
 ## Pool Staking
 
@@ -145,11 +145,11 @@ Check the Verus Discord for current staking pools (e.g., Synergy Pool).
 
 | Problem | Cause | Solution |
 |---------|-------|---------|
-| `"staking": false` | No mature coins or wallet locked | Check `listunspent 150`; wait for coins to mature |
+| `"staking": false` | Staking is not switched on (`staking` only reflects the setting, not whether you have mature coins) | Run `setgenerate true 0` or start with `mint=1`; separately check `listunspent 150` for mature coins |
 | `"generate": false` | Staking not enabled | Run `setgenerate true 0` |
 | No rewards after days | Balance too small relative to network | Normal — increase balance or be patient |
 | `"stakingsupply": 0` | Node not fully synced | Wait for full sync (`getinfo` — blocks should match headers) |
-| Wallet is encrypted | Locked wallet can't stake | Unlock: `walletpassphrase "YOUR_PASSPHRASE" 99999999 true` (the `true` = staking only) |
+| Wallet is encrypted | Locked wallet can't stake | Unlock: `walletpassphrase "YOUR_PASSPHRASE" 99999999` (passphrase and timeout in seconds; the command takes exactly these two arguments, there is no "staking only" flag) |
 
 ## What Could Go Wrong
 
@@ -159,4 +159,4 @@ Check the Verus Discord for current staking pools (e.g., Synergy Pool).
 
 ---
 
-*Last updated: 2026-02-07*
+*Last updated: 2026-12-11 (checked against Verus v1.3.0; `setgenerate` and the config options were verified from source and help only, not run).*

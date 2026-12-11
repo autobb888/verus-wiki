@@ -8,7 +8,7 @@ order: -1
 
 See something missing or outdated? Submit your suggestion below and it will be reviewed by the wiki maintainers each week.
 
-All fields are anonymous by default — the name/handle field is optional.
+The name/handle field is optional (if you leave it empty, the pull request shows "Anonymous"). If you fill it in, it is published with your suggestion. Each suggestion is stored together with the submitting IP address, which is used for a limit of 5 submissions per IP address per hour, and, when the server's GitHub integration is configured, a pull request containing the suggestion is opened on the wiki's GitHub repository.
 
 ---
 

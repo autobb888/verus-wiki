@@ -20,7 +20,7 @@ This returns an address starting with **R** (e.g., `RKjh38dkj2...`). This is you
 |--------|------|---------|
 | `R...` | Transparent | Visible on the blockchain (like Bitcoin) |
 | `zs...` | Shielded (Sapling) | Encrypted — amounts and memo hidden |
-| `i...` | VerusID | Human-readable identity address |
+| `i...` | VerusID | Identity address of a VerusID (its human-readable name is `name@`) |
 
 For now, a transparent `R` address is all you need to get started. See [Privacy & Shielded Transactions](../concepts/privacy-shielded-tx.md) to learn about shielded addresses.
 
@@ -125,10 +125,12 @@ Add password protection to your wallet:
 ./verus encryptwallet "your-strong-passphrase"
 ```
 
+> **`encryptwallet` is disabled by default.** Unless the daemon was started with `-experimentalfeatures` and `-developerencryptwallet` (or `experimentalfeatures=1` and `developerencryptwallet=1` in `VRSC.conf`), the command fails with `Error: wallet encryption is disabled.`
+
 After encryption:
 - The daemon will shut down — restart it
 - You must unlock the wallet to send funds: `./verus walletpassphrase "passphrase" timeout_seconds`
-- Staking while encrypted requires: `./verus walletpassphrase "passphrase" 99999999 true`
+- `walletpassphrase` takes exactly two arguments, the passphrase and the timeout in seconds; a third argument is not accepted
 
 ## Understanding Transparent vs Shielded
 

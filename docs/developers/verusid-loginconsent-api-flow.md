@@ -122,7 +122,7 @@ run verifysignature '{"address":"yourservice@","datahash":"<challengeHash>","sig
 ./verus -testnet verifysignature '{"address":"yourservice@","datahash":"<challengeHash>","signature":"<requestSignature>"}'
 ```
 
-If valid, the challenge is genuine. If not — do not sign.
+If valid, the result has `"signaturestatus": "verified"` and the challenge is genuine. If not (`"signaturestatus": "invalid"`) — do not sign.
 
 ## Step 3: User Signs the ChallengeHash
 
@@ -142,7 +142,7 @@ Produces a base64 signature proving the user controls the identity.
 
 ```javascript
 const isValid = await rpc('verifymessage', [
-  'myidentity@', challengeHash, signature, true
+  'myidentity@', signature, challengeHash, true   // (identity, signature, message, checklatest)
 ]);
 
 const identity = await rpc('getidentity', ['myidentity@']);
@@ -153,17 +153,17 @@ const friendlyName = identity.fullyqualifiedname;
 
 ## SDK / Offline Signing (No Daemon on Client Side)
 
-For programmatic use, the client needs no daemon. bitcoinjs-message with the Verus prefix handles offline signing:
+For programmatic use, the client needs no daemon. bitcoinjs-message with the Verus prefix can produce a plain message signature offline:
 
 ```javascript
 import bitcoinMessage from 'bitcoinjs-message';
-const messagePrefix = '\x15Verus signed data:\n';
+const messagePrefix = '\x13Verus signed data:\n'; // 0x13 = 19 = length of "Verus signed data:\n"
 const signature = bitcoinMessage.sign(
   challengeHash, privateKeyBuffer, compressed, messagePrefix
 );
 ```
 
-The service's daemon verifies with `verifymessage` as normal. The user's private key never leaves their machine.
+A plain signature like this verifies with `verifymessage` only for an R-address. For a VerusID, `verifymessage "identity@"` expects the identity-signature format that `signmessage` returns for an identity (see [Offline VerusID Signing](./offline-verusid-signing.md)); a plain compact signature returns `false`. The user's private key never leaves their machine.
 
 ## Security Properties
 
@@ -173,7 +173,7 @@ The service's daemon verifies with `verifymessage` as normal. The user's private
 | User authenticity | signmessage verified by daemon against on-chain keys |
 | Replay prevention | Random challenge_id, short expiry, single-use |
 | Block height binding | signdata includes block height — daemon checks keys were valid at that height |
-| Offline capable | Client needs only a WIF key + bitcoinjs-message |
+| Offline capable | Client needs only a WIF key and a library that produces Verus identity signatures |
 
 ## Compared to Raw signmessage
 

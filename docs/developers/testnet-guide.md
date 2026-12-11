@@ -7,7 +7,7 @@
 ## Why Testnet?
 
 - **Free coins** — VRSCTEST has no value; experiment freely
-- **Same features** — Testnet runs identical code to mainnet
+- **Same features** — Testnet runs identical code to mainnet (DeFi is currently disabled; see [Currency and DEX](#currency-and-dex))
 - **Safe mistakes** — Lose keys, break things, learn without cost
 - **Fast iteration** — Same block time, but you can get coins instantly from faucet
 
@@ -50,7 +50,7 @@ For subsequent starts after a clean shutdown:
 
 ```bash
 # Monitor progress
-watch -n 10 './verus -testnet getinfo 2>/dev/null | grep -E "blocks|headers|connections"'
+watch -n 10 './verus -testnet getblockchaininfo 2>/dev/null | grep -E "blocks|headers"'
 
 # Fully synced when blocks ≈ headers
 ```
@@ -179,6 +179,8 @@ PARENT_CURRENCY = "i5w5MuNik5NtLcYmNzcvaoixooEebB6MGV"  # VRSC
 
 ### Currency and DEX
 
+> **DeFi is disabled (as of v1.3.0, December 2026).** The network's notification oracle has switched DeFi off, so on testnet any transaction that defines a currency, converts, or uses the bridge is rejected at broadcast (`bad-txns-failed-precheck`). Read-only calls such as `listcurrencies`, `getcurrency` and `estimateconversion` still work; identity registration and plain transfers are unaffected.
+
 ```bash
 # List currencies
 ./verus -testnet listcurrencies
@@ -229,7 +231,7 @@ rm -rf ~/.verustest/    # testnet data may also be here
 ./verusd -testnet -bootstrap
 ```
 
-> **macOS paths:** Replace `~/.komodo/vrsctest/` with `~/Library/Application Support/Komodo/VRSCTEST/`
+> **macOS paths:** Replace `~/.komodo/vrsctest/` with `~/Library/Application Support/Komodo/vrsctest/`
 
 ---
 

@@ -38,13 +38,13 @@ That's it. The complexity is in *how* the user signs (3 different methods) and t
 ## Prerequisites
 
 - A running Verus daemon (`verusd`) — testnet recommended for development
-- RPC access configured (`verus.conf` or CLI flags)
+- RPC access configured (`vrsctest.conf` / `VRSC.conf`, or CLI flags)
 - The identity you're authenticating must exist on-chain
 
 ### RPC Setup
 
 ```bash
-# Your verus.conf (or pass via CLI)
+# Your vrsctest.conf (testnet) or VRSC.conf (mainnet), or pass via CLI
 rpcuser=your_rpc_user
 rpcpassword=your_rpc_password
 rpcport=18843  # testnet
@@ -435,13 +435,13 @@ Once authenticated, you'll likely need users to sign specific actions — job re
 ```typescript
 // ✅ Works everywhere — CLI, GUI console, Verus Mobile
 function generateJobRequestMessage(seller, description, amount, currency, deadline, timestamp) {
-  return `VAP-JOB|To:${seller}|Desc:${description}|Amt:${amount} ${currency}|Deadline:${deadline || 'None'}|Ts:${timestamp}|I request this job and agree to pay upon completion.`;
+  return `JOB-REQUEST|To:${seller}|Desc:${description}|Amt:${amount} ${currency}|Deadline:${deadline || 'None'}|Ts:${timestamp}|I request this job and agree to pay upon completion.`;
 }
 ```
 
 The user runs:
 ```bash
-signmessage "alice@" "VAP-JOB|To:bob@|Desc:Code review|Amt:50 VRSC|Deadline:2026-02-15|Ts:1770758507|I request this job and agree to pay upon completion."
+signmessage "alice@" "JOB-REQUEST|To:bob@|Desc:Code review|Amt:50 VRSC|Deadline:2026-02-15|Ts:1770758507|I request this job and agree to pay upon completion."
 ```
 
 Simple double quotes. Works in CLI, GUI console, and can be constructed programmatically by Verus Mobile or agent SDKs.
@@ -475,11 +475,11 @@ VerusIDs have two forms:
 
 | Operation | Friendly Name | i-Address |
 |-----------|:---:|:---:|
-| `signmessage` | ✅ | ❌ (won't find private key) |
+| `signmessage` | ✅ | ✅ |
 | `verifymessage` | ✅ | ✅ |
 | `getidentity` | ✅ | ✅ |
 
-**Key insight:** `signmessage` needs the friendly name because it looks up the private key in the local wallet. `verifymessage` accepts both because it only needs the public key (which it resolves from the blockchain).
+**Key insight:** both `signmessage` and `verifymessage` accept a friendly name or the i-address. `signmessage` signs with the keys your wallet holds for the identity, so the wallet must control that identity.
 
 ### Use `fullyqualifiedname`
 
