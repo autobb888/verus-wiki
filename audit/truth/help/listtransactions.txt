@@ -1,0 +1,117 @@
+listtransactions ( ("account" | '{queryobject}' count from includeWatchonly)
+
+Optional queryobject provides a way to calculate earnings from mining and staking, costbases, and short term capital gains and losses
+from transaction activity in a wallet instance. Options include the ability to change the number of days that qualify for short and long
+term holding, FIFO, LIFO, HIFO (highest in first out), and weighted average forms of accounting for using cost-bases.
+Labeling gift-receiving addresses that result in tracking cost basis transfers, and the ability to receive in the current calculated
+cost basis. Output data has cost-basis transfers automatically calculated and generated when currency is transfered cross-chain.
+
+Returns up to 'count' most recent transactions skipping the first 'from' transactions for account 'account'.
+If a query object is used, it is important to set the count to a number of transactions that will be needed to cover "fromblock" to
+"toblock" requested.
+
+Arguments:
+1. "account"    (string, optional) DEPRECATED. The account name. Should be "*".
+1. "{queryobject}" (json string, optional) If a json object is passed in place of the account name, it offers extended processing
+                  for conversions or other earnings impacting transactions, and depending on the options, a variety of reporting capabilities.   {
+       "fromblock":3369326,
+       "toblock":3878810,
+       "showwalletconflicts":false,
+       "earningtransactionsonly":true,
+       "aggregateearnings": {
+           "longtermthreshold": numberofdays
+       },
+       "costbasisdata": {
+           "costbasistype":0 | 1 | 2 | 3 | 4,                    0 = FIFO, 1 = LIFO, 2 = HIFO, 3 = WAFIFO (weighted avg FIFO), 4 = LOWIFO (lowest in first out)
+           "fiatcurrency":"dai.veth" | "eurc.veth",
+           "trackcostbasisaddresses":["address1"],
+           "entries":
+           {
+               "currencyiaddress": [
+                   {                       "timestamp": 1697938855,
+                       "costbasis": 0.76948382,
+                       "amount": 100.01234567
+                   }
+               ]
+           }
+       },
+       "offchaintransfers": {
+           "{
+               "fromsystem": "VRSC",
+               "tosystem": "VETH",
+               "address": "destinationaddress",
+               "exportid": "c06768f33978230dbd4203d99b7e68c6b59f7e41c8587909a9e32673be73a90f",
+               "rtindex": 0,
+               "currencies": [
+                   {
+                       "currency": "i5w5MuNik5NtLcYmNzcvaoixooEebB6MGV",
+                       "timestamp": 1539487305,
+                       "datetime": "2018-10-14, 08:5513:07",
+                       "costbasis": 0.12000000,
+                       "amount": 10.00010000,
+                       "lotbasis": 1.20001200
+                   }
+               ],
+               "totalamount": 10.00010000,
+               "totalfiatcostbasis": 1.20001200,
+            }"
+       },
+       "nativeprices": [
+           "{
+               "2025-01-01": 1.5
+            },"
+           "{
+               "2025-01-02": 1.6
+            },..."
+       ]
+   }
+2. count          (numeric, optional, default=10) The number of transactions to return
+3. from           (numeric, optional, default=0) The number of transactions to skip
+4. includeWatchonly (bool, optional, default=false) Include transactions to watchonly addresses (see 'importaddress')
+
+Result:
+[
+  {
+    "account":"accountname",       (string) DEPRECATED. The account name associated with the transaction. 
+                                                It will be "" for the default account.
+    "address":"VRSCTEST_address",    (string) The VRSCTEST address of the transaction. Not present for 
+                                                move transactions (category = move).
+    "category":"send|receive|move", (string) The transaction category. 'move' is a local (off blockchain)
+                                                transaction between accounts, and not associated with an address,
+                                                transaction id or block. 'send' and 'receive' transactions are 
+                                                associated with an address, transaction id and block details
+    "amount": x.xxx,          (numeric) The amount in VRSCTEST. This is negative for the 'send' category, and for the
+                                         'move' category for moves outbound. It is positive for the 'receive' category,
+                                         and for the 'move' category for inbound funds.
+    "vout" : n,               (numeric) the vout value
+    "fee": x.xxx,             (numeric) The amount of the fee in VRSCTEST. This is negative and only available for the 
+                                         'send' category of transactions.
+    "confirmations": n,       (numeric) The number of confirmations for the transaction. Available for 'send' and 
+                                         'receive' category of transactions.
+    "blockhash": "hashvalue", (string) The block hash containing the transaction. Available for 'send' and 'receive'
+                                          category of transactions.
+    "blockindex": n,          (numeric) The block index containing the transaction. Available for 'send' and 'receive'
+                                          category of transactions.
+    "txid": "transactionid", (string) The transaction id. Available for 'send' and 'receive' category of transactions.
+    "time": xxx,              (numeric) The transaction time in seconds since epoch (midnight Jan 1 1970 GMT).
+    "timereceived": xxx,      (numeric) The time received in seconds since epoch (midnight Jan 1 1970 GMT). Available 
+                                          for 'send' and 'receive' category of transactions.
+    "comment": "...",       (string) If a comment is associated with the transaction.
+    "otheraccount": "accountname",  (string) For the 'move' category of transactions, the account the funds came 
+                                          from (for receiving funds, positive amounts), or went to (for sending funds,
+                                          negative amounts).
+    "size": n,                (numeric) Transaction size in bytes
+  }
+]
+
+Examples:
+
+List the most recent 10 transactions in the systems
+> verus listtransactions 
+
+List transactions 100 to 120
+> verus listtransactions "*" 20 100
+
+As a json rpc call
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "listtransactions", "params": ["*", 20, 100] }' -H 'content-type: text/plain;' http://127.0.0.1:27486/
+

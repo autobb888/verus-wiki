@@ -1,0 +1,17 @@
+submitacceptednotarization "{earnednotarization}" "{notaryevidence}" sourceoffunds
+
+Finishes an almost complete notarization transaction based on the notary chain and the current wallet or pubkey.
+If successful in submitting the transaction based on all rules, a transaction ID is returned, otherwise, NULL.
+
+Arguments
+"earnednotarization"             (object, required) notarization earned on the other system, which is the basis for this
+"notaryevidence"                 (object, required) evidence and notary signatures validating the notarization
+"sourceoffunds"                  (string, optional) any valid source of funds to enable privacy when notarizing multiple PBaaS chains
+
+Result:
+txid                               (hexstring) transaction ID of submitted transaction
+
+Examples:
+> verus submitacceptednotarization "{earnednotarization}" "{notaryevidence}" "sourceoffunds"
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "submitacceptednotarization", "params": ["{earnednotarization}" "{notaryevidence}" "sourceoffunds"] }' -H 'content-type: text/plain;' http://127.0.0.1:27486/
+

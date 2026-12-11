@@ -1,0 +1,40 @@
+z_getencryptionaddress '{("address":"zaddress present in wallet" | "seed":"wallet seed for address", "hdindex":n - address to derive from seed | "rootkey":"extended private key"),
+                          "fromid":"id@ or i-address",
+                          "toid":"id@ or i-address",
+                          "returnsecret": true | false}'
+
+Returns z-address, viewing key, and optionally an extended secret key.
+
+Arguments:
+   "address"          (string, optional) z-address that is present in this wallet
+   "seed"             (string, optional) raw wallet seed
+   "hdindex"          (number, optional) address to derive from seed (default=0)
+   "rootkey"          (string, optional) extended private key
+   "fromid"           (string, optional) a key to be used between the fromid and the toid
+   "toid"             (string, optional) a key to be used between the fromid and the toid
+   "encryptionindex"  (number, optional) can be used as an index to derive the final encryption HD address from the derived seed (default=0)
+   "returnsecret"     (bool, optional) if true, returns extended private key - defaults to false
+
+
+Result:
+{
+  "extendedviewingkey" : "evk",            (string) "sapling" extended viewing key
+  "incomingviewingkey" : "ivk",            (string) "sapling" hex encoded incoming viewing key
+  "address" : "encryptionaddress",         (string) The encryption address derived
+  "extendedspendingkey" : "encryptionaddress", (string) Spending key for the address, if requested
+}
+
+Examples:
+
+Example1 description
+> verus z_getencryptionaddress '{"address":"localzaddress","fromid":"bob@","toid":"alice@"}
+
+Example2 description
+> verus z_getencryptionaddress '{"address":"localzaddress","fromid":"bob@","toid":"alice@"}
+
+Example3 description
+> verus z_getencryptionaddress '{"address":"localzaddress","fromid":"bob@","toid":"alice@"}
+
+Example4 description
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "z_getencryptionaddress", "params": ['{"address":"localzaddress","fromid":"bob@","toid":"alice@"}] }' -H 'content-type: text/plain;' http://127.0.0.1:27486/
+

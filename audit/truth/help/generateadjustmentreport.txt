@@ -1,0 +1,37 @@
+generateadjustmentreport
+
+Returns a report after going through all UTXOs from a specific height and creating transactions for every UTXO that
+contains a currency or derivative of a currency in the currencyAdjustments parameter.
+
+Arguments:
+  "{"                        (object, required) Adjustement data object
+      "currencyadjustments": {"currencyname":fractionofsatoshi,..},
+      "restitutionconversions": {"currencyname":conversionratetorestitutioncurrency,..},
+      "currencydefinitions": [{currencydefinition},..],              
+      "currencystates":      [{currencystate},..],                   
+      "adjustingaddresses":  {"chainid":"address",...},          
+      "expirybychain":       {"chainid":expiryheight,...},         
+      "offchaintransactions": ["hextx",...],         
+      "allfundedtransactions": ["hextx",...],         
+      "sendtransactions":    bool - default false, sends transactions if funded and signed
+      "currencyreportonly":  bool - default false, do not run full report and only output currencies and states
+      "currencyoverrides":   {"basket": {} | {"preservesupply": amount, "disgorgeexcess": {"reserve": fraction, ...}}, ...}
+                                optional: exclude basket, keep extra supply & same share of reserves, or disgorge excess to basket's holders
+  "}"
+
+Result:
+{
+  "total": 123.45           (numeric) Total amount in snapshot
+  "average": 61.7,          (numeric) Average amount in each address 
+  "utxos": 14,              (number) Total number of UTXOs in snapshot
+  "total_addresses": 2,     (number) Total number of addresses in snapshot,
+  "start_height": 91,       (number) Block height snapshot began
+  "ending_height": 91       (number) Block height snapsho finished,
+  "start_time": 1531982752, (number) Unix epoch time snapshot started
+  "end_time": 1531982752    (number) Unix epoch time snapshot finished
+}
+
+Examples:
+> verus generateadjustmentreport 
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "generateadjustmentreport", "params": [] }' -H 'content-type: text/plain;' http://127.0.0.1:27486/
+

@@ -4,3 +4,6 @@ form-api/submissions.db
 .env
 AGENT-API.md
 data/
+audit/log/
+audit/.cache/
+__pycache__/

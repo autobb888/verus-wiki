@@ -1,0 +1,98 @@
+# Verus v1.3.0 facts sheet
+
+Captured 2026-12-11. Every row cites its evidence. `E…` ids are wrapper call-log
+ids; `src/…` paths are in VerusCoin at tag `v1.3.0` (commit `b77518fc`, checked
+out at `audit/.cache/VerusCoin`); `help/…` and `release-notes/…` are in this
+folder. A fact with no evidence is written as **unknown**.
+
+## Versions
+
+| Fact | Value | Evidence |
+|---|---|---|
+| Current daemon release | v1.3.0, published 2026-12-02 | `release-notes/veruscoin-v1.3.0.md` |
+| `getinfo.VRSCversion` | `"1.3.0"` (mainnet and testnet) | E000209, E000212; `src/version.h:39` |
+| `getinfo.version` | `2000753` | E000209 |
+| `getinfo.protocolversion` | `170010` | E000209 |
+| Network subversion | `/MagicBean:2.0.7-3/` | E000218 (`getdeprecationinfo`) |
+| Upgrade status | Mandatory. Nodes had to be on v1.3 by 2026-12-04 19:00 UTC to stay connected | `release-notes/veruscoin-v1.3.0.md` |
+| Previous releases since the wiki's v1.2.14-2 | v1.2.17-6 (2026-08-23), v1.2.18 (2026-09-17), then v1.3.0 | GitHub releases list, retrieved 2026-12-11 |
+| Verus Mobile current release | v1.1.1, published 2026-11-15 | `release-notes/verus-mobile-v1.1.1.md` |
+
+## Hash algorithm
+
+| Fact | Value | Evidence |
+|---|---|---|
+| Name of the new algorithm | **VerusHash 2.3**, block solution version 9 | `src/crypto/verus_clhash.h:76` (`SOLUTION_VERUSHHASH_V2_3 = 9`); `src/pbaas/crosschainrpc.h:1933` (comment: "VerusHash 2.3 (solution version 9)") |
+| Activation | 2026-12-04 19:00:00 UTC (`1796410800`), same moment the second cleanup window opens | `src/pbaas/crosschainrpc.h:1930,1933` |
+| Activation is by time, not height | yes | same lines |
+| Why it changed | A fast path through VerusHash 2.2 was being exploited by staging PoW operations | `release-notes/veruscoin-v1.3.0.md`, "Block Hash Algorithm" |
+| Live on testnet now | yes; block 1356286 has solution version 9 | E000216, E000217 |
+| Miner support | "implemented in CC miner and other public miners", pool software, and the JavaScript libraries | release notes, same section |
+| VerusHash 2.2 | solution version 4 (`ACTIVATE_VERUSHASH2_2 = SOLUTION_VERUSV5`); superseded | `src/primitives/solutiondata.h:30,42` |
+
+The release notes do not use the name "2.3"; the source does.
+
+## Fees and chain parameters (identical on VRSC and VRSCTEST)
+
+| Fact | Value | Evidence |
+|---|---|---|
+| Root identity registration | 100 | E000210 (VRSCTEST), E000213 (VRSC) |
+| Referral levels | 3 | same |
+| Currency registration | 200 | same |
+| PBaaS system registration | 10,000 | same |
+| Currency import fee | 100 | same |
+| Identity import fee | 0.02 | same |
+| Transaction import / export fee | 0.01 / 0.01 | same |
+| Block time | 60 seconds | same |
+| Default `paytxfee` / `relayfee` | 0.0001 / 0.000001 | E000209 |
+| VRSC chain id | `i5w5MuNik5NtLcYmNzcvaoixooEebB6MGV` | E000213 |
+| VRSCTEST chain id | `iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq` | E000210 |
+
+## DeFi, bridge and limits (time-sensitive: write as "as of v1.3.0, December 2026")
+
+| Fact | Value | Evidence |
+|---|---|---|
+| Cause | Ethereum bridge exploit, 2026-05-17 | `src/pbaas/crosschainrpc.h:1924` (comment) |
+| First cleanup window | 2026-07-07 17:00 UTC to 2026-07-09 18:00 UTC | `src/pbaas/crosschainrpc.h:1925-1927` |
+| Second cleanup window | 2026-12-04 19:00 UTC to 2026-12-18 19:00 UTC | `src/pbaas/crosschainrpc.h:1930-1931` |
+| DeFi status at v1.3.0 | Not fully re-enabled. v1.3.0 secures the protocol "to enable the upgraded DeFi cleanup processes"; "there may be one more critical, non-mandatory release before DeFi is fully re-enabled" | release notes, "Security" |
+| Bridge contract upgrade | Not yet voted. v1.3.0 "does not include the specific hash required to vote"; an announcement or minor release will follow | release notes, "Verus Ethereum Bridge Contract Update" |
+| Conversion algorithm | New iterative conversion closes the gap between conversion price and via price; active after the cleanup window opens | release notes, "DeFi Advances" |
+| Max reserve currencies per basket | 20 in v1.3.0 source (was 10). Release notes: allowed for "new currency definitions after the cleanup window closes" | `src/pbaas/reserves.h:1414`, `src/pbaas/crosschainrpc.h:537`; release notes, "DeFi Advances" |
+| Does `definecurrency` succeed on testnet right now | **unknown** until the sandbox is funded (plan Task 11) | — |
+
+## Commands
+
+| Fact | Value | Evidence |
+|---|---|---|
+| Commands listed by `help` | 200 | `commands.txt`, `help-categories.txt` |
+| In daemon, no wiki entry (before the audit) | `generateadjustmentreport`, `getmemoryinfo`, `zcsamplejoinsplit`. (`getmemoryinfo` added to `control.md` in the audit.) | `commands.txt` vs `docs/command-reference/` headings |
+| In wiki, unknown to daemon | `minerids`, `notaries`, `refundfailedlaunch` (`help <cmd>` → "unknown command") | checked 2026-12-11 |
+| `minerids`, `notaries` | Only an argument-conversion entry remains in the client; no server command is registered | `src/rpc/client.cpp:1800-1801`; no match elsewhere in `src/rpc`, `src/wallet` |
+| `refundfailedlaunch` | No occurrence in `src/rpc` or `src/wallet` | grep at `v1.3.0` |
+| `registernamecommitment` with no `sourceoffunds` | Uses the transparent wildcard `*`: any R-address and any identity the wallet can spend for may fund it | `help/registernamecommitment.txt`; `src/rpc/pbaasrpc.cpp:15054`, `:7718` |
+| `registeridentity` with no `sourceoffunds` | Same wildcard default | `help/registeridentity.txt`; `src/rpc/pbaasrpc.cpp` (`registeridentity`, "wildCardTransparentAddress = true") |
+| Wildcards accepted by `sendcurrency` | `*`, `R*`, `i*` | `help/sendcurrency.txt` |
+| `getidentitieswithaddress` / `…withrecovery` / `…withrevocation` | Need the daemon started with `-idindex=1`; otherwise error -32602 | live error 2026-12-11; this audit's daemon runs without the flag |
+| Not verified live in this audit | Everything in the `never` class of `audit/policy.json`, and anything needing a wildcard | `audit/policy.json` |
+
+## Verus Mobile v1.1.1 (from release notes only; the app is not tested here)
+
+| Fact | Evidence |
+|---|---|
+| VerusIDs can be registered in the app: guided name commitment and registration, with sub-identities, referral discounts, automatic private address setup, saved progress | `release-notes/verus-mobile-v1.1.1.md` |
+| In-app identity updates: controlling addresses, required signatures, recovery and revocation authorities, private address | same |
+| Identity transfer, optionally with the funds it holds, including transfer to another VerusID | same |
+| Link identities page discovers and links several identities at once | same |
+
+## Open items
+
+- Why `minerids`, `notaries`, `refundfailedlaunch` were documented at all (possibly from older help text) is **unknown**; the wiki should not list them as available in v1.3.0.
+- Mainnet block subsidy, halving schedule and supply figures are not captured here; settle per page from `getblocksubsidy` and source.
+
+## Private data found in the published wiki (2026-12-11)
+
+| Fact | Value | Evidence |
+|---|---|---|
+| A generated RPC credential pair was printed in curl examples | 22 occurrences in `command-reference/identity.md`, `mining.md`, `generating.md`, published since 2026-02-10. Not in use by either running daemon. Replaced with `rpcuser:rpcpassword` | `python3 audit/leakcheck.py --all` before and after |
+| Real addresses from the owner's testnet wallet appear in pages | `command-reference/wallet.md`, `concepts/on-chain-file-storage.md`, `command-reference/rawtransactions.md` (13 occurrences) | `python3 audit/leakcheck.py --all`; fixed in each page's audit |

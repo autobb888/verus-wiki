@@ -1,0 +1,17 @@
+clearrawmempool '["evidence","reservetransfer","offermap","chaintransfer","priorconversion"]'
+
+Clear the mempool of all transactions on this node.
+
+Arguments:
+   []          (array, optional) if present, this is an array of caches to clear. If not present all caches are clear.
+                                 If present, only specified caches are cleared.
+
+
+Result:
+   none on success
+
+
+Examples
+> verus clearrawmempool 
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "clearrawmempool", "params": [] }' -H 'content-type: text/plain;' http://127.0.0.1:27486/
+
