@@ -1,221 +1,332 @@
-# Issues found in Verus v1.3.0, for the core developers
+# Verus v1.3.0: issues found during a documentation audit
 
-Found while auditing the community wiki against the v1.3.0 daemon (tag `v1.3.0`,
-commit `b77518fc`), 2026-12-11. Source paths are relative to the VerusCoin
-repository. "Live" means observed on a running v1.3.0 node (VRSCTEST unless
-stated); "source" means read in the code and not run.
+For the Verus core developers. Found while checking every command and claim in
+a community wiki against a running v1.3.0 daemon and the v1.3.0 source.
 
-Each item says how sure we are. Items marked **source only** deserve a second
-look before being acted on: three source-only readings in this audit turned
-out wrong when checked live.
+- **Version:** VerusCoin tag `v1.3.0`, commit `b77518fc`; `getinfo` reports
+  `"VRSCversion": "1.3.0"`, `"version": 2000753`.
+- **Nodes:** official Linux x86_64 CLI build in Docker. VRSCTEST for anything
+  that writes; a VRSC mainnet node for read-only calls.
+- **Dates:** 2026-12-11 (UTC) unless stated.
+- **Source paths** are relative to the VerusCoin repository at that tag.
+
+## How each item was checked
+
+Every item carries one of these labels. Nothing here is reported on the
+strength of a guess.
+
+| Label | Meaning |
+|---|---|
+| **Reproduced live** | Run on a v1.3.0 node. The command and the output are quoted, and it can be repeated. |
+| **Observed live, once** | Happened on a v1.3.0 node and was deliberately not repeated; the reason is given. |
+| **Source only** | Read in the v1.3.0 code and not run; the reason is given. Three source-only readings in this audit turned out wrong when run, so treat these as leads to confirm. |
+| **Pending** | A live check is planned and has not been run yet. |
+
+## Summary
+
+| # | Issue | Kind | Checked |
+|---|---|---|---|
+| 1.1 | `getcurrencyconverters` with `amount` and no `slippage` freezes the node | Bug, high | Observed live, once + source |
+| 1.2 | `-bootstrap` sets a misspelled option, so its wallet clean-up never runs | Bug | Source only; live check pending |
+| 1.3 | CLI cannot pass a number to `getchaintxstats` | Bug | Reproduced live |
+| 1.4 | `definecurrency` succeeds while DeFi is disabled; the reason for the rejection is only in `debug.log` | Bug / usability | Reproduced live |
+| 1.5 | `clearrawmempool` reads only the first entry of its cache list | Bug | Source only |
+| 2.1 | Identity commands pay from the whole wallet when `sourceoffunds` is left out | Risky default | Source + help; live check pending |
+| 2.2 | `makeoffer` silently ignores a low `expiryheight` | Risky default | Source only; live check pending |
+| 2.3 | An i-address in `primaryaddresses` is silently dropped | Risky default | Source only; live check pending |
+| 2.4 | `setgenerate` thread count and staking switch | Undocumented behaviour | Source only |
+| 2.5 | `makeoffer` with `returntx` true still broadcasts a transaction | Risky default | Source only; live check pending |
+| 3 | Help text that does not match the code (18 commands) | Documentation | Per row |
+| 4 | Behaviour worth documenting upstream | Documentation | Per item |
 
 ## 1. Bugs
 
-### 1.1 `getcurrencyconverters` with `amount` and no `slippage` hangs the node (high)
+### 1.1 `getcurrencyconverters` with `amount` and no `slippage` freezes the node (high)
 
-- **What happened (live):** this read-only call never returned:
-  `getcurrencyconverters '{"convertto":"USD","fromcurrency":[{"currency":"VRSCTEST"}],"amount":10}'`
-  From that second the node answered no other RPC call and connected no more
-  blocks. One `verus-httpworker` thread stayed at 100% CPU for over 20 minutes
-  (still spinning when this was written). The same query with
-  `"slippage":0.01` and `fromcurrency` as a string had returned normally one
-  second earlier.
-- **Where (source):** `GetNecessaryAmountForConversion`,
-  `src/rpc/pbaasrpc.cpp:6775-6937`. The loop `do { … } while (nextError > 0);`
-  (ends at line 6933) has no iteration limit. Its only other exits are the
-  "Price too high" and "Slippage too high" checks, and both are skipped when
-  `maxPriceTarget` and `maxSlippage` are 0 (lines 6881-6883, 6890-6892). If a converter
-  cannot reach the requested `amount`, `nextError` stays positive and the input
-  is nudged up by as little as one satoshi per pass (lines 6925-6930).
-  The caller holds `cs_main` around it (`src/rpc/pbaasrpc.cpp:7266`), which is
-  why the whole node stalls.
-- **Why it matters:** any client with RPC access can freeze a node with one
-  documented, read-only call (the help text lists `amount` and `slippage` as
-  separate optional fields). There is no way to interrupt it short of killing
-  the process.
-- **Suggested fix:** cap the iterations, return an error when the error term
-  stops shrinking, and do not hold `cs_main` for the search.
-- **Confidence:** live for the hang and the trigger (wrapper call E001112 at
-  17:32:49 UTC, 2026-12-11, was the first call that never returned; every later
-  call timed out); source for the cause (not confirmed with a debugger).
+**Checked: observed live, once (VRSCTEST), plus source.** Not repeated, because
+the only way out was to kill the daemon.
+
+What was run, one second apart, on the same node:
+
+```
+17:32:48  getcurrencyconverters '{"convertto":"USD","fromcurrency":"VRSCTEST","amount":10,"slippage":0.01}'
+          -> returned normally (one converter, VRSC-USD)
+17:32:49  getcurrencyconverters '{"convertto":"USD","fromcurrency":[{"currency":"VRSCTEST"}],"amount":10}'
+          -> never returned
+```
+
+What followed:
+
+- No RPC call of any kind was answered after 17:32:49 (`getblockcount`,
+  `getinfo`, `listidentities`, `getoffers` all timed out at 180 s).
+- The last `UpdateTip` in `debug.log` is at 17:32:38 (height 1356324). No block
+  was connected after that, while peers stayed connected.
+- One `verus-httpworker` thread sat at 100% CPU from then on. It was still
+  spinning 76 minutes later.
+- `SIGTERM` did not stop the daemon. It was killed by `SIGKILL` at 18:53 after
+  a 5-minute grace period, without a clean shutdown.
+
+The two calls differ in two ways: the second has no `slippage`, and it passes
+`fromcurrency` as an array of objects. The source points at the missing
+`slippage`:
+
+- `GetNecessaryAmountForConversion`, `src/rpc/pbaasrpc.cpp:6775-6934`, searches
+  for the input amount in a `do { … } while (nextError > 0);` loop (ends at
+  line 6933) with no iteration limit.
+- Its only early exits are "Price too high" (`:6837`, `:6883`) and "Slippage
+  too high" (`:6892`). Both tests start with `if (maxPriceTarget && …)` /
+  `if (maxSlippage && …)`, so both are skipped when the caller gave neither.
+- When the requested output cannot be reached, `nextError` stays positive and
+  the input grows by as little as one satoshi per pass (`:6925-6930`). A basket
+  that holds less of the target currency than `amount` can never deliver it, so
+  the loop has no end. A testnet with many small baskets makes that likely.
+- The caller holds `cs_main` around the search (`LOCK(cs_main)` at `:7266`),
+  which is why block processing and every other RPC stop too.
+
+Why it matters: any client with RPC access can freeze a node with one
+read-only call that the help text presents as normal (`amount` and `slippage`
+are listed as separate optional fields). The node does not recover and does
+not shut down cleanly.
+
+Suggested fix: cap the iterations; stop when the error term no longer shrinks
+or the input exceeds the available reserve; do the search without `cs_main`.
+
+To confirm on a disposable node: run the second call above on a VRSCTEST node
+you can afford to kill. Expect the RPC to hang and `getblockcount` from a
+second terminal to hang with it.
 
 ### 1.2 `-bootstrap` sets a misspelled option, so its wallet clean-up never runs
 
-- **Source:** `src/init.cpp:1699` does `OverrideSetArg("-zappwallettxes","2");`
-  under the comment "wipe transactions from wallet to create a clean slate".
-  The real option is `-zapwallettxes` (`src/init.cpp:449`, read at `:1020`,
-  `:2071`, `:2210`). Nothing in the source reads the two-p spelling.
-- **Effect:** `-bootstrap` removes the chain data but does not clear wallet
-  transactions as intended.
-- **Confidence:** source only (grep of the whole tree; not run).
+**Checked: source only (search of the whole tree). Live check pending.**
+
+- `src/init.cpp:1699`: `OverrideSetArg("-zappwallettxes","2");` under the
+  comment "wipe transactions from wallet to create a clean slate".
+- The real option is `-zapwallettxes` (`src/init.cpp:449`, read at `:1020`,
+  `:2071`, `:2210`). Nothing reads the spelling with two p's.
+- Effect: `-bootstrap` removes the chain data (`blocks`, `chainstate`,
+  `notarisations`, `peers.dat`, `komodostate`, `signedmasks`) and leaves the
+  wallet's transactions as they were.
+
+Live check planned: start a node with `-bootstrap` and look in `debug.log` for
+the "Zapping all transactions from wallet" line that `-zapwallettxes` prints.
 
 ### 1.3 The CLI cannot pass a number to `getchaintxstats`
 
-- **Live:** `verus getchaintxstats 2016` fails with
-  `JSON value is not an integer as expected`.
-- **Source:** `src/rpc/client.cpp` has no parameter-conversion entry for
-  `getchaintxstats`, so `nblocks` is sent as a string. The RPC form works per
-  `src/rpc/blockchain.cpp:1142`.
-- **Confidence:** live for the failure; source for the cause.
+**Checked: reproduced live (VRSCTEST).**
 
-### 1.4 `definecurrency` succeeds while DeFi is disabled; the reason for the later rejection is only in `debug.log`
+```
+$ verus getchaintxstats
+{ "time": 1797008285, "txcount": 3857044, … "window_block_count": 43200, … }
 
-- **Live:** with the notification oracle's DeFi switch on, `definecurrency`
-  for a plain token (`options` 32, `proofprotocol` 2) builds and returns a
-  transaction. `sendrawtransaction` then fails with only
-  `16: bad-txns-failed-precheck`. The actual reason ("All DeFi functions
-  temporarily disabled for security alert by notification oracle. Import
-  rejected.") appears only in `debug.log` (`src/pbaas/pbaas.cpp:505-513`).
-- **Suggestion:** have `definecurrency` (and `sendcurrency` conversions)
-  refuse up front with that message, or pass the precheck reason back through
-  the RPC error.
-- **Confidence:** live.
+$ verus getchaintxstats 2016
+error code: -1
+error message:
+JSON value is not an integer as expected
+```
+
+Cause (source): `src/rpc/client.cpp` has no parameter-conversion entry for
+`getchaintxstats`, so the CLI sends `nblocks` as a string;
+`src/rpc/blockchain.cpp:1142` expects an integer. A JSON-RPC client that sends
+a number is unaffected.
+
+### 1.4 `definecurrency` succeeds while DeFi is disabled; the reason for the rejection is only in `debug.log`
+
+**Checked: reproduced live (VRSCTEST).**
+
+With the notification oracle's DeFi switch set:
+
+```
+$ verus definecurrency '{"name":"wikiaudit","options":32,"proofprotocol":2,
+    "idregistrationfees":0.01,"idreferrallevels":0,"preallocations":[{"wikiaudit@":1000}]}'
+{ "tx": { "txid": "94b2ce08…b861", … }, "hex": "0400008085202f89…" }      <- success
+
+$ verus sendrawtransaction 0400008085202f89…
+error code: -26
+error message:
+16: bad-txns-failed-precheck
+```
+
+The reason appears only in `debug.log`: "All DeFi functions temporarily
+disabled for security alert by notification oracle. Import rejected."
+(`src/pbaas/pbaas.cpp:505-513`).
+
+Suggestion: have `definecurrency` (and conversions through `sendcurrency`)
+refuse up front with that message, or return the precheck reason in the RPC
+error.
 
 ### 1.5 `clearrawmempool` reads only the first entry of its cache list
 
-- **Source:** `src/rpc/blockchain.cpp:754`: the loop over the cache names runs
+**Checked: source only.** Not run: it empties the node's mempool.
+
+- `src/rpc/blockchain.cpp:754`: the loop over the cache names is
   `for (int i = 0; i < params.size(); i++)` and reads `params[0][i]`.
   `params.size()` is the number of RPC arguments (1), not the length of the
   array, so only the first name is honoured.
   `clearrawmempool '["evidence","offermap"]'` clears the evidence cache only.
-- **Also:** `mempool.clear()` at `:783` runs in every case, so passing a list
-  narrows which caches are cleared but always empties the mempool. The help
-  text reads as if the list selects what is cleared.
-- **Confidence:** source only (not run; the command is destructive).
+- `mempool.clear()` at `:783` runs in every case. A list narrows which caches
+  are cleared but the mempool is always emptied; the help reads as if the list
+  selects what is cleared.
 
 ## 2. Defaults that can surprise or cost users
 
-### 2.1 Identity commands fund themselves from the whole wallet when `sourceoffunds` is omitted
+### 2.1 Identity commands pay from the whole wallet when `sourceoffunds` is left out
 
-- **Source:** `registernamecommitment` (`src/rpc/pbaasrpc.cpp:15054`) and
-  `registeridentity` (`:15530`) default the source to the wildcard `"*"`;
-  `find_utxos` (`:7710-7718`) treats that as "all transparent addresses and
-  IDs". `updateidentity` has the same default (`:16489`), and
-  `revokeidentity` / `recoveridentity` go through it. The help text for the
-  first two does say so ("if not specified, transparent wildcard "*" is used");
-  the help for `updateidentity`, `revokeidentity` and `recoveridentity` does not.
-- **Why it matters:** a wallet that holds several identities' funds (a service,
-  an agent, a shared node) pays registration fees from whichever coins are
-  selected, including funds held by other identities.
-- **Suggestion:** say it in every command's help, and consider defaulting to
-  the control address / the identity being updated.
-- **Confidence:** source and help text. Live confirmation: see 5.1.
+**Checked: source and help text. Live check pending.**
+
+- `registernamecommitment` (`src/rpc/pbaasrpc.cpp:15054`) and
+  `registeridentity` (`:15530`) default the funding source to the wildcard
+  `"*"`. `find_utxos` (`:7710-7718`) treats that as every transparent address
+  and every identity the wallet can spend for.
+- `updateidentity` has the same default (`:16489`); `revokeidentity`,
+  `recoveridentity` and `setidentitytimelock` build their arguments and call
+  it (`:16978`, `:17083`, `:17178`).
+- The help for the first two says so ("if not specified, transparent wildcard
+  "*" is used"). The help for the other four does not.
+
+Why it matters: a wallet that holds funds for several identities (a service,
+an agent, a shared node) pays fees from whichever coins are selected,
+including coins held by other identities.
+
+Suggestion: say it in every command's help; consider defaulting to the control
+address or to the identity being changed.
+
+Live check planned: one `registernamecommitment` with only a name and an empty
+control address, then decode the transaction and list where its inputs came
+from.
 
 ### 2.2 `makeoffer` silently ignores an `expiryheight` at or below the default
 
-- **Source:** `src/rpc/pbaasrpc.cpp:8132-8136`: the value is used only if it is
-  greater than the transaction's default expiry (current height + 20). A lower
-  or past height is ignored without a message.
-- **Confidence:** source only.
+**Checked: source only. Live check pending.**
+
+`src/rpc/pbaasrpc.cpp:8132-8136`: the value is used only if it is greater than
+the transaction's default expiry (current height + 20). A lower or past height
+is ignored without a message, and the offer expires after about 20 blocks.
 
 ### 2.3 An identity or i-address in `primaryaddresses` is silently dropped
 
-- **Source:** `src/key_io.cpp:818-826` keeps only public-key and key-hash
-  destinations. Other entries vanish, which can leave fewer addresses than
-  `minimumsignatures`.
-- **Suggestion:** reject the request with an error instead.
-- **Confidence:** source only.
+**Checked: source only. Live check pending.**
+
+`src/key_io.cpp:818-826` keeps only public-key and key-hash destinations.
+Other entries vanish, which can leave fewer addresses than
+`minimumsignatures`. Suggestion: refuse the request.
 
 ### 2.4 `setgenerate` thread count and staking switch interact in ways the help does not describe
 
-- **Source:** `src/rpc/mining.cpp:348-382`, `src/init.cpp:2394-2398`,
-  `src/miner.cpp:4898-4971`.
-  - `setgenerate true N` (N > 0) sets mining threads and does not turn staking on.
-  - `setgenerate true 0` turns staking on and keeps any thread count stored
-    earlier, so after `setgenerate true 4` it does not stop mining.
-  - `setgenerate true` with no count reuses the stored count: 0 on a default
-    daemon (staking only), all cores if started with `-gen`.
-  - At start-up only `-mint` turns staking on; `gen=1` with `genproclimit=0`
-    starts neither.
-- The help says "setgenerate true with 0 genproclimit turns on staking" and
-  nothing about the rest. Several community guides had it wrong in different
-  directions.
-- **Confidence:** source only (the audit does not change mining on a shared node).
+**Checked: source only.** Not run: it changes the mining state of a node other
+people use.
+
+`src/rpc/mining.cpp:348-382`, `src/init.cpp:2394-2398`,
+`src/miner.cpp:4898-4971`:
+
+- `setgenerate true N` (N > 0) sets mining threads and does not turn staking on.
+- `setgenerate true 0` turns staking on and keeps any thread count stored
+  earlier, so after `setgenerate true 4` it does not stop mining.
+- `setgenerate true` with no count reuses the stored count: 0 on a default
+  daemon (staking only), all cores if started with `-gen`.
+- At start-up only `-mint` turns staking on; `gen=1` with `genproclimit=0`
+  starts neither.
+
+The help says "setgenerate true with 0 genproclimit turns on staking" and
+nothing about the rest. Community guides had it wrong in several directions.
 
 ### 2.5 `makeoffer` with `returntx` true still broadcasts a transaction
 
-- **Source:** `src/rpc/pbaasrpc.cpp:8608-8626`: the preparatory transaction
-  that commits the offered funds is added to the mempool and relayed before
-  the `returntx` branch at `:8631`. The help says `returntx` "returns a
-  transaction waiting for taker completion instead of posting".
-- **Effect:** a caller who uses `returntx` as a dry run has already moved the
-  offered funds into the offer commitment.
-- **Confidence:** source only; to be confirmed live on testnet.
+**Checked: source only. Live check pending.**
+
+`src/rpc/pbaasrpc.cpp:8608-8626`: the preparatory transaction that commits the
+offered funds is added to the mempool and relayed before the `returntx` branch
+at `:8631`. The help says `returntx` "returns a transaction waiting for taker
+completion instead of posting". A caller who uses it as a dry run has already
+moved the offered funds.
 
 ## 3. Help text that does not match the code
 
-| Command | Help says | Actual | Confidence |
-|---|---|---|---|
-| `getcurrencyconverters` | Example: `getcurrencyconverters '["currency1","currency2",...]'` | That form fails with "Invalid first currency". Separate arguments work: `getcurrencyconverters "VRSCTEST" "USD"` | live |
-| `registernamecommitment` | A commitment for a name that exists "may succeed, but will never be able to be used" | Refused up front: error -8 "Identity already exists." (`src/rpc/pbaasrpc.cpp:15047-15050`) | live |
-| `decodescript` | Result has `asm` and `hex` | Neither is returned (P2PKH, cryptocondition and empty scripts tried) | live |
-| `getmininginfo` | Result has `localsolps`, `networksolps` | A VerusHash chain returns `localhashps`, `networkhashps` (`src/rpc/mining.cpp:522-529`) | live |
-| `processupgradedata` | Field `activationtime` | The code reads `activationtargettime` (`src/pbaas/pbaas.cpp:7352`) | source only |
-| `getblockhashes` | `options` is "required" | Two or three arguments are accepted | source only |
-| `definecurrency` | `idregistrationfees`, `idreferrallevels` are "required" | Both have defaults | source only |
-| `getnewaddress` and the other account arguments | Any string other than `""` "will result in an error" | Any string is accepted; the check in `AccountFromValue` is commented out (`src/wallet/rpcwallet.cpp:130-136`) | live |
-| `getidentitieswithaddress` | `unspent` "default=false" | The code defaults it to true (`src/rpc/pbaasrpc.cpp:18075`); the recovery and revocation variants default to false | source only (needs `-idindex=1`) |
-| `signdata` | Usage block names the field `mmrhash` | The code reads `mmrhashtype` (`src/wallet/rpcwallet.cpp:1377`); the argument list further down the same help text has it right | source and help text |
-| `updateidentity` | Nothing about content being replaced | `contentmultimap` is always cleared first (`src/rpc/pbaasrpc.cpp:16199-16206`); with `returntx` true and no `feeoffer`, no fee is calculated (`:16697-16698`) | source only |
-| `getlaunchinfo` | Result fields `txid`, `voutnum`, `transactionproof` | The code returns `notarizationtxid`, `notarizationvoutnum`, `notarizationproof`, `exporttxid`, `exportvoutnum`, `exportproof`, … (`src/rpc/pbaasrpc.cpp:5225-5241`) | source only |
-| `definecurrency` | `notarizationprotocol`: "if 2, currency can be minted by whoever controls the ID" (the `proofprotocol` text repeated) | The values are 1 = auto-notarization, 2 = notary confirmation, 3 = chain identity controls notarization (`src/pbaas/crosschainrpc.h:592-597`) | source and help text |
-| `getcurrencytrust` | The currency list is "optional" | Exactly one argument is required (`src/rpc/pbaasrpc.cpp:18537`); pass `'[]'` for all | source only |
-| `getpendingtransfers`, `getimports` | `chainname` is "optional … no parameter returns current chain" | Both refuse a call with no argument (`src/rpc/pbaasrpc.cpp:3265`, `:3710`) | source only |
-| `sendcurrency` | `minconf` "default=1" | Starts at 0 (`src/rpc/pbaasrpc.cpp:11187`); raised to 1 only when the source is a z-address (`:12978`) | source only |
-| `takeoffer` | Result key `hextx` | The code returns `tx` (with optional `errors`) or `txid`, plus `fee` (`src/rpc/pbaasrpc.cpp:9862`) | source only |
-| `help walletpassphrase`, `walletlock`, `walletpassphrasechange` | "unknown command" on an unencrypted wallet | The commands are registered (`src/rpc/server.cpp:388-390`); `help` hides them until the wallet is encrypted, so the `help` listing shows 200 commands | live for the message, source for the rest |
+| # | Command | Help says | Actual | Checked |
+|---|---|---|---|---|
+| 3.1 | `getcurrencyconverters` | Example: `getcurrencyconverters '["currency1","currency2",...]'` | `getcurrencyconverters '["VRSCTEST","USD"]'` → error -32602 "Invalid first currency". Separate arguments work: `getcurrencyconverters "VRSCTEST" "USD"` | Reproduced live |
+| 3.2 | `registernamecommitment` | A commitment for a name that exists "may succeed, but will never be able to be used" | Refused: error -8 "Identity already exists." (`src/rpc/pbaasrpc.cpp:15047-15050`) | Reproduced live |
+| 3.3 | `decodescript` | Result has `asm` and `hex` | Neither is returned. A P2PKH script gives `type`, `spendableoutput`, `reqSigs`, `addresses`, `p2sh` | Reproduced live |
+| 3.4 | `getmininginfo` | Result has `localsolps`, `networksolps` | A VerusHash chain returns `localhashps`, `networkhashps` (`src/rpc/mining.cpp:522-529`) | Reproduced live |
+| 3.5 | `getimports`, `getpendingtransfers` | `chainname` is "optional … no parameter returns current chain in daemon" | A call with no argument returns error -1 and the usage text (`src/rpc/pbaasrpc.cpp:3710`, `:3265`) | Reproduced live (mainnet) |
+| 3.6 | `getlaunchinfo` | Result fields `txid`, `voutnum`, `transactionproof` | `getlaunchinfo vARRR` returns `currencydefinition`, `notarizationtxid`, `notarizationvoutnum`, `notarizationproof`, `exporttxid`, `exportvoutnum`, `exportproof`, `launchnotarization`, `notarynotarization` (`src/rpc/pbaasrpc.cpp:5225-5241`) | Reproduced live (mainnet) |
+| 3.7 | `getnewaddress` and the other account arguments | Any string other than `""` "will result in an error" | `getnewaddress mining` returns an address; the check in `AccountFromValue` is commented out (`src/wallet/rpcwallet.cpp:130-136`) | Reproduced live |
+| 3.8 | `help walletpassphrase`, `walletlock`, `walletpassphrasechange` | "help: unknown command: walletpassphrase" on an unencrypted wallet | The commands are registered (`src/rpc/server.cpp:388-390`); `help` hides them until the wallet is encrypted, so the listing shows 200 commands | Reproduced live for the message; source for the rest |
+| 3.9 | `getcurrencytrust` | The currency list is "optional" | Exactly one argument is required (`src/rpc/pbaasrpc.cpp:18537`); pass `'[]'` for all | Source only; live check pending |
+| 3.10 | `signdata` | Usage block names the field `mmrhash` | The code reads `mmrhashtype` (`src/wallet/rpcwallet.cpp:1377`); the argument list lower in the same help has it right | Source and help; live check pending |
+| 3.11 | `takeoffer` | Result key `hextx` | The code returns `tx` (with optional `errors`) or `txid`, plus `fee` (`src/rpc/pbaasrpc.cpp:9862`) | Source only; live check pending |
+| 3.12 | `updateidentity` | Nothing about content being replaced | `contentmultimap` is always cleared first (`src/rpc/pbaasrpc.cpp:16199-16206`); with `returntx` true and no `feeoffer`, no fee is calculated (`:16697-16698`) | Source only; live check pending |
+| 3.13 | `getidentitieswithaddress` | `unspent` "default=false" | The code defaults it to true (`src/rpc/pbaasrpc.cpp:18075`); the recovery and revocation variants default to false | Source only (needs `-idindex=1`) |
+| 3.14 | `sendcurrency` | `minconf` "default=1" | Starts at 0 (`src/rpc/pbaasrpc.cpp:11187`); raised to 1 only when the source is a z-address (`:12978`) | Source only |
+| 3.15 | `definecurrency` | `notarizationprotocol`: "if 2, currency can be minted by whoever controls the ID" (the `proofprotocol` text repeated) | 1 = auto-notarization, 2 = notary confirmation, 3 = chain identity controls notarization (`src/pbaas/crosschainrpc.h:592-597`) | Source and help |
+| 3.16 | `definecurrency` | `idregistrationfees`, `idreferrallevels` are "required" | Both have defaults (100 and 3) | Source only |
+| 3.17 | `processupgradedata` | Field `activationtime` | The code reads `activationtargettime` (`src/pbaas/pbaas.cpp:7352`) | Source only |
+| 3.18 | `getblockhashes` | `options` is "required" | Two or three arguments are accepted | Source only |
 
 ## 4. Behaviour worth documenting upstream (not bugs)
 
-- **A default identity cannot be revoked.** `revokeidentity` refuses an
-  identity whose recovery authority is itself: "Identity's recovery authority
-  is itself; revoking would make it irrecoverable"
-  (`src/rpc/pbaasrpc.cpp:17068-17071`; live, with `returntx` true). The help
-  for `revokeidentity` does not mention it, and identities are their own
-  revocation and recovery authority by default.
-- **The `namereservation` returned by `registernamecommitment` now always
-  carries `version`** (the advanced reservation, root identities included).
-  Older guides that build the object by hand without `version` fail with
-  "Invalid commitment salt or referral ID", because the object is then parsed
-  as the old form (`src/rpc/pbaasrpc.cpp:15304-15316`). Live for the output
-  shape; source for the failure.
+- **A default identity cannot be revoked.** *Reproduced live:*
+  `revokeidentity "wikiaudit@" true false 0.0001 <address>` → error -8
+  "Identity's recovery authority is itself; revoking would make it
+  irrecoverable" (`src/rpc/pbaasrpc.cpp:17068-17071`). The help for
+  `revokeidentity` does not mention it, and identities are their own revocation
+  and recovery authority by default.
+- **The `namereservation` from `registernamecommitment` now always carries
+  `version`,** root identities included. Guides that build the object by hand
+  without `version` fail with "Invalid commitment salt or referral ID", because
+  the object is then parsed as the old form
+  (`src/rpc/pbaasrpc.cpp:15304-15316`). *Reproduced live* for the output shape;
+  source for the failure.
 - **`updateidentity` always starts from an empty `contentmultimap`**
   (`src/rpc/pbaasrpc.cpp:16199-16206`): the new identity state holds only the
-  content passed in that update. Source only; to be shown live.
-- **Referral payouts on a root identity:** registrant pays 80; 20 goes to the
-  referrer and 20 to the referrer's own referrer; 40 is the fee (live,
-  registration tx `e91a30e6…bd23` on VRSCTEST).
-- **`README.md` in the repository is stale:** it names VerusHash 2.0 and old
-  reward figures, and gives a maximum supply of 83,540,184 VRSC that the audit
-  could not reproduce from the v1.3.0 emission code (a sum over the mainnet
-  eras gives about 84.5 million). One of the two numbers needs a source.
-- **`minerids`, `notaries` and `refundfailedlaunch`** are no longer commands in
-  v1.3.0 (`help <cmd>` answers "unknown command"). If that is intended, a line
-  in the release notes would help downstream documentation.
-
-- **`-enablefileencryption` is undocumented.** `signdata` with `filename`
-  (`src/wallet/rpcwallet.cpp:1220`) and the file commands in
-  `src/rpc/misc.cpp:719`, `:728` refuse to read any file unless the daemon was
-  started with `-enablefileencryption`. The option is not registered in
-  `src/init.cpp`, so `-help` does not list it, and the error
-  ("Cannot read file: <path> for data output"; live for a missing path) does
-  not name it.
-- **Two different `MIN_RESERVE_RATIO` constants.**
-  `src/pbaas/crosschainrpc.h:538` has 5%, `src/pbaas/reserves.h:1410` has 1%
-  with the comment "we will not start a chain with less than 1% reserve
-  ratio". Source only.
-- **`definecurrency` field `notarizationreward`** appears in older examples but
-  no source file reads it (0 matches in `src`).
+  content passed in that update. *Source only; live check pending.* A public
+  mainnet identity's history shows content keys appearing and disappearing
+  between updates, which fits.
 - **Content removal has no documented RPC form.** There is no
   `contentmultimapremove` field (0 matches in `src`); a removal is a
   `contentmultimap` entry under `vrsc::identity.multimapremove`
   (`src/key_io.cpp:1259-1283`). The `updateidentity` help does not describe
-  it, and community guides describe a top-level field that the daemon ignores
-  without an error.
+  it. Community guides describe a top-level field, which the daemon ignores
+  without an error, and because of the previous point the call still looks as
+  if it cleared the map. *Source, plus live reads of a mainnet identity that
+  uses the nested form:* `getidentitycontent` hides the removed value and
+  `keepdeleted` true shows it again.
+- **Referral payouts on a root identity.** *Reproduced live* (VRSCTEST,
+  registration `e91a30e6289765d11be9468e99fa68d3e40a25ce748fe63483add2e191f2bd23`):
+  the registrant pays 80; 20 goes to the referrer, 20 to the referrer's own
+  referrer, 40 is the fee.
+- **`-enablefileencryption` is undocumented.** `signdata` with `filename`
+  (`src/wallet/rpcwallet.cpp:1220`) and the file commands in
+  `src/rpc/misc.cpp:719`, `:728` refuse to read any file unless the daemon was
+  started with it. The option is not registered in `src/init.cpp`, so `-help`
+  does not list it, and the error ("Cannot read file: <path> for data output";
+  *reproduced live*) does not name it.
+- **`minerids`, `notaries` and `refundfailedlaunch` are gone.** *Reproduced
+  live:* `help minerids` → "help: unknown command: minerids". If intended, a
+  line in the release notes would help downstream documentation.
+- **`README.md` in the repository is stale.** It names VerusHash 2.0 and old
+  reward figures, and gives a maximum supply of 83,540,184 VRSC that the audit
+  could not reproduce from the v1.3.0 emission code (a sum over the mainnet
+  eras gives about 84.5 million). One of the two numbers needs a source.
+- **Two different `MIN_RESERVE_RATIO` constants.**
+  `src/pbaas/crosschainrpc.h:538` has 5%, `src/pbaas/reserves.h:1410` has 1%
+  with the comment "we will not start a chain with less than 1% reserve
+  ratio". *Source only.*
+- **`definecurrency` field `notarizationreward`** appears in older examples;
+  no source file reads it (0 matches in `src`).
 
-## 5. Open checks
+## 5. Live checks still to run
 
-### 5.1 Live run of a name commitment with no funding source
+These wait for the VRSCTEST node (re-syncing after 1.1). Each result will
+replace the "pending" label above.
 
-Approved by the wiki owner; waiting for the testnet node to answer again
-(see 1.1). Result will be recorded here.
+| For | Check |
+|---|---|
+| 1.2 | `debug.log` of a `-bootstrap` start: is the wallet zap line present |
+| 2.1 | One `registernamecommitment` with no funding source and an empty control address; list the inputs of the transaction |
+| 2.2 | `makeoffer` with a low `expiryheight`, then read the offer's expiry |
+| 2.3 | `updateidentity` with `returntx` true and an i-address among `primaryaddresses`; decode the result |
+| 2.5 | `makeoffer` with `returntx` true, then look for the commit transaction in the mempool |
+| 3.9 | `getcurrencytrust` with no argument |
+| 3.10 | `signdata` with `mmrhash` against `mmrhashtype` |
+| 3.11 | Result keys of a real `takeoffer` |
+| 3.12, 4 | `updateidentity` twice on a test identity: does the first update's content remain in `getidentity` |
