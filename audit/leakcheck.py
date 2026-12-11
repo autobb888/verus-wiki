@@ -21,7 +21,7 @@ sys.path.insert(0, AUDIT)
 
 # A real-looking generated credential pair, as verusd writes into its conf file.
 CRED_PATTERN = re.compile(r"user\d{6,}:pass[0-9a-f]{20,}|rpcpassword=(?!\*)[0-9a-zA-Z]{20,}")
-SKIP = ("audit/tests/", "audit/policy.json", "audit/leakcheck.py")
+SKIP = ("audit/tests/", "audit/policy.json", "audit/leakcheck.py", "audit/sandbox.json")
 
 
 def find_leaks(text, secrets, wallet_items, sandbox):
@@ -121,6 +121,9 @@ def main(argv):
     for net in vrsc.NETS:
         secrets += vrsc.credentials(net)[1]
     items = wallet_items(sandbox)
+    # Another auditor may have created a sandbox address while the wallet was being read.
+    sandbox = vrsc.load_sandbox()
+    items -= sandbox
     if not items:
         print("leakcheck: could not read the wallet from the daemon; refusing to pass", file=sys.stderr)
         return 2

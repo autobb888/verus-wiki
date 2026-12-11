@@ -27,7 +27,7 @@ Key capabilities:
 
 > **Status (as of v1.3.0, December 2026):** After an Ethereum bridge exploit on 2026-05-17, DeFi (basket conversions, liquidity pools) and the Ethereum bridge are not fully re-enabled. Verus v1.3.0, a mandatory security release published 2026-12-02, prepares for re-enabling them, and the Ethereum bridge contract upgrade has not been voted yet. See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0). Since 2026-12-04 19:00 UTC, blocks must use the new VerusHash 2.3 algorithm (VerusHash 2.2 before).
 
-Learn more: [Key Concepts](/getting-started/key-concepts/) | [The Hidden Power of Verus](/introduction/the-hidden-power-of-verus/)
+Learn more: [Key Concepts](/introduction/key-concepts/) | [The Hidden Power of Verus](/introduction/the-hidden-power-of-verus/)
 
 ---
 
@@ -118,6 +118,6 @@ Specific uses:
 1. [Install Verus](/getting-started/installation/) — Download Verus Desktop (GUI) or CLI
 2. [First Steps](/getting-started/first-steps/) — Start the daemon and sync
 3. [Wallet Setup](/getting-started/wallet-setup/) — Create addresses and receive VRSC
-4. [Key Concepts](/getting-started/key-concepts/) — Understand VerusID, currencies, mining, staking, privacy
+4. [Key Concepts](/introduction/key-concepts/) — Understand VerusID, currencies, mining, staking, privacy
 
 For AI agents: [Agent Bootstrap Guide](/for-agents/agent-bootstrap/)

@@ -2,7 +2,7 @@
   "schema": "verus-wiki-agent-index/v1",
   "site": "https://wiki.autobb.app",
   "project": "Verus Protocol Documentation",
-  "description": "Community-maintained wiki covering all 201 Verus CLI commands, VerusID self-sovereign identity, protocol-level DeFi, PBaaS multi-chain architecture, zero-knowledge privacy, and AI agent integration.",
+  "description": "Community-maintained wiki covering all 200 Verus CLI commands, VerusID self-sovereign identity, protocol-level DeFi, PBaaS multi-chain architecture, zero-knowledge privacy, and AI agent integration.",
   "llmsTxt": "https://wiki.autobb.app/llms.txt",
   "llmsFullTxt": "https://wiki.autobb.app/llms-full.txt",
   "searchApi": "https://wiki.autobb.app/api/search?q={query}",
@@ -44,7 +44,7 @@
           "tags": ["wallet", "addresses", "backup"]
         },
         {
-          "path": "/getting-started/key-concepts/",
+          "path": "/introduction/key-concepts/",
           "title": "Key Concepts",
           "description": "VerusID, currencies, mining, staking, privacy overview",
           "tags": ["concepts", "overview", "beginner"]
@@ -54,7 +54,7 @@
     {
       "id": "command-reference",
       "title": "Command Reference",
-      "description": "Complete documentation for all 201 Verus CLI commands across 14 categories",
+      "description": "Complete documentation for all 200 Verus CLI commands across 14 categories",
       "pages": [
         {
           "path": "/command-reference/addressindex/",
@@ -168,7 +168,7 @@
         {
           "path": "/concepts/mining-and-staking/",
           "title": "Mining and Staking",
-          "description": "50/50 hybrid PoW/PoS consensus with VerusHash 2.2 CPU mining",
+          "description": "50/50 hybrid PoW/PoS consensus with VerusHash 2.3 CPU mining",
           "tags": ["mining", "staking", "consensus", "verushash"]
         },
         {
@@ -515,9 +515,9 @@
   "quickFacts": {
     "nativeCurrency": "VRSC",
     "consensus": "50/50 Proof of Work / Proof of Stake hybrid",
-    "miningAlgorithm": "VerusHash 2.2 (CPU-optimized)",
+    "miningAlgorithm": "VerusHash 2.3 (CPU-optimized)",
     "blockTime": "~60 seconds",
-    "totalCLICommands": 201,
+    "totalCLICommands": 200,
     "commandCategories": 14,
     "identitySystem": "VerusID — self-sovereign, revocable, recoverable, on-chain",
     "privacyTechnology": "Sapling zero-knowledge proofs (zk-SNARKs)",

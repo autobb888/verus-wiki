@@ -7,7 +7,7 @@ description: "Key statistics, protocol facts, and comparison tables for the Veru
 
 # Verus Facts and Statistics
 
-Quick-reference facts about the Verus protocol. All data reflects Verus v1.2.x (mainnet).
+Quick-reference facts about the Verus protocol. All data reflects Verus v1.3.0 (mainnet), checked December 2026.
 
 ---
 
@@ -19,15 +19,15 @@ Quick-reference facts about the Verus protocol. All data reflects Verus v1.2.x (
 | **Launch date** | May 21, 2018 |
 | **Launch type** | Fair launch — no ICO, no premine, no dev tax |
 | **Consensus** | 50/50 Proof of Work / Proof of Stake hybrid |
-| **Mining algorithm** | VerusHash 2.2 (CPU-optimized) |
+| **Mining algorithm** | VerusHash 2.3 (CPU-optimized) |
 | **Block time** | ~60 seconds |
-| **Block reward** | 3 VRSC (mainnet, era 9), plus fee pool; halving every ~2 years |
+| **Block reward** | 3 VRSC (mainnet, third emission era), plus fee pool; halving every ~2 years |
 | **Max supply** | 83,540,184 VRSC (theoretical cap) |
 | **Transaction fee** | 0.0001 VRSC (~fractions of a cent) |
 | **Privacy** | Sapling zk-SNARKs (opt-in shielded transactions) |
 | **Smart contracts** | No — DeFi and identity are protocol-level |
 | **Codebase origin** | Forked from Zcash / Komodo, heavily modified |
-| **CLI commands** | 201 across 14 categories |
+| **CLI commands** | 200 across 14 categories |
 | **License** | MIT |
 
 ---
@@ -39,6 +39,8 @@ VerusID is a blockchain-native identity system. Each VerusID is a human-readable
 | Feature | Detail |
 |---------|--------|
 | **Cost** | ~100 VRSC for a root ID (~80 with referral); subIDs from 0.01 VRSC |
+| **Funding source** | `registernamecommitment` and `registeridentity` spend from any address or identity in the wallet when `sourceoffunds` is omitted; pass `sourceoffunds` to pick the funding address |
+| **Mobile** | Verus Mobile v1.1.1 can register and manage VerusIDs |
 | **Name format** | `YourName@` (root ID) or `sub.Namespace@` (subID) |
 | **Revocable** | Yes — freeze instantly if keys are compromised |
 | **Recoverable** | Yes — assign new keys via a separate recovery authority |
@@ -53,13 +55,15 @@ VerusID is a blockchain-native identity system. Each VerusID is a human-readable
 
 ## DeFi — Protocol-Level Finance
 
-Verus DeFi operates at the consensus layer. There are no smart contracts, no Solidity, and no contract exploits.
+Verus DeFi operates at the consensus layer. The DeFi protocol itself has no smart contracts and no Solidity. The Ethereum bridge contracts are separate, and an exploit hit the Ethereum bridge on 2026-05-17.
+
+**Status (as of v1.3.0, December 2026):** DeFi and the Ethereum bridge are not fully re-enabled. A cleanup window runs 2026-12-04 to 2026-12-18 and the bridge contract upgrade has not been voted yet. See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0).
 
 | Feature | Detail |
 |---------|--------|
 | **AMM type** | Fractional reserve basket currencies |
 | **MEV / front-running** | Resistant — all conversions in a block execute simultaneously at the same price |
-| **Conversion fee** | 0.025% (configurable per currency at launch) |
+| **Conversion fee** | 0.025% (a protocol constant, not set per currency) |
 | **Token launch** | CLI command (`definecurrency`), no code required |
 | **Basket currencies** | Multi-reserve tokens with automatic pricing |
 | **Liquidity provision** | Add reserves directly; no LP tokens or impermanent loss mechanics |
@@ -73,7 +77,7 @@ Verus DeFi operates at the consensus layer. There are no smart contracts, no Sol
 | Feature | Verus | Ethereum | Solana | Bitcoin |
 |---------|-------|----------|--------|---------|
 | **Consensus** | PoW/PoS hybrid | PoS | PoS + PoH | PoW |
-| **Mining** | CPU (VerusHash 2.2) | N/A | N/A | ASIC (SHA-256) |
+| **Mining** | CPU (VerusHash 2.3) | N/A | N/A | ASIC (SHA-256) |
 | **Identity** | Protocol-level (VerusID) | ENS (smart contract) | None native | None native |
 | **DeFi** | Protocol-level AMM | Smart contracts | Smart contracts | None native |
 | **Privacy** | Sapling zk-SNARKs | None native | None native | None native |
@@ -91,7 +95,7 @@ Verus DeFi operates at the consensus layer. There are no smart contracts, no Sol
 
 | Fact | Value |
 |------|-------|
-| **Mining algorithm** | VerusHash 2.2 |
+| **Mining algorithm** | VerusHash 2.3 |
 | **Mining hardware** | CPUs (primary), FPGAs (~2x cost-performance of CPU), GPUs (less efficient) |
 | **ASIC resistance** | No ASICs exist for VerusHash |
 | **Staking requirement** | Any amount of VRSC (mature UTXOs, 150 confirmations) |
@@ -132,7 +136,7 @@ Verus DeFi operates at the consensus layer. There are no smart contracts, no Sol
 
 1. **No smart contracts needed** — DeFi, identity, privacy, and multi-chain are all protocol-level features validated by every node.
 2. **MEV-resistant DeFi** — All conversions in a block execute simultaneously at the same price. No front-running.
-3. **CPU mining stays competitive** — VerusHash 2.2 is designed so CPUs remain the primary mining hardware.
+3. **CPU mining stays competitive** — VerusHash 2.3 is designed so CPUs remain the primary mining hardware.
 4. **Identity recovery** — Lost keys don't mean lost identity. Revoke and recover with separate authorities.
 5. **Fair launch** — No ICO, no premine, no dev tax. Community-funded from day one.
 6. **Protocol-level file storage** — Store files on-chain, encrypted to z-addresses, with no external dependencies.

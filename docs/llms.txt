@@ -1,6 +1,6 @@
 # Verus Wiki
 
-> Complete documentation for the Verus blockchain protocol: 201 CLI commands,
+> Complete documentation for the Verus blockchain protocol: 200 CLI commands,
 > VerusID self-sovereign identity, protocol-level DeFi, PBaaS multi-chain,
 > zero-knowledge privacy, and AI agent integration guides.
 > Source: https://wiki.autobb.app
@@ -17,7 +17,7 @@
 - [Installation](https://wiki.autobb.app/getting-started/installation/)
 - [First Steps](https://wiki.autobb.app/getting-started/first-steps/)
 - [Wallet Setup](https://wiki.autobb.app/getting-started/wallet-setup/)
-- [Key Concepts](https://wiki.autobb.app/getting-started/key-concepts/)
+- [Key Concepts](https://wiki.autobb.app/introduction/key-concepts/)
 
 ## Command Reference
 

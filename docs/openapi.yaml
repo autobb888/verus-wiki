@@ -1,7 +1,7 @@
 openapi: 3.0.1
 info:
   title: Verus Wiki API
-  description: Search the Verus blockchain protocol documentation — 201 CLI commands, VerusID, DeFi, PBaaS, privacy, and AI agent integration.
+  description: Search the Verus blockchain protocol documentation — 200 CLI commands, VerusID, DeFi, PBaaS, privacy, and AI agent integration.
   version: 1.0.0
 servers:
   - url: https://wiki.autobb.app
