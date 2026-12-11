@@ -71,6 +71,18 @@ out wrong when checked live.
   the RPC error.
 - **Confidence:** live.
 
+### 1.5 `clearrawmempool` reads only the first entry of its cache list
+
+- **Source:** `src/rpc/blockchain.cpp:754`: the loop over the cache names runs
+  `for (int i = 0; i < params.size(); i++)` and reads `params[0][i]`.
+  `params.size()` is the number of RPC arguments (1), not the length of the
+  array, so only the first name is honoured.
+  `clearrawmempool '["evidence","offermap"]'` clears the evidence cache only.
+- **Also:** `mempool.clear()` at `:783` runs in every case, so passing a list
+  narrows which caches are cleared but always empties the mempool. The help
+  text reads as if the list selects what is cleared.
+- **Confidence:** source only (not run; the command is destructive).
+
 ## 2. Defaults that can surprise or cost users
 
 ### 2.1 Identity commands fund themselves from the whole wallet when `sourceoffunds` is omitted
@@ -120,6 +132,16 @@ out wrong when checked live.
   directions.
 - **Confidence:** source only (the audit does not change mining on a shared node).
 
+### 2.5 `makeoffer` with `returntx` true still broadcasts a transaction
+
+- **Source:** `src/rpc/pbaasrpc.cpp:8608-8626`: the preparatory transaction
+  that commits the offered funds is added to the mempool and relayed before
+  the `returntx` branch at `:8631`. The help says `returntx` "returns a
+  transaction waiting for taker completion instead of posting".
+- **Effect:** a caller who uses `returntx` as a dry run has already moved the
+  offered funds into the offer commitment.
+- **Confidence:** source only; to be confirmed live on testnet.
+
 ## 3. Help text that does not match the code
 
 | Command | Help says | Actual | Confidence |
@@ -137,6 +159,9 @@ out wrong when checked live.
 | `updateidentity` | Nothing about content being replaced | `contentmultimap` is always cleared first (`src/rpc/pbaasrpc.cpp:16199-16206`); with `returntx` true and no `feeoffer`, no fee is calculated (`:16697-16698`) | source only |
 | `getlaunchinfo` | Result fields `txid`, `voutnum`, `transactionproof` | The code returns `notarizationtxid`, `notarizationvoutnum`, `notarizationproof`, `exporttxid`, `exportvoutnum`, `exportproof`, … (`src/rpc/pbaasrpc.cpp:5225-5241`) | source only |
 | `definecurrency` | `notarizationprotocol`: "if 2, currency can be minted by whoever controls the ID" (the `proofprotocol` text repeated) | The values are 1 = auto-notarization, 2 = notary confirmation, 3 = chain identity controls notarization (`src/pbaas/crosschainrpc.h:592-597`) | source and help text |
+| `getcurrencytrust` | The currency list is "optional" | Exactly one argument is required (`src/rpc/pbaasrpc.cpp:18537`); pass `'[]'` for all | source only |
+| `getpendingtransfers`, `getimports` | `chainname` is "optional … no parameter returns current chain" | Both refuse a call with no argument (`src/rpc/pbaasrpc.cpp:3265`, `:3710`) | source only |
+| `sendcurrency` | `minconf` "default=1" | Starts at 0 (`src/rpc/pbaasrpc.cpp:11187`); raised to 1 only when the source is a z-address (`:12978`) | source only |
 | `takeoffer` | Result key `hextx` | The code returns `tx` (with optional `errors`) or `txid`, plus `fee` (`src/rpc/pbaasrpc.cpp:9862`) | source only |
 | `help walletpassphrase`, `walletlock`, `walletpassphrasechange` | "unknown command" on an unencrypted wallet | The commands are registered (`src/rpc/server.cpp:388-390`); `help` hides them until the wallet is encrypted, so the `help` listing shows 200 commands | live for the message, source for the rest |
 
@@ -167,6 +192,26 @@ out wrong when checked live.
 - **`minerids`, `notaries` and `refundfailedlaunch`** are no longer commands in
   v1.3.0 (`help <cmd>` answers "unknown command"). If that is intended, a line
   in the release notes would help downstream documentation.
+
+- **`-enablefileencryption` is undocumented.** `signdata` with `filename`
+  (`src/wallet/rpcwallet.cpp:1220`) and the file commands in
+  `src/rpc/misc.cpp:719`, `:728` refuse to read any file unless the daemon was
+  started with `-enablefileencryption`. The option is not registered in
+  `src/init.cpp`, so `-help` does not list it, and the error
+  ("Cannot read file: <path> for data output"; live for a missing path) does
+  not name it.
+- **Two different `MIN_RESERVE_RATIO` constants.**
+  `src/pbaas/crosschainrpc.h:538` has 5%, `src/pbaas/reserves.h:1410` has 1%
+  with the comment "we will not start a chain with less than 1% reserve
+  ratio". Source only.
+- **`definecurrency` field `notarizationreward`** appears in older examples but
+  no source file reads it (0 matches in `src`).
+- **Content removal has no documented RPC form.** There is no
+  `contentmultimapremove` field (0 matches in `src`); a removal is a
+  `contentmultimap` entry under `vrsc::identity.multimapremove`
+  (`src/key_io.cpp:1259-1283`). The `updateidentity` help does not describe
+  it, and community guides describe a top-level field that the daemon ignores
+  without an error.
 
 ## 5. Open checks
 
