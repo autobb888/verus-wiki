@@ -53,9 +53,11 @@ def wallet_items(sandbox):
         return json.loads(out) if code == 0 else []
 
     items = set()
+    sandbox_ids = set()  # i-addresses of identities held only by sandbox addresses
     for entry in call(["listidentities"]):
         ident = entry.get("identity", {})
         if ident.get("primaryaddresses") and all(a in sandbox for a in ident["primaryaddresses"]):
+            sandbox_ids.add(ident.get("identityaddress", ""))
             continue
         # Names are not checked: the wallet holds generic ones (alice@, name@) that the
         # wiki uses as placeholders. i-addresses and primary addresses are unambiguous.
@@ -74,7 +76,7 @@ def wallet_items(sandbox):
                 items.add(host)
     for local in (call(["getnetworkinfo"]) or {}).get("localaddresses", []):
         items.add(local.get("address", ""))
-    return {i for i in items if i and i not in sandbox}
+    return {i for i in items if i and i not in sandbox and i not in sandbox_ids}
 
 
 def targets(scan_all, pages=()):
