@@ -6,7 +6,7 @@
 
 ## Stuck on a Specific Block
 
-**Symptom:** `getinfo` shows `blocks` stuck at a number while `headers` is higher, or blocks stop advancing.
+**Symptom:** `getblockchaininfo` shows `blocks` stuck at a number while `headers` is higher, or blocks stop advancing. (`getinfo` has `blocks` and `longestchain`, but no `headers` field.)
 
 **Cause:** Could be a network issue, corrupted block data, or being on a fork.
 
@@ -14,7 +14,8 @@
 
 ```bash
 # Check current state
-./verus getinfo | grep -E '"blocks"|"headers"|"connections"'
+./verus getblockchaininfo | grep -E '"blocks"|"headers"'
+./verus getinfo | grep '"connections"'
 
 # If blocks < headers, daemon is still syncing — be patient
 # If blocks == headers and not advancing:
@@ -27,7 +28,7 @@
 ./verus getchaintips
 ```
 
-If you see a fork tip with `"status": "valid-fork"`, you may be on a stale chain. See "Fork Detection" below.
+`getchaintips` always lists old, abandoned branches (`valid-fork`, `headers-only`) next to the `active` tip, so their presence is normal and does not by itself mean you are on a stale chain. Compare the `active` tip's height and hash with another node or an explorer. See "Fork Detection" below.
 
 ---
 
@@ -63,10 +64,10 @@ Output shows all known chain tips:
 | Status | Meaning |
 |--------|---------|
 | `active` | Your current best chain |
-| `valid-fork` | Valid alternative chain (you're on the right one) |
-| `valid-headers` | Headers received but blocks not yet validated |
-| `headers-only` | Only headers downloaded |
-| `invalid` | Invalid chain (rejected) |
+| `valid-fork` | Fully validated branch that is not part of the active chain |
+| `valid-headers` | All blocks are available, but they were never fully validated |
+| `headers-only` | Not all blocks for this branch are available, but the headers are valid |
+| `invalid` | Branch contains at least one invalid block |
 
 **If you suspect you're on the wrong fork:**
 
@@ -99,7 +100,7 @@ Output shows all known chain tips:
 
 **When to use:** Fresh install, or data is corrupted and reindex would take too long.
 
-**What it is:** The `-bootstrap` flag tells `verusd` to automatically download a blockchain snapshot and sync from there instead of from block 0. (Official docs also reference a separate `fetch-bootstrap` script in the CLI package — both methods achieve the same result.)
+**What it is:** The `-bootstrap` flag tells `verusd` to delete the existing chain data (`blocks`, `chainstate` and some other state files, including `peers.dat`), then download and extract a blockchain snapshot and sync from there instead of from block 0. (Official docs also reference a separate `fetch-bootstrap` script in the CLI package — both methods achieve the same result.)
 
 **Steps:**
 
@@ -124,7 +125,7 @@ If you shut down the daemon cleanly with `verus stop`, use `-fastload` for subse
 ./verusd -testnet -fastload # testnet
 ```
 
-`-fastload` skips full chain verification since the shutdown was clean — much faster than `-bootstrap`. Only use `-bootstrap` for first-time sync or after data corruption.
+`-fastload` makes the daemon load much faster (the help says it can save an hour of load time) at the cost of up to 4 GB more RAM; it is a start-up speed option, not a chain-verification setting. Only use `-bootstrap` for first-time sync or after data corruption.
 
 ---
 
@@ -150,7 +151,7 @@ If you shut down the daemon cleanly with `verus stop`, use `-fastload` for subse
 
 Monitor progress:
 ```bash
-./verus getinfo | grep -E '"blocks"|"headers"'
+./verus getblockchaininfo | grep -E '"blocks"|"headers"'
 ```
 
 ---
@@ -165,7 +166,7 @@ Monitor progress:
 # Check peer count
 ./verus getpeerinfo | grep -c '"addr"'
 
-# Check if port is accessible
+# Check the connection count
 ./verus getinfo | grep '"connections"'
 ```
 
@@ -196,11 +197,9 @@ sudo ufw allow 27485    # if using ufw
 
 ### Few Peers / Slow Sync
 
-```bash
-# Increase max connections in config
-echo "maxconnections=64" >> ~/.komodo/VRSC/VRSC.conf
+The default is `maxconnections=384`, so raising the limit does not normally help. Check that your config does not set a lower one (see step 1 above), then restart:
 
-# Restart daemon
+```bash
 ./verus stop && ./verusd -daemon
 ```
 
@@ -232,11 +231,11 @@ tail -100 ~/.komodo/vrsctest/debug.log    # testnet
 
 | Log Message | Cause | Fix |
 |-------------|-------|-----|
-| "Cannot obtain lock" | Another instance running | Kill other instance or remove `.lock` file |
-| "Corrupted block database" | Bad chain data | Reindex: `./verusd -daemon -reindex` |
-| "Not enough disk space" | Disk full | Free up space (need ~25GB mainnet) |
+| "Cannot obtain a lock on data directory" | Another instance running | Stop the other instance |
+| "Corrupted block database detected" | Bad chain data | Reindex: `./verusd -daemon -reindex` |
+| "Error: Disk space is low!" | Disk full | Free up space (mainnet block files alone are about 25 GB, with chainstate and other data on top) |
 | "Error loading block database" | Interrupted shutdown | Reindex |
-| "Zcash parameter not found" | Missing ZK params | Restart `verusd` (auto-downloads params), or manually run `./fetch-params` |
+| "Cannot find the Zcash network parameters in the following directory" | Missing ZK params | The daemon tries to download missing parameters itself at start-up; this message means they are still missing (for example the download failed). Run `./fetch-params`, then restart `verusd` |
 
 ---
 
@@ -244,7 +243,8 @@ tail -100 ~/.komodo/vrsctest/debug.log    # testnet
 
 ```bash
 # Quick check
-./verus getinfo | grep -E '"blocks"|"headers"|"connections"'
+./verus getblockchaininfo | grep -E '"blocks"|"headers"'
+./verus getinfo | grep '"connections"'
 
 # Detailed sync status
 ./verus getblockchaininfo | grep -E '"blocks"|"headers"|"verificationprogress"'
@@ -255,7 +255,7 @@ tail -100 ~/.komodo/vrsctest/debug.log    # testnet
 **Monitoring loop (run in terminal):**
 ```bash
 while true; do
-  echo "$(date): $(./verus getinfo 2>/dev/null | grep -E '"blocks"|"headers"' | tr -d ' \n')"
+  echo "$(date): $(./verus getblockchaininfo 2>/dev/null | grep -E '"blocks"|"headers"' | tr -d ' \n')"
   sleep 60
 done
 ```

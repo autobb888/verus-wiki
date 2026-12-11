@@ -170,4 +170,10 @@ The release notes do not use the name "2.3"; the source does.
 | WIF private keys | Start with `U` on both networks (secret-key prefix 188) | `src/chainparams.cpp:181`. Source and computation only |
 | Default ports | VRSC: P2P 27485, RPC 27486. VRSCTEST: P2P 18842, RPC 18843 | developers evidence (seed lists and `src/pbaas/crosschainrpc.cpp:154`) |
 | Total supply | Finite: the block reward halves to zero (`getblocksubsidy` on mainnet: 0.00009155 at height 20,000,000, 0 at 36,000,000). The exact maximum is not established (see backlog) | getting-started evidence |
+| Zcash parameters at start-up | The daemon checks them and tries to download missing ones itself; "Cannot find the Zcash network parameters…" appears only if they are still missing afterwards | `src/init.cpp:1476-1480`, `:750`. Source only |
+| `getinfo` vs `getblockchaininfo` | `headers` is in `getblockchaininfo` only | live |
+| `rescanblockchain` | Not a command in v1.3.0; the command is `rescanfromheight` | troubleshooting evidence; `help/rescanfromheight.txt` |
+| Default maximum peer connections | 384 | `src/net.h:77` |
+| Name commitments and age | No expiry check was found in the v1.3.0 source (negative search; not proven live). Do not state an expiry | troubleshooting evidence |
+| `updateidentity` and `contentmultimap` | The update starts from the old identity with its contentmultimap cleared, then overlays the fields given. So the new identity state holds only the contentmultimap passed in this update. Whether earlier content remains readable through `getidentitycontent` is to be shown in pass B | `src/rpc/pbaasrpc.cpp:16199-16206`. Source only |
 

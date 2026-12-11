@@ -4,25 +4,26 @@
 
 ---
 
-## Commitment Expired Before Registration
+## Commitment Not Accepted at Registration
 
 **Symptom:** `registeridentity` fails after a successful `registernamecommitment`.
 
-**Cause:** Name commitments expire after ~200 blocks (~3.3 hours). If you wait too long between commitment and registration, the commitment becomes invalid.
+**Cause:** The v1.3.0 source has no age limit on a name commitment: neither `registeridentity` nor the consensus checks compare the commitment's height with the current height, other than requiring that it is already in a block. The errors you can get are:
+- `Invalid or unconfirmed commitment transaction id` or `Invalid or unconfirmed commitment`: the commitment is not in a block of the active chain yet.
+- `Invalid commitment salt or referral ID, got hash: ..., expected: ...`: the name, salt or referral does not match the commitment.
+- `Identity already exists.`: someone registered the name first.
+- `Invalid or revoked recovery, or revocation identity.`: the recovery or revocation authority you set is not a valid, unrevoked identity.
 
 **Solution:**
 ```bash
-# Check how many blocks have passed since your commitment
+# Check that the commitment is confirmed
 ./verus gettransaction "COMMITMENT_TXID" | grep '"confirmations"'
 
-# If confirmations > ~200, commitment is expired
-# Create a new commitment
+# If the commitment is lost or does not match, create a new one
 ./verus registernamecommitment "yourname" "YOUR_R_ADDRESS"
-
-# Register within a few blocks (don't wait hours)
 ```
 
-**Prevention:** Complete registration within 10–15 minutes of commitment confirmation.
+Use the exact `name`, `salt` and `referral` from the `namereservation` the commitment returned.
 
 ---
 
@@ -51,9 +52,9 @@ tail -50 ~/.komodo/VRSC/debug.log | grep -i "identity\|error"
 
 ## SubID Parent Field Issues
 
-**Symptom:** `"bad-txns-failed-precheck"` when updating a SubID.
+**Symptom:** Updating a SubID fails: `identity, <name> (<i-address>), not found` when the parent is missing or wrong, or `bad-txns-failed-precheck` (a generic reject reason; the cause is in `debug.log`) when the transaction is rejected.
 
-**Cause:** SubID updates **require** the `parent` field with the parent currency's i-address. This is the most common SubID error.
+**Cause:** `updateidentity` finds the SubID by `name` plus the parent's i-address in `parent` (or the full name, `mysubid.parentname`). Without the right parent it looks for a different, non-existent identity.
 
 **Solution:**
 ```bash
@@ -70,28 +71,28 @@ tail -50 ~/.komodo/VRSC/debug.log | grep -i "identity\|error"
 }'
 ```
 
-**Common mistake:** Using the parent **identity's** i-address instead of the parent **currency's** i-address. If `alice@` created a currency called `alicecoin`, SubIDs under that currency need the `alicecoin` currency i-address, not `alice`'s identity i-address.
+**Common mistake:** Using the i-address of the wrong name. An identity and the currency of the same name share one i-address (`getidentity "VRSCTEST@"` and `getcurrency "VRSCTEST"` both give `iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq`), so the parent's identity i-address and currency i-address are the same. If `alice@` created a currency called `alicecoin`, SubIDs under it need the `alicecoin` i-address, not `alice`'s.
 
 ---
 
 ## Revoked Identity Recovery
 
-**Symptom:** Identity is revoked (flags show revocation) and you can't use it.
+**Symptom:** Identity is revoked (`getidentity` shows `"status": "revoked"`) and you can't use it.
 
 **Cause:** The revocation authority revoked the identity (intentionally or due to compromise).
 
 **Solution:**
 
-Only the **recovery authority** can restore a revoked identity:
+Only the **recovery authority** can restore a revoked identity, and it does so with `recoveridentity` (it refuses an identity that is not revoked):
 
 ```bash
 # Check who the recovery authority is
 ./verus getidentity "revokedname@"
 # Look at "recoveryauthority" field
 
-# The recovery authority must call updateidentity to restore
+# The recovery authority must call recoveridentity to restore
 # This reassigns primary addresses and clears revocation
-./verus updateidentity '{
+./verus recoveridentity '{
   "name": "revokedname",
   "primaryaddresses": ["NEW_SAFE_R_ADDRESS"],
   "minimumsignatures": 1,
@@ -104,9 +105,10 @@ Only the **recovery authority** can restore a revoked identity:
 
 **If you set revocation and recovery to yourself (common choice — note these are explicit fields you set at registration, not silent defaults):**
 ```bash
-# You can recover your own identity
 # The revocation authority revokes, recovery authority restores
-# If both are yourself, you control both actions
+# v1.3.0 refuses to revoke an identity whose recovery authority is itself
+# ("Identity's recovery authority is itself; revoking would make it irrecoverable"),
+# unless the ID has tokenized ID control
 ```
 
 **Prevention:** Set revocation and recovery to **different** identities with keys stored separately. See [Identity System](../concepts/identity-system.md).
@@ -119,7 +121,7 @@ Only the **recovery authority** can restore a revoked identity:
 
 ### Problem: Bare String vs Array
 
-**Cause:** contentmultimap values must be **arrays**, even for single values.
+**Cause:** contentmultimap values are normally **arrays**, even for single values. A bare hex string is also accepted by v1.3.0, but an array is the form the help and examples use.
 
 ```bash
 # WRONG — bare string
@@ -135,7 +137,7 @@ Only the **recovery authority** can restore a revoked identity:
 
 ### Problem: Not Hex-Encoded
 
-**Cause:** Values must be hex-encoded strings, not raw JSON.
+**Cause:** Values must be hex-encoded strings, not raw JSON. A string that is not valid hex (non-hex characters or an odd number of digits) is skipped without an error, so the data is silently missing.
 
 ```bash
 # WRONG — raw JSON
@@ -176,9 +178,9 @@ Only the **recovery authority** can restore a revoked identity:
 
 ---
 
-## Registration Fails: "Must wait for commitment"
+## Registration Fails: "Invalid or unconfirmed commitment"
 
-**Symptom:** `registeridentity` returns error about commitment not being ready.
+**Symptom:** `registeridentity` returns `Invalid or unconfirmed commitment transaction id` or `Invalid or unconfirmed commitment`.
 
 **Cause:** The commitment transaction hasn't been mined yet (0 confirmations).
 

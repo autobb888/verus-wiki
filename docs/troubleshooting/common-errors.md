@@ -8,7 +8,7 @@
 
 **When:** Calling [getidentity](../command-reference/identity.md#getidentity) after registering a new identity.
 
-**Cause:** The registration transaction hasn't been mined yet, or you're querying the wrong name format.
+**Cause:** The registration transaction hasn't been mined yet, or the name is misspelled or was never registered. (Error code -5, message `Identity not found`.)
 
 **Solution:**
 ```bash
@@ -17,15 +17,15 @@
 ./verus getidentity "yourname@"
 ```
 
-Also check: Are you using the correct fully-qualified name? On testnet, use `yourname.VRSCTEST@`. On mainnet, use `yourname@`.
+Also check the spelling. On testnet both `yourname@` and `yourname.VRSCTEST@` resolve to the same identity; `getidentity` reports the second form as `fullyqualifiedname`.
 
 ---
 
 ## "bad-txns-failed-precheck"
 
-**When:** Calling [updateidentity](../command-reference/identity.md#updateidentity) on a SubID.
+**When:** Broadcasting any transaction whose identity or currency rules fail the node's pre-check. `bad-txns-failed-precheck` is the generic reject reason for all of them, so it does not name the cause: the specific reason is written to `debug.log`. As of v1.3.0, December 2026, it is also what a currency launch, conversion or bridge transfer returns while DeFi is disabled on the network.
 
-**Cause:** Missing or incorrect `parent` field. SubID updates require specifying the parent currency's i-address.
+**Cause (SubID updates):** `updateidentity` finds the SubID by `name` plus `parent`. If the parent is missing or wrong, the call normally stops earlier with `identity, <name> (<i-address>), not found`. Give the parent's i-address in `parent`, or use the full name such as `mysubid.parentname`.
 
 **Solution:**
 ```bash
@@ -47,17 +47,14 @@ Find your parent's i-address:
 
 ## "Invalid parent currency"
 
-**When:** Calling [registernamecommitment](../command-reference/identity.md#registernamecommitment) with a `referralidentity` parameter.
+**When:** Calling [registernamecommitment](../command-reference/identity.md#registernamecommitment) with the fourth argument, `parentnameorid`.
 
-**Cause:** Using a friendly name (e.g., `VRSCTEST`) instead of the i-address for the parent currency parameter.
+**Cause:** The parent currency cannot be resolved: it is misspelled, does not exist on this chain, or ends in `@`. The argument accepts a friendly currency name (e.g., `VRSCTEST`) or the currency's i-address, so a name alone is not the problem.
 
-**Solution:** Use the i-address of the parent currency, not the friendly name:
+**Solution:** Check that the currency exists, and pass its name without `@` or its i-address:
 
 ```bash
-# Wrong
 ./verus registernamecommitment "name" "R_ADDR" "referral@" "VRSCTEST"
-
-# Right — use the i-address
 ./verus registernamecommitment "name" "R_ADDR" "referral@" "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq"
 ```
 
@@ -68,11 +65,11 @@ Look up the i-address:
 
 ---
 
-## "Cannot obtain lock, is Verus shutting down?"
+## "Cannot obtain a lock on data directory ... Verus is probably already running."
 
-**When:** Any RPC call.
+**When:** Starting `verusd` (this is a start-up error, not an RPC error).
 
-**Cause:** Another instance of `verusd` is running, or a previous instance didn't shut down cleanly and left a lock file.
+**Cause:** Another process already holds the lock on the data directory, usually another instance of `verusd` using the same directory. The `.lock` file itself is created empty on every start, so its presence is normal and deleting it does not release a lock held by a running process.
 
 **Solution:**
 ```bash
@@ -82,21 +79,17 @@ ps aux | grep verusd
 # If another instance exists, stop it
 ./verus stop
 
-# If no instance is running but error persists, remove the lock file
-rm ~/.komodo/VRSC/.lock        # mainnet
-rm ~/.komodo/vrsctest/.lock    # testnet
-
 # Restart
 ./verusd -daemon
 ```
 
 ---
 
-## "-idindex=1 required" / "Identity index not enabled"
+## "requires -idindex=1 when starting the daemon"
 
 **When:** Calling `getidentitieswithaddress`, `getidentitieswithrevocation`, or `getidentitieswithrecovery`.
 
-**Cause:** The daemon wasn't started with identity indexing enabled. These lookup commands require an index.
+**Cause:** The daemon wasn't started with identity indexing enabled. These lookup commands require an index. The error is code -32602 with the message `getidentitieswithaddress requires -idindex=1 when starting the daemon` (the command name changes).
 
 **Solution:** Add to your config file and restart:
 
@@ -119,13 +112,13 @@ Then restart and let it reindex:
 
 **When:** Calling `coinsupply` on large chains.
 
-**Cause:** This RPC call can be extremely resource-intensive on chains with large UTXO sets. It may cause the daemon to become unresponsive.
+**Cause:** `coinsupply` walks every block from height 1 up to the requested height (the current tip if none is given), loading blocks it has not cached yet and taking the main chain lock (`cs_main`) for each one. On a long chain such as mainnet this can leave the daemon unresponsive to other calls.
 
 **Solution:**
 - Avoid calling `coinsupply` in production loops
 - If the daemon is locked up, wait — it may complete eventually
 - If stuck, stop cleanly and restart: `./verus stop && ./verusd -fastload`
-- Use `getblockchaininfo` for general chain stats instead
+- Use `getblockchaininfo` for general chain stats instead (it does not report coin supply)
 
 ---
 
@@ -161,9 +154,9 @@ Common port mismatches:
 
 ---
 
-## "Insufficient funds for fee" / "Insufficient funds"
+## "Insufficient funds"
 
-**When:** Sending transactions, registering identities, or updating identities.
+**When:** Sending transactions, registering identities, or updating identities. Some commands add detail, for example `Insufficient funds for identity commitment registration` (`registernamecommitment`) and `Insufficient funds for identity registration` (`registeridentity`).
 
 **Cause:** Your wallet doesn't have enough VRSC to cover the transaction amount plus fee.
 
@@ -183,11 +176,11 @@ A root VerusID on mainnet costs ~100 VRSC (or 80 VRSC with a referral). Cheaper 
 
 ---
 
-## "Invalid commitment salt" / Salt Mismatch
+## "Invalid commitment salt or referral ID" / Salt Mismatch
 
 **When:** Calling [registeridentity](../command-reference/identity.md#registeridentity).
 
-**Cause:** The `salt` in your `registeridentity` call doesn't match the `salt` from your `registernamecommitment` output.
+**Cause:** The `salt` (or the referral) in your `registeridentity` call doesn't match the one from your `registernamecommitment` output. The full message is `Invalid commitment salt or referral ID, got hash: <hash>, expected: <hash>`.
 
 **Solution:**
 - Copy the **exact** `salt` value from the commitment response
@@ -210,11 +203,11 @@ A root VerusID on mainnet costs ~100 VRSC (or 80 VRSC with a referral). Cheaper 
 
 ---
 
-## "Name already registered"
+## "Identity already exists."
 
 **When:** Calling `registernamecommitment` or `registeridentity`.
 
-**Cause:** Someone else already registered this name.
+**Cause:** Someone else already registered this name. (The command help for `registernamecommitment` says a commitment for an existing name "may succeed", but the v1.3.0 code refuses it with this error.)
 
 **Solution:**
 ```bash
@@ -227,13 +220,13 @@ A root VerusID on mainnet costs ~100 VRSC (or 80 VRSC with a referral). Cheaper 
 
 ---
 
-## "Invalid name" / Forbidden Characters
+## "Invalid name for commitment" / Forbidden Characters
 
 **When:** Calling `registernamecommitment`.
 
-**Cause:** The name contains forbidden characters: `\ / : * ? " < > | @ .`
+**Cause:** The name contains forbidden characters, or has leading or trailing spaces. The message is `Invalid name for commitment. Names must not have leading or trailing spaces and must not include any of the following characters between parentheses (\/:*?"<>|@)`. A `.` in a name is read as a sub-name separator, so a root name cannot contain one.
 
-**Solution:** Use only letters, numbers, hyphens, and spaces. No leading or trailing spaces. No dots. Names are case-insensitive (`Alice` and `alice` are the same).
+**Solution:** Remove the forbidden characters (`\ / : * ? " < > | @`) and any leading or trailing spaces; the command help also rules out consecutive spaces. Names are case-insensitive (`Alice` and `alice` are the same).
 
 ---
 
@@ -255,13 +248,19 @@ echo '{"name":"test","primaryaddresses":["Raddr"]}' | python3 -m json.tool
 ./verus updateidentity '{"name":"test","primaryaddresses":["R..."],"minimumsignatures":1}'
 ```
 
+**Windows quoting (not tested on Windows):** the single-quote wrapping above is a bash/Unix-shell convention.
+- `cmd.exe` does not treat single quotes as quoting. Wrap the whole JSON argument in double quotes and escape each inner double quote as `\"`:
+  `verus updateidentity "{\"name\":\"test\",\"primaryaddresses\":[\"R...\"],\"minimumsignatures\":1}"`
+- PowerShell differs again: keep the single quotes around the argument, but the inner double quotes usually still have to be escaped as `\"` for the program to receive them:
+  `verus updateidentity '{\"name\":\"test\",\"primaryaddresses\":[\"R...\"],\"minimumsignatures\":1}'`
+
 ---
 
-## "Transaction too large"
+## "bad-txns-oversize" / "Transaction too large"
 
 **When:** Updating identity with large contentmultimap data.
 
-**Cause:** The total transaction size exceeds the maximum. Content multimap data is stored on-chain, and there's a per-transaction size limit.
+**Cause:** The total transaction size exceeds the maximum. The node rejects it with `bad-txns-oversize` ("size limits failed"); the limit is 2,000,000 bytes (the maximum block size) once Sapling is active, 100,000 before. Content multimap data is stored on-chain, and there's a per-transaction size limit. (`z_sendmany` has its own check: `Too many outputs, size of raw transaction would be larger than limit of <N> bytes`.)
 
 **Solution:**
 - Reduce the amount of data stored in a single update

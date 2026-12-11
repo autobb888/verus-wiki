@@ -19,7 +19,7 @@
 | Cause | Solution |
 |-------|---------|
 | Low fee | Wait — Verus doesn't have a fee market like Bitcoin; most txs confirm in 1 block |
-| Node not synced | Check `getinfo` — if `blocks < headers`, wait for sync |
+| Node not synced | Check `getblockchaininfo` — if `blocks < headers`, wait for sync |
 | Network congestion (rare) | Wait a few more blocks |
 | Transaction invalid | Check `gettransaction` for error details |
 
@@ -92,7 +92,7 @@ If a transaction has been unconfirmed for a long time (50+ blocks):
 ./verusd -daemon -rescan
 
 # Or use the RPC
-./verus rescanblockchain
+./verus rescanfromheight
 ```
 
 ### Orphaned Transaction
@@ -100,7 +100,7 @@ If the transaction was in a block that got orphaned (chain reorganization):
 ```bash
 # The wallet should handle this automatically
 # If not, rescan:
-./verus rescanblockchain
+./verus rescanfromheight
 ```
 
 ---
@@ -117,7 +117,7 @@ If the transaction was in a block that got orphaned (chain reorganization):
 **Solution:**
 ```bash
 # Full rescan from block 0
-./verus rescanblockchain 0
+./verus rescanfromheight 0
 
 # If you imported a key, make sure to rescan from before the first tx
 ./verus importprivkey "YOUR_KEY" "" true
@@ -150,7 +150,7 @@ Check that your addresses are in the wallet:
 
 ### "Insufficient transparent funds"
 ```json
-{"id": "opid-...", "status": "failed", "error": {"code": -6, "message": "Insufficient transparent funds"}}
+{"id": "opid-...", "status": "failed", "error": {"code": -6, "message": "Insufficient transparent funds, have <amount>, need <amount>"}}
 ```
 
 **Fix:** Check transparent balance:
@@ -159,24 +159,23 @@ Check that your addresses are in the wallet:
 # Compare "transparent" vs "private" balances
 ```
 
-### "Insufficient shielded funds"
+### "Insufficient shielded funds, have X, need Y"
 **Fix:** Check shielded balance:
 ```bash
 ./verus z_getbalance "zs1..."
 ```
 
-### "Could not find any non-coinbase UTXOs"
-**Cause:** All your transparent funds are coinbase (mining) rewards that haven't matured yet. Coinbase outputs require 100 confirmations.
+### "Could not find enough UTXOs without shielding requirements to spend"
+**Cause:** On VRSC and VRSCTEST, coinbase (mining) rewards are protected: they can only be sent to a single z-address recipient. The message continues "Protected coinbase UTXOs can only be sent to a single zaddr recipient." when the send has several recipients. Coinbase outputs also need 100 confirmations before they can be spent.
 
-**Fix:**
+**Fix:** Shield the rewards first (for example with `z_shieldcoinbase`), or send them to one z-address.
 ```bash
-# Check maturity
+# Check which outputs are coinbase and how mature they are
 ./verus listunspent 0 | grep -E '"confirmations"|"generated"'
-# Wait for 100 confirmations on mining rewards
 ```
 
-### "Too many outputs"
-**Cause:** z_sendmany has a maximum number of outputs per operation.
+### "Too many outputs, size of raw transaction would be larger than limit of N bytes"
+**Cause:** The transaction would exceed the maximum transaction size. `z_sendmany` returns this error immediately instead of through the operation status.
 
 **Fix:** Split into multiple operations with fewer recipients.
 
@@ -202,21 +201,22 @@ Check that your addresses are in the wallet:
 
 **Common errors:**
 
-### "Cannot find currency"
+### "If source currency is specified, it must be valid."
+`sendcurrency` returns this when the `currency` of an output cannot be resolved. `getcurrency` answers `Invalid currency or currency not found` for the same name.
 ```bash
 # Verify the currency name/ID
 ./verus getcurrency "CURRENCY_NAME"
 ```
 
-### "No matching UTXOs found"
-**Cause:** Wallet has no spendable outputs for this currency.
+### "Insufficient transparent funds, have X, need Y"
+**Cause:** Wallet has no spendable outputs for this currency. `sendcurrency` returns an operation id, and this error is reported by `z_getoperationstatus`.
 ```bash
 ./verus getbalance
 ./verus listunspent
 ```
 
 ### "Amount out of range"
-**Cause:** Sending 0 or negative amount, or amount exceeds balance.
+**Cause:** The amount is negative or larger than the maximum possible supply. A balance that is too low gives an "Insufficient ... funds" error instead.
 
 ---
 
