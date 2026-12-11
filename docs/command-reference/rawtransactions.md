@@ -60,7 +60,7 @@ verus -testnet createrawtransaction '[{"txid":"myid","vout":0}]' '{"myaddress":0
 | Error | Cause |
 |-------|-------|
 | `Invalid parameter` | Malformed JSON input |
-| `Invalid Verus address` | Invalid destination address |
+| `Invalid address: <address>` | Invalid destination address |
 
 **Related Commands**
 
@@ -78,7 +78,7 @@ verus -testnet createrawtransaction '[{"txid":"myid","vout":0}]' '{"myaddress":0
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2 (documented from help; not executed to avoid creating transactions)
+- **VRSCTEST** — Block height: 1356302 | Version: v1.3.0 (built and decoded without broadcasting)
 
 ---
 
@@ -118,32 +118,40 @@ decoderawtransaction "hexstring"
 
 ```bash
 ## First get a raw transaction hex
-verus -testnet getrawtransaction "1f345eb81bfc9b349b39fbb87edf284c565084bacc5a7f75113ab0dcf47ee7d8"
+verus -testnet getrawtransaction "41f81eb254c992deab0dd5e9fa09f6d036e1ce267ac1c38d8d04f84c663281f5"
 
 ## Then decode it
-verus -testnet decoderawtransaction "0400008085202f890206d5c092..."
+verus -testnet decoderawtransaction "0400008085202f8902babaced4..."
 ```
 
 **Testnet output (truncated):**
 ```json
 {
-  "txid": "1f345eb81bfc9b349b39fbb87edf284c565084bacc5a7f75113ab0dcf47ee7d8",
+  "txid": "41f81eb254c992deab0dd5e9fa09f6d036e1ce267ac1c38d8d04f84c663281f5",
   "overwintered": true,
   "version": 4,
   "versiongroupid": "892f2085",
   "locktime": 0,
-  "expiryheight": 926685,
+  "expiryheight": 1356314,
   "vin": [
     {
-      "txid": "0099668458e75500a75422ff5dc5e1236da73e5624939bb47431c8a792c0d506",
+      "txid": "e618d174cda84db7f04af89168fa2acd920fb81e11e74d8735e95e02d4cebaba",
       "vout": 0,
-      "addresses": ["<redacted-i-address-05>"],
+      "addresses": ["<R-address>"],
+      "minrequired": 1,
       "scriptSig": { "asm": "...", "hex": "..." },
       "value": 0.00000000,
+      "valueSat": 0,
+      "address": "<R-address>",
       "sequence": 4294967295
-    }
+    },
+    ...
   ],
-  "vout": [...]
+  "vout": [...],
+  "vjoinsplit": [],
+  "valueBalance": 0.00000000,
+  "vShieldedSpend": [],
+  "vShieldedOutput": []
 }
 ```
 
@@ -167,7 +175,7 @@ verus -testnet decoderawtransaction "0400008085202f890206d5c092..."
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356302 | Version: v1.3.0
 
 ---
 
@@ -193,8 +201,6 @@ decodescript "hex"
 
 ```json
 {
-  "asm": "asm",
-  "hex": "hex",
   "type": "type",
   "reqSigs": 1,
   "addresses": ["address"],
@@ -204,8 +210,6 @@ decodescript "hex"
 
 | Field          | Type    | Description |
 |----------------|---------|-------------|
-| asm            | string  | Script public key in assembly |
-| hex            | string  | Hex encoded public key |
 | type           | string  | Output type (e.g., pubkeyhash, scripthash, multisig) |
 | spendableoutput| boolean | Whether the output is spendable |
 | reqSigs        | numeric | Required signatures |
@@ -236,7 +240,7 @@ verus -testnet decodescript "76a91489abcdefabbaabbaabbaabbaabbaabbaabbaabba88ac"
 
 | Error | Cause |
 |-------|-------|
-| `Argument must be hexadecimal` | Non-hex characters in input |
+| `argument must be hexadecimal string (not '<input>')` | Non-hex characters in input |
 
 **Related Commands**
 
@@ -248,10 +252,11 @@ verus -testnet decodescript "76a91489abcdefabbaabbaabbaabbaabbaabbaabbaabba88ac"
 - Useful for analyzing scripts from transaction outputs.
 - The `p2sh` field shows what the P2SH address would be if this script were wrapped.
 - `spendableoutput` indicates if the script type is recognized as spendable.
+- The help text lists `asm` and `hex` fields, but v1.3.0 does not return them.
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356302 | Version: v1.3.0
 
 ---
 
@@ -362,17 +367,17 @@ getrawtransaction "txid" (verbose)
 
 ```bash
 ## Get raw hex
-verus -testnet getrawtransaction "1f345eb81bfc9b349b39fbb87edf284c565084bacc5a7f75113ab0dcf47ee7d8"
+verus -testnet getrawtransaction "41f81eb254c992deab0dd5e9fa09f6d036e1ce267ac1c38d8d04f84c663281f5"
 ```
 
 **Testnet output (truncated):**
 ```
-0400008085202f890206d5c092a7c83174b49b9324563ea76d23e1c55dff2254a70055e758846699...
+0400008085202f8902babaced4025ee935874de7111eb80f92cd2afa6891f84af0b74da8cd74d118e6...
 ```
 
 ```bash
 ## Get verbose JSON
-verus -testnet getrawtransaction "1f345eb81bfc9b349b39fbb87edf284c565084bacc5a7f75113ab0dcf47ee7d8" 1
+verus -testnet getrawtransaction "41f81eb254c992deab0dd5e9fa09f6d036e1ce267ac1c38d8d04f84c663281f5" 1
 ```
 
 **Common Errors**
@@ -380,7 +385,7 @@ verus -testnet getrawtransaction "1f345eb81bfc9b349b39fbb87edf284c565084bacc5a7f
 | Error | Cause |
 |-------|-------|
 | `No information available about transaction` | Transaction not in mempool and no unspent output exists (need `-txindex`) |
-| `Invalid or non-wallet transaction id` | Malformed txid |
+| `parameter 1 must be hexadecimal string (not '<input>')` | Malformed txid |
 
 **Related Commands**
 
@@ -395,7 +400,7 @@ verus -testnet getrawtransaction "1f345eb81bfc9b349b39fbb87edf284c565084bacc5a7f
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST** — Block height: 1356302 | Version: v1.3.0
 
 ---
 
@@ -439,8 +444,8 @@ verus -testnet sendrawtransaction "signedhex"
 |-------|-------|
 | `TX decode failed` | Invalid hex string |
 | `Missing inputs` | Referenced inputs don't exist or are already spent |
-| `Transaction already in block chain` | Transaction was already confirmed |
-| `absurdly-high-fee` | Fee exceeds safety threshold (use `allowhighfees` to override) |
+| `transaction already in block chain` | Transaction was already confirmed |
+| `absurdly high fees <txid>, <fee> > <limit>` | Fee exceeds safety threshold (use `allowhighfees` to override) |
 | `16: mandatory-script-verify-flag-failed` | Transaction not properly signed |
 
 **Related Commands**
@@ -528,7 +533,7 @@ verus -testnet signrawtransaction "myhex"
 | Error | Cause |
 |-------|-------|
 | `Input not found or already spent` | Referenced UTXO doesn't exist |
-| `Unable to sign input, invalid stack size` | Script requires keys not in wallet |
+| `Operation not valid with the current stack size` (in the `errors` array) | Script requires keys not in wallet |
 
 **Related Commands**
 
@@ -544,4 +549,4 @@ verus -testnet signrawtransaction "myhex"
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2 (documented from help)
+- **VRSCTEST** — Block height: 1356302 | Version: v1.3.0 (signed a transaction without broadcasting it)

@@ -167,7 +167,9 @@ def main(argv):
     except subprocess.TimeoutExpired:
         code, out, err = 124, "", f"timed out after {TIMEOUT}s"
 
-    if code == 0 and net == "testnet" and argv[0] in policy["create"]:
+    # New keys, and multisig addresses built only from sandbox members (the gate checked
+    # that), become sandbox addresses.
+    if code == 0 and net == "testnet" and (argv[0] in policy["create"] or argv[0] == "addmultisigaddress"):
         add_to_sandbox(out.strip())
 
     eid = append_log({**entry, "exit": code, "stdout": out, "stderr": err})
