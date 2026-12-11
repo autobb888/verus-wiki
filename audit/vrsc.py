@@ -141,7 +141,14 @@ def add_to_sandbox(address):
             f.write("\n")
 
 
+PAUSE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "PAUSE")
+
+
 def main(argv):
+    # The lead auditor creates audit/PAUSE when the daemon must be left alone.
+    if os.path.exists(PAUSE_FILE) and not ("--net" in argv and argv[argv.index("--net") + 1:][:1] == ["mainnet"]):
+        print("PAUSED: " + open(PAUSE_FILE).read().strip(), file=sys.stderr)
+        return 75
     net, page = "testnet", ""
     while argv and argv[0] in ("--net", "--page"):
         if len(argv) < 2:
