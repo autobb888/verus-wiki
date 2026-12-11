@@ -75,6 +75,7 @@ serially in pass B.
    - The `**Version:** v1.2.x+` tag on a command means "available since". Leave it unless you have evidence it is wrong.
    - "Tested on VRSCTEST v1.2.14…" style notes: change to v1.3.0 only for examples you actually re-ran in this audit.
    - DeFi, conversion, basket and bridge behaviour is time-sensitive: follow the wording in `facts.md` and date it "as of v1.3.0, December 2026".
+   - The wiki is project-neutral. Any example you add or rewrite uses neutral placeholder names (`myid@`, `MYTOKEN`, `example::…` keys), never the name of a specific project or product. If a page builds its examples around a named project (for instance `agentplatform@`), replace the name with a neutral one and record a `fixed` claim line; this is the owner's standing request.
    - Do not add sections, tips, or rewrites. A genuinely missing piece (for example an argument the help text has and the page lacks) is a fix. A nice-to-have goes in your final report for the backlog.
 
 6. **Re-extract.** If you added or removed examples, run `extract.py` again: evidence `n` values must match the final page.
