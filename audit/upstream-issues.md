@@ -7,7 +7,7 @@ a community wiki against a running v1.3.0 daemon and the v1.3.0 source.
   `"VRSCversion": "1.3.0"`, `"version": 2000753`.
 - **Nodes:** official Linux x86_64 CLI build in Docker. VRSCTEST for anything
   that writes; a VRSC mainnet node for read-only calls.
-- **Dates:** 2026-12-11 (UTC) unless stated.
+- **Dates:** 2026-12-11 and 12 (UTC).
 - **Source paths** are relative to the VerusCoin repository at that tag.
 
 ## How each item was checked
@@ -41,6 +41,7 @@ strength of a guess.
 | 2.7 | `recoveridentity` without the authority fields resets revocation and recovery to the identity itself | Risky default | Reproduced live |
 | 3 | Help text that does not match the code (22 rows) | Documentation | Per row |
 | 4 | Behaviour worth documenting upstream | Documentation | Per item |
+| 4 | Open question: maximum supply in `README.md` (83,540,184) against the reward schedule (about 84.57 million) | Question | Reproduced live |
 
 ## 1. Bugs
 
@@ -556,6 +557,17 @@ so in the help text.
   does not say so. `revokeidentity`, `recoveridentity` and
   `setidentitytimelock` pass their arguments on to `updateidentity`, so the
   same should hold for them (read from the code, not checked live).
+- **Question: which maximum supply is right?** `README.md` says "Max Supply:
+  83,540,184 VRSC". *Reproduced live* on mainnet with `getblocksubsidy` at 24
+  heights (E002185 to E002208): a linear ramp from near 0 to 384 over blocks 1
+  to 10,079; 384 from 10,080; 192 from 53,280; 96 from 96,480; 48 from
+  139,680; 24 from 182,880; 12 from 1,278,000; then a halving every 1,051,920
+  blocks. Adding that schedule up gives about 84,568,000 VRSC, roughly
+  1,028,000 more than the README figure. The audit did not find where the
+  difference comes from (burned coins, a different reading of the first era,
+  or a figure that predates a parameter change). The wiki keeps 83,540,184 and
+  calls it the published figure; a one-line confirmation of the right number
+  and how it is derived would let it say more.
 - **`-bootstrap` is not a one-time switch.** It removes the chain data and
   downloads the archive on every start that carries it
   (`src/init.cpp:1688-1710`). Left in a service definition with automatic
