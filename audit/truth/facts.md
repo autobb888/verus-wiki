@@ -177,3 +177,38 @@ The release notes do not use the name "2.3"; the source does.
 | Name commitments and age | No expiry check was found in the v1.3.0 source (negative search; not proven live). Do not state an expiry | troubleshooting evidence |
 | `updateidentity` and `contentmultimap` | The update starts from the old identity with its contentmultimap cleared, then overlays the fields given. So the new identity state holds only the contentmultimap passed in this update. Whether earlier content remains readable through `getidentitycontent` is to be shown in pass B | `src/rpc/pbaasrpc.cpp:16199-16206`. Source only |
 
+
+## Live checks by the lead auditor on VRSCTEST (2026-12-11 and 12, pass B)
+
+Full write-ups with source lines are in `audit/upstream-issues.md` (section numbers in brackets).
+
+| Fact | Value | Evidence |
+|---|---|---|
+| `registernamecommitment` with no funding source [2.1] | Pays from any address in the wallet (wildcard) and sends the **change to the control address**, not back to the source | E001241; `src/rpc/pbaasrpc.cpp:15201-15221` |
+| `updateidentity` replaces the whole content map [4] | After an update that passes no `contentmultimap`, `getidentity` shows `{}`; `getidentitycontent` still returns the earlier values | E001246, E001252, E001256 |
+| `updateidentity` with only `{"name": …}` | Keeps primary addresses, authorities, flags and timelock; only the content map is emptied | E001250 (decoded) |
+| `updateidentity` with `returntx` true and `feeoffer` 0 | One input, one output: no fee input is added | E001244 |
+| An i-address in `primaryaddresses` [2.3] | Silently dropped; if fewer addresses than `minimumsignatures` remain the error is only "Invalid JSON ID parameter" | E001235, E001237 |
+| `contentmultimap` value forms | Lone hex string: stored as a one-element array. Array holding a non-hex string (`["Alice"]`): accepted, **nothing stored**. Lone non-hex string: "Invalid JSON ID parameter". `{"message": "hello"}`: stored as the hex of the text. A full DataDescriptor object under `vrsc::data.type.object.datadescriptor`: stored under `i4GC1YGEVD21afWudGoFJVdnfjJ5XWnCQv`, `flags` 0 becomes 96 when `label` and `mimetype` are present | E001380, E001383, E001385 and the decoded builds that follow them |
+| A VDXF key given by name in `contentmultimap` (`"wikiaudit::audit.check1"`) | Accepted and stored under its i-address | decoded build after E001386 |
+| Top-level `contentmultimapremove` field | Ignored without an error; the built identity is identical to one with no content | E001386 |
+| Raw hex under the removal key `i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY` | Refused: "Invalid JSON ID parameter" | E001372, E001377 |
+| Content removal, nested form | `{"contentmultimap": {"i5Zkx5…gpFY": [{"i5Zkx5…gpFY": {"version": 1, "action": N, "entrykey": "<key i-address>", "valuehash": "<hash>"}}]}}` works. Action 3 removes the key; action 1 removes the first value whose hash matches; action 2 removes every matching value. The removal entry itself is what `getidentity` shows as the current map | E001489/E001530 (action 3), E001549/E001573 (action 1), E001579/E001592 (action 2) |
+| `valuehash` for removal actions 1 and 2 | The `hash` that `signdata '{"address": "<id>", "messagehex": "<value hex>", "hashtype": "blake2b"}'` returns (BLAKE2b-256, personalisation `VerusDefaultHash`, printed byte-reversed) | E001549 used it and the value was removed; `src/pbaas/identity.cpp:553-560` |
+| `getidentitycontent` with `keepdeleted` | Shows removed values again. It is the 7th argument and cannot be given without a valid `vdxfkey` as the 6th: an empty string is refused ("vdxfkey parameter must be a valid i-address") | E001534, E001535, E001477; `src/rpc/pbaasrpc.cpp:17708-17716` |
+| `getidentitycontent` with `vdxfkey` | Selects the updates that contain that key and returns **every key in those updates**, not only the one asked for | E001478, E001531 |
+| `revokeidentity` errors | Own recovery authority: "Identity's recovery authority is itself; revoking would make it irrecoverable". `tokenrevoke` true without a control token: "No spendable tokenized ID control currency for revoke in wallet" | E001359, E001363 |
+| `setidentitytimelock` errors | Both fields: `Either "setunlockdelay" or "unlockatblock" must have a non-zero value and not both`. Delay 99999999: "Unlock delay must be from 0 to 11563200" | E001366, E001367 |
+| `updateidentity` with `tokenupdate` true, no control token | "Can only use ID control token for ID that has tokenized ID control on this chain" | E001369 |
+| `makeoffer` result [3.19] | Sent: `txid`, `postingfee`, `oprettxid` (plus `closefee` when an identity was offered). `returntx` true: `signstatus`, `hex` | E001264, E001311, E001260 |
+| `makeoffer` with `returntx` true [2.5] | Still broadcasts the transaction that commits the offered funds. Not a dry run | E001260 and the mempool afterwards |
+| `makeoffer` `expiryheight` [2.2] | A value at or below tip + 20 is ignored without a message; tip + 200 was honoured (`blockexpiry` in `getoffers`) | E001264, E001311 |
+| `takeoffer` result [3.11] | Sent: `fee`, `txid`. `returntx` true: `fee`, `tx`, and nothing is broadcast | E001287, E001325, E001323 |
+| Identity for coins swap, both directions | Worked between sandbox identities while DeFi is disabled; the taker's `accept` identity definition sets the new primary addresses and authorities | E001264/E001287 and E001311/E001325 |
+| `getoffers` group names | `currency_<currencyid>_for_id_<identityid>` and `id_<identityid>_for_currency_<currencyid>`; each entry has `currencyid`, `price`, `offer` (`offer`, `accept`, `blockexpiry`, `txid`, and `tx` with `withtx`) | E001286, E001321 |
+| `signdata` with `mmrdata` [3.10] | Default `mmrhashtype` is `blake2b`. A field named `mmrhash` is ignored; `mmrhashtype` is honoured | E001230, E001233, E001234 |
+| `verifysignature` with `message` on a `signdata` signature | Verifies (`signaturestatus: "verified"`); a different message gives `"invalid"` | E001526, E001527 |
+| `getcurrencytrust` [3.9] | No argument: error -1 and usage. `'[]'`: `setratings`, `currencytrustmode` | E001228, E001229 |
+| `getsaplingtree` [1.7] | Ignores the height or range argument and returns one entry for the chain tip | E001601, E001602, E001603 |
+| `getcurrencyconverters` with `amount` [1.1] | Returns normally when `slippage` is given, in the string and the array-of-objects form. Without `slippage` it froze the node. The wrapper refuses that form | E001104, E001561, E001112 |
+| `-bootstrap` [1.2, 1.6, 4] | Runs on every start that carries it; does not clear wallet transactions; a node bootstrapped with one side-chain peer shut down on the 99-block reorg limit | node `debug.log`, 2026-12-11 |

@@ -31,12 +31,14 @@ strength of a guess.
 | 1.4 | `definecurrency` succeeds while DeFi is disabled; the reason for the rejection is only in `debug.log` | Bug / usability | Reproduced live |
 | 1.5 | `clearrawmempool` reads only the first entry of its cache list | Bug | Source only |
 | 1.6 | A freshly bootstrapped node followed a side chain from its only peer, then shut down on the 99-block reorg limit | Bug / robustness | Observed live, once + source |
+| 1.7 | `getsaplingtree` ignores its height argument and always returns the chain tip | Bug | Reproduced live + source |
 | 2.1 | Identity commands pay from the whole wallet when `sourceoffunds` is left out | Risky default | Reproduced live + source |
 | 2.2 | `makeoffer` silently ignores a low `expiryheight` | Risky default | Reproduced live + source |
 | 2.3 | An i-address in `primaryaddresses` is silently dropped | Risky default | Reproduced live + source |
 | 2.4 | `setgenerate` thread count and staking switch | Undocumented behaviour | Source only |
 | 2.5 | `makeoffer` with `returntx` true still broadcasts a transaction | Risky default | Reproduced live + source |
-| 3 | Help text that does not match the code (19 rows) | Documentation | Per row |
+| 2.6 | A non-hex string inside a `contentmultimap` array is dropped without an error | Risky default | Reproduced live + source |
+| 3 | Help text that does not match the code (21 rows) | Documentation | Per row |
 | 4 | Behaviour worth documenting upstream | Documentation | Per item |
 
 ## 1. Bugs
@@ -67,8 +69,17 @@ What followed:
   a 5-minute grace period, without a clean shutdown.
 
 The two calls differ in two ways: the second has no `slippage`, and it passes
-`fromcurrency` as an array of objects. The source points at the missing
-`slippage`:
+`fromcurrency` as an array of objects. The array form is not the cause. After
+the node was rebuilt, the hanging call was run again with one change, a
+`slippage` value, and it returned normally:
+
+```
+getcurrencyconverters '{"convertto":"USD","fromcurrency":[{"currency":"VRSCTEST"}],"amount":10,"slippage":0.01}'
+-> returned the VRSC-USD converter (E001561, VRSCTEST, 2026-12-12)
+```
+
+That leaves the missing `slippage` as the only difference, and the source
+agrees:
 
 - `GetNecessaryAmountForConversion`, `src/rpc/pbaasrpc.cpp:6775-6934`, searches
   for the input amount in a `do { … } while (nextError > 0);` loop (ends at
@@ -231,6 +242,30 @@ Why it matters:
   the network was hundreds of blocks ahead, and a peer announcing the same
   `/MagicBean:2.0.73/` agent as the main-chain peer was serving it.
 
+### 1.7 `getsaplingtree` ignores its height argument and always returns the chain tip
+
+**Checked: reproduced live on VRSCTEST, plus source.**
+
+At height 1356705:
+
+| Call | Result |
+|---|---|
+| `getsaplingtree` | one entry, `"height": 1356705` (E001601) |
+| `getsaplingtree 1000000` | the same entry, `"height": 1356705` (E001602) |
+| `getsaplingtree "1000000,1000010,5"` | the same entry, `"height": 1356705` (E001603) |
+
+The help says the argument is the "height or inclusive range with optional
+step at which to get the Sapling tree state".
+
+`src/rpc/pbaasrpc.cpp:13443-13446`: the argument is parsed only inside
+`if (uni_get_int(params[0], -1) == -1 && params[0].isStr())`. `uni_get_int`
+returns the leading number of any numeric string, so the test is false for
+every height and every range, and the start and end stay at the tip
+(`uni_get_int` is `atoi`, `src/pbaas/vdxf.cpp`). The only value that reaches
+the range parser is a string beginning `-1`, which then fails with "Invalid
+block range for currency state" (E001625). A light client asking for an older
+tree state gets the current one with no error.
+
 ## 2. Defaults that can surprise or cost users
 
 ### 2.1 Identity commands pay from the whole wallet when `sourceoffunds` is left out
@@ -351,6 +386,22 @@ automatically. How it is reclaimed was not tested here.
 `takeoffer` behaves as the help says: with `returntx` true it returned the
 transaction and nothing new appeared in the mempool (E001323).
 
+### 2.6 A non-hex string inside a `contentmultimap` array is dropped without an error
+
+**Checked: reproduced live on VRSCTEST (`returntx` true, decoded), plus source.**
+
+| `contentmultimap` value passed for one key | Result |
+|---|---|
+| `"abcd"` (lone hex string) | stored as `["abcd"]` (E001380) |
+| `["Alice"]` (array, not hex) | call succeeds; the decoded identity has `"contentmultimap": {}` (E001383) |
+| `"Alice"` (lone string, not hex) | `error code: -8`, `Invalid JSON ID parameter` (E001385) |
+
+`src/key_io.cpp:1255-1256`: inside an array a string is used only
+`if (oneValue.isStr() && IsHex(...))`; anything else that is not an object is
+skipped. A user who passes plain text in the array form gets a transaction id
+and an identity with no data. Suggestion: refuse it, as the lone-string form
+already does, with a message that names the key.
+
 ## 3. Help text that does not match the code
 
 | # | Command | Help says | Actual | Checked |
@@ -374,6 +425,8 @@ transaction and nothing new appeared in the mempool (E001323).
 | 3.17 | `processupgradedata` | Field `activationtime` | The code reads `activationtargettime` (`src/pbaas/pbaas.cpp:7352`) | Source only |
 | 3.18 | `getblockhashes` | `options` is "required" | Two or three arguments are accepted | Source only |
 | 3.19 | `makeoffer` | Result is `txid`, or `hex` "if hex is requested" | Sent: `txid`, `postingfee`, `oprettxid`; also `closefee` in the one run that offered an identity. With `returntx` true: `signstatus`, `hex` | Reproduced live (E001264, E001311, E001260) |
+| 3.20 | `getnotarizationproofs` | Result is an object `{"evidence": [...]}` | A plain array with one object per challenge request, for example `[{"error": "Challenge request must include valid JSON CNotaryEvidence object to start from"}]` (`src/rpc/pbaasrpc.cpp:6052-6057`) | Reproduced live (E001505) |
+| 3.21 | `getidentitycontent` | `vdxfkey` and `keepdeleted` are separate optional arguments; `vdxfkey` reads as a filter on the key | `keepdeleted` (7th) cannot be used without a valid i-address as `vdxfkey` (6th): an empty string gives "vdxfkey parameter must be a valid i-address" (`src/rpc/pbaasrpc.cpp:17708-17716`), so there is no way to list everything including deleted values. `vdxfkey` selects the updates that carry that key and returns every key in those updates: asking for key B returned values of key A written in the same update | Reproduced live (E001477, E001478, E001531) |
 
 ## 4. Behaviour worth documenting upstream (not bugs)
 
@@ -403,10 +456,29 @@ transaction and nothing new appeared in the mempool (E001323).
   `contentmultimap` entry under `vrsc::identity.multimapremove`
   (`src/key_io.cpp:1259-1283`). The `updateidentity` help does not describe
   it. Community guides describe a top-level field, which the daemon ignores
-  without an error, and because of the previous point the call still looks as
-  if it cleared the map. *Source, plus live reads of a mainnet identity that
-  uses the nested form:* `getidentitycontent` hides the removed value and
-  `keepdeleted` true shows it again.
+  without an error (*reproduced live*, E001386: the built identity equals one
+  with no content), and because of the previous point the call still looks as
+  if it cleared the map. The working form, *reproduced live* on a test
+  identity:
+
+  ```
+  {"contentmultimap": {"i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY": [
+      {"i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY":
+          {"version": 1, "action": 3, "entrykey": "<key i-address>"}}]}}
+  ```
+
+  | Action | Observed in `getidentitycontent` | Evidence |
+  |---|---|---|
+  | 3, with `entrykey` | the key and its value disappear; `keepdeleted` true shows them again | E001489, E001530, E001534 |
+  | 1, with `entrykey` and `valuehash` | of two equal values, the first is removed | E001549, E001573 |
+  | 2, with `entrykey` and `valuehash` | both equal values are removed | E001579, E001592 |
+
+  Two things a user cannot find out from the help: raw hex under the removal
+  key is refused with "Invalid JSON ID parameter" (E001372), and `valuehash`
+  is not a plain SHA-256 of the value. It is the `hash` that
+  `signdata '{"address": "<id>", "messagehex": "<value hex>", "hashtype": "blake2b"}'`
+  returns (`src/pbaas/identity.cpp:553-560`; that value was used in E001549
+  and matched).
 - **Referral payouts on a root identity.** *Reproduced live* (VRSCTEST,
   registration `e91a30e6289765d11be9468e99fa68d3e40a25ce748fe63483add2e191f2bd23`):
   the registrant pays 80; 20 goes to the referrer, 20 to the referrer's own
@@ -450,3 +522,6 @@ can be supplied on request.
 
 Still source only, with the reason given in each item: 1.5, 2.4 and rows
 3.13 to 3.18.
+
+Items 1.7, 2.6, 3.20 and 3.21, and the removal table in section 4, were found
+and checked on 2026-12-12 while the remaining wiki examples were re-run.
