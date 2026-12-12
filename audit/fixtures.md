@@ -46,3 +46,9 @@ Auditors do not spend in pass A. Funding source for every spend in pass B: `RGpU
 - Balances: funding address about 328.4 VRSCTEST plus test currencies (999 USD), R2 about 47.6, R3 about 11.0 plus 1 USD, `RNu5rcWYpdqymbM75kQHLPSfLCjibf4Mni` 1.0, `RNX5482RkXouw3YoxTUgJd3Rxv2RJ7idq5` 0 (made by the `getnewaddress "label"` check), control address `RCoJ5ucKmVA8TEj41aNwbnxjtRt8mRasQt` 0.01115 (the owner's change from the no-source test; the commitment there is now used).
 - Open offer left standing: `dd2774a0…d79a` (1 VRSCTEST for `wikiaudit3@`), expires at block 1358191. Do not take it. The currency-for-currency offer `d2b47719…b65a` was taken.
 - 0.5 VRSCTEST of the funding address stays locked in the commitment output of the `makeoffer` `returntx` test (tx `352f9c3a…95be`); reclaiming it was not tried because `closeoffers` is on the never-run list.
+
+## State after the flag-settlement tests (2026-12-12, about 01:50 UTC, block 1356784)
+
+- `wikiaudit3@`: active, primary address `RTmL4eskC4oj4DTp5b7fE3XQdyHmTMURPy`, revocation `wikiaudit@`, recovery `wikiaudit2@`, no lock. It was revoked at block 1356782, updated while revoked at 1356783 (no change) and recovered at 1356784. It now holds about 0.15 VRSCTEST.
+- The currency-for-currency offer of this test (`16adcfc2…cfaa`, 1 VRSCTEST for 1 USD) was taken from R3. R3 holds about 12.0 VRSCTEST and no USD; the funding address holds about 325.7 VRSCTEST and 1000 USD.
+- The standing offer `dd2774a0…d79a` and the locked 0.5 VRSCTEST are unchanged.

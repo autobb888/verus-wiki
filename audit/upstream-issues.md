@@ -154,7 +154,8 @@ JSON value is not an integer as expected
 Cause (source): `src/rpc/client.cpp` has no parameter-conversion entry for
 `getchaintxstats`, so the CLI sends `nblocks` as a string;
 `src/rpc/blockchain.cpp:1142` expects an integer. A JSON-RPC client that sends
-a number is unaffected.
+a number is unaffected: a raw request with `"params": [2016]` returned
+`window_block_count` 2016 on VRSCTEST (checked 2026-12-12).
 
 ### 1.4 `definecurrency` succeeds while DeFi is disabled; the reason for the rejection is only in `debug.log`
 
