@@ -557,6 +557,16 @@ so in the help text.
   does not say so. `revokeidentity`, `recoveridentity` and
   `setidentitytimelock` pass their arguments on to `updateidentity`, so the
   same should hold for them (read from the code, not checked live).
+- **A revoked identity: misleading send error, and updates are accepted.**
+  *Reproduced live.* `sendcurrency` from a revoked identity that holds coins
+  returns an opid, and the operation fails with -6 "Could not find enough
+  UTXOs without shielding requirements to spend." (E002324, E002326). A
+  message that names the revocation would save users a support question; a
+  locked identity already gets "Cannot send currency from a locked
+  identity". Separately, a no-change `updateidentity` signed by the primary
+  key of the revoked identity was mined and the identity stayed revoked
+  (E002327, block 1356783). Probably intended, but the help text does not say
+  what a revoked identity may still update.
 - **Question: which maximum supply is right?** `README.md` says "Max Supply:
   83,540,184 VRSC". *Reproduced live* on mainnet with `getblocksubsidy` at 24
   heights (E002185 to E002208): a linear ramp from near 0 to 384 over blocks 1
