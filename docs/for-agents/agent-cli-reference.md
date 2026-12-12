@@ -284,7 +284,7 @@ The first parameter (the source) is required. Pass the identity or address that 
 
 ### Get Currency Info
 ```bash
-{"method":"getcurrency","params":["VRSC"]}
+{"method":"getcurrency","params":["VRSCTEST"]}
 ```
 
 ### List Currencies

@@ -241,7 +241,7 @@ Verus has a built-in decentralized marketplace for trading currencies, identitie
 ### List Open Offers
 ```bash
 # Get all open offers for a currency
-{"method":"getoffers","params":["VRSC",true]}
+{"method":"getoffers","params":["VRSCTEST",true]}
 
 # List open offers (params: unexpired, expired — both bools)
 {"method":"listopenoffers","params":[true, false]}
