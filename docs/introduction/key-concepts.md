@@ -48,7 +48,7 @@ This means half of all blocks are mined, half are staked. You can do either or b
 Verus supports both transparent and shielded (private) transactions using **Sapling zero-knowledge proofs**:
 
 - **Transparent** (`R...` addresses) — like Bitcoin, visible on-chain
-- **Shielded** (`zs...` addresses) — sender, receiver, and amount are all hidden
+- **Shielded** (`zs...` addresses) — sender, receiver, and amount are hidden when sending from one shielded address to another
 
 You can mix and match: shield coins when you want privacy, use transparent when you don't.
 
@@ -59,7 +59,7 @@ You can mix and match: shield coins when you want privacy, use transparent when 
 **PBaaS (Public Blockchains as a Service)** lets anyone launch independent blockchains that are connected to Verus:
 
 - New chains inherit Verus protocol features (VerusID, currencies, privacy)
-- Cross-chain currency transfers happen trustlessly via **notarization**
+- Cross-chain currency transfers are secured by **notarization** and cryptographic proofs
 - The **Ethereum Bridge** connects Verus to Ethereum for cross-ecosystem transfers
 
 👉 [Bridge & Cross-Chain](../concepts/bridge-and-crosschain.md)

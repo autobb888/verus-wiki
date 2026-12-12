@@ -8,9 +8,9 @@ Welcome to the community-maintained Verus wiki — your guide to the Verus proto
 
 ## What Is Verus?
 
-**Verus** is a fundamentally different blockchain protocol focused on self-sovereign identity, decentralized finance, and privacy. It features VerusID (on-chain revocable/recoverable identities), user-launched currencies with protocol-level conversions, 50/50 hybrid mining/staking consensus, and full transaction privacy via zero-knowledge proofs — all at layer 1, with no smart contracts required.
+**Verus** is a fundamentally different blockchain protocol focused on self-sovereign identity, decentralized finance, and privacy. It features VerusID (on-chain revocable/recoverable identities), user-launched currencies with protocol-level conversions, 50/50 hybrid mining/staking consensus, and opt-in transaction privacy via zero-knowledge proofs — all at layer 1, with no smart contracts required.
 
-Verus also enables anyone to launch independent, interoperable blockchains through **PBaaS (Public Blockchains as a Service)**, connected by trustless cross-chain bridges including an Ethereum bridge.
+Verus also enables anyone to launch independent, interoperable blockchains through **PBaaS (Public Blockchains as a Service)**, connected by cross-chain bridges secured by Verus notaries and cryptographic proofs, including an Ethereum bridge.
 
 > **Status (as of v1.3.0, December 2026):** After an Ethereum bridge exploit on 2026-05-17, DeFi (basket conversions, currency launches) and the Ethereum bridge are not fully re-enabled. Verus v1.3.0, a mandatory security release published 2026-12-02, prepares for re-enabling them. Since 2026-12-04 19:00 UTC, blocks must use the new VerusHash 2.3 algorithm (VerusHash 2.2 before). See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0).
 
@@ -88,16 +88,16 @@ This wiki covers the CLI of Verus **v1.3.0** (the daemon's `help` lists **200 co
 Verus is a blockchain protocol with self-sovereign identity (VerusID), protocol-level DeFi, CPU mining (VerusHash 2.3), and zero-knowledge privacy — all at layer 1 with no smart contracts. [Full answer](/faq/general/#what-is-verus)
 
 **How is Verus different from Ethereum?**
-Verus builds DeFi and identity into the protocol itself, eliminating smart contract exploits, MEV, and high gas fees. The trade-off is no arbitrary programmable logic. [Full answer](/faq/general/#how-is-verus-different-from-ethereum)
+Verus builds DeFi and identity into the protocol itself, avoiding smart contract exploits in those features, designed to remove the ordering advantage behind MEV, and avoiding variable gas fees. The trade-off is no arbitrary programmable logic. [Full answer](/faq/general/#how-is-verus-different-from-ethereum)
 
 **How much does a VerusID cost?**
-A root VerusID costs ~100 VRSC (~80 with referral). SubIDs can be as cheap as 0.01 VRSC. [Full answer](/faq/identity/#how-much-does-a-verusid-cost)
+A root VerusID costs ~100 VRSC (~80 with referral). SubID prices are set by the namespace owner (0.01 in one mainnet namespace, as of December 2026). [Full answer](/faq/identity/#how-much-does-a-verusid-cost)
 
 **Can I mine Verus with a regular CPU?**
-Yes. VerusHash 2.3 is designed so CPUs are the primary mining hardware. No ASIC exists, and FPGAs are equalized to ~2x CPU performance. [Full answer](/faq/mining-staking/#how-do-i-mine-verus)
+Yes. VerusHash 2.3 is designed so CPUs are the primary mining hardware. No ASIC is known to exist, and FPGAs are equalized to ~2x CPU performance (community-reported, as of December 2026). [Full answer](/faq/mining-staking/#how-do-i-mine-verus)
 
 **Does Verus have MEV?**
-No. All conversions in a block execute simultaneously at the same price, making front-running impossible. [Full answer](/faq/defi/#does-verus-have-mev)
+It is designed not to. Conversions through one basket that are mined into one block are solved and priced together, which is designed to remove the ordering advantage that front-running relies on. [Full answer](/faq/defi/#does-verus-have-mev)
 
 ---
 

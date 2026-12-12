@@ -3,7 +3,7 @@
 Documentation for the Verus v1.3.0 CLI (the daemon's `help` lists 200 commands) + guides.
 
 ## Structure
-- `command-reference/` — Individual command docs (tested on testnet before documenting)
+- `command-reference/` — Individual command docs (checked against the v1.3.0 daemon, December 2026)
 - `concepts/` — How things work (identity system, currencies, DeFi, etc.)
 - `how-to/` — Task-oriented guides
 - `tutorials/` — End-to-end walkthroughs for beginners
@@ -13,7 +13,7 @@ Documentation for the Verus v1.3.0 CLI (the daemon's `help` lists 200 commands) 
 - `getting-started/` — Installation, first steps
 
 ## Approach
-Test every command on testnet first, then document what actually works.
+Check every command against the daemon (testnet runs, help text, source), then document what actually works.
 
 ## Concepts Pages
 - `identity-system.md` — VerusID fundamentals

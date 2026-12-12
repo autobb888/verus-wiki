@@ -22,7 +22,7 @@ Quick-reference facts about the Verus protocol. All data reflects Verus v1.3.0 (
 | **Mining algorithm** | VerusHash 2.3 (CPU-optimized) |
 | **Block time** | ~60 seconds |
 | **Block reward** | 3 VRSC (mainnet, third emission era), plus fee pool; halving every ~2 years |
-| **Max supply** | 83,540,184 VRSC (theoretical cap) |
+| **Max supply** | 83,540,184 VRSC (the figure published by the Verus project) |
 | **Transaction fee** | 0.0001 VRSC (~fractions of a cent) |
 | **Privacy** | Sapling zk-SNARKs (opt-in shielded transactions) |
 | **Smart contracts** | No — DeFi and identity are protocol-level |
@@ -38,7 +38,7 @@ VerusID is a blockchain-native identity system. Each VerusID is a human-readable
 
 | Feature | Detail |
 |---------|--------|
-| **Cost** | ~100 VRSC for a root ID (~80 with referral); subIDs from 0.01 VRSC |
+| **Cost** | ~100 VRSC for a root ID (~80 with referral); subID price is set by the namespace owner (0.01 in one mainnet namespace, as of December 2026) |
 | **Funding source** | `registernamecommitment` and `registeridentity` spend from any address or identity in the wallet when `sourceoffunds` is omitted; pass `sourceoffunds` to pick the funding address |
 | **Mobile** | Verus Mobile v1.1.1 can register and manage VerusIDs |
 | **Name format** | `YourName@` (root ID) or `sub.Namespace@` (subID) |
@@ -47,7 +47,7 @@ VerusID is a blockchain-native identity system. Each VerusID is a human-readable
 | **Multisig** | Native M-of-N support (e.g., 2-of-3) |
 | **Private address** | Built-in shielded z-address per identity |
 | **On-chain data** | Arbitrary data via contentmultimap (VDXF keys) |
-| **File storage** | Files up to multiple MB stored on-chain, encrypted or public |
+| **File storage** | Data and files stored on-chain, encrypted or public: a raw content value holds up to about 5.5 KB, and larger files are stored in chunks (multi-MB uploads are community-reported and were not re-run in the v1.3.0 audit; see [On-Chain File Storage](/concepts/on-chain-file-storage/)) |
 | **Namespace control** | ID owners can issue subIDs under their namespace |
 | **Cross-chain** | Works across PBaaS chains |
 
@@ -66,9 +66,9 @@ Verus DeFi operates at the consensus layer. The DeFi protocol itself has no smar
 | **Conversion fee** | 0.025% (a protocol constant, not set per currency) |
 | **Token launch** | CLI command (`definecurrency`), no code required |
 | **Basket currencies** | Multi-reserve tokens with automatic pricing |
-| **Liquidity provision** | Add reserves directly; no LP tokens or impermanent loss mechanics |
-| **Oracle dependency** | None — pricing is determined by reserve ratios |
-| **Ethereum bridge** | Trustless, decentralized bridge for ETH and ERC-20 tokens |
+| **Liquidity provision** | Add reserves directly to a basket |
+| **Oracle dependency** | Pricing is determined by reserve ratios, not a price oracle (a notification oracle can pause DeFi functions, see the status above) |
+| **Ethereum bridge** | Bridge for ETH and ERC-20 tokens, secured by Verus notaries and cryptographic proofs |
 
 ---
 
@@ -96,8 +96,8 @@ Verus DeFi operates at the consensus layer. The DeFi protocol itself has no smar
 | Fact | Value |
 |------|-------|
 | **Mining algorithm** | VerusHash 2.3 |
-| **Mining hardware** | CPUs (primary), FPGAs (~2x cost-performance of CPU), GPUs (less efficient) |
-| **ASIC resistance** | No ASICs exist for VerusHash |
+| **Mining hardware** | CPUs (primary); community-reported as of December 2026: FPGAs ~2x cost-performance of CPU, GPUs less efficient |
+| **ASIC resistance** | No ASICs known for VerusHash (community-reported, as of December 2026) |
 | **Staking requirement** | Any amount of VRSC (mature UTXOs, 150 confirmations) |
 | **Staking hardware** | Any computer running the daemon |
 | **PoW/PoS split** | ~50/50 block allocation |
@@ -126,8 +126,8 @@ Verus DeFi operates at the consensus layer. The DeFi protocol itself has no smar
 | **What it stands for** | Public Blockchains as a Service |
 | **What it does** | Anyone can launch an independent blockchain connected to Verus |
 | **Inherited features** | VerusID, currencies, privacy, DeFi |
-| **Cross-chain** | Trustless transfers via notarization |
-| **Ethereum bridge** | Decentralized bridge connecting Verus to Ethereum |
+| **Cross-chain** | Transfers secured by notarization and cryptographic proofs |
+| **Ethereum bridge** | Bridge connecting Verus to Ethereum, secured by Verus notaries |
 | **Chain launch cost** | Defined via `definecurrency` with `OPTION_PBAAS` flag |
 
 ---
@@ -139,7 +139,7 @@ Verus DeFi operates at the consensus layer. The DeFi protocol itself has no smar
 3. **CPU mining stays competitive** — VerusHash 2.3 is designed so CPUs remain the primary mining hardware.
 4. **Identity recovery** — Lost keys don't mean lost identity. Revoke and recover with separate authorities.
 5. **Fair launch** — No ICO, no premine, no dev tax. Community-funded from day one.
-6. **Protocol-level file storage** — Store files on-chain, encrypted to z-addresses, with no external dependencies.
+6. **Protocol-level file storage** — Store data and files on-chain, encrypted to z-addresses, with no external dependencies.
 
 ---
 

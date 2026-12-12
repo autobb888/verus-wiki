@@ -44,7 +44,7 @@ Most crypto mining algorithms eventually get dominated by specialized hardware:
 - **Ethash** (old Ethereum) → GPUs dominated
 - **RandomX** (Monero) → CPU-friendly but still FPGA-vulnerable
 
-VerusHash uses a combination of techniques — including AES and AVX instructions — that map well to modern CPU architectures. FPGAs **can** mine Verus but are intentionally equalized to roughly ~2x CPU cost-performance, preventing them from dominating. No ASICs exist for VerusHash. GPUs can also mine (ccminer has had a Verus GPU branch) but generally perform worse than modern CPUs. CPUs remain the primary and most cost-effective mining hardware.
+VerusHash uses a combination of techniques — including AES and AVX instructions — that map well to modern CPU architectures. FPGAs **can** mine Verus but are intentionally equalized to roughly ~2x CPU cost-performance, preventing them from dominating. No ASICs exist for VerusHash. GPUs can also mine (ccminer has had a Verus GPU branch) but generally perform worse than modern CPUs. CPUs remain the primary and most cost-effective mining hardware. (The hardware comparisons in this paragraph are community-reported, as of December 2026.)
 
 **The result:** As of v1.3.0, CPU mining remains competitive on Verus. A modern desktop CPU can meaningfully participate in mining, which supports decentralization.
 
@@ -72,7 +72,7 @@ The [getmininginfo](../command-reference/mining.md#getmininginfo) command shows 
 
 **Solo mining** means your node finds blocks independently. You get the full block reward when you find a block, but blocks may be infrequent depending on your hashrate relative to the network.
 
-**Pool mining** means you contribute hashrate to a pool that combines many miners' power. Rewards are split proportionally. More consistent payouts, but you pay a pool fee (0.1–5% depending on the pool).
+**Pool mining** means you contribute hashrate to a pool that combines many miners' power. Rewards are split proportionally. More consistent payouts, but you pay a pool fee (roughly 0.1–5% depending on the pool, community-reported as of December 2026).
 
 For most miners, pools provide more predictable income. Solo mining is viable mainly for those with significant hashrate.
 
@@ -113,7 +113,7 @@ Staking Selection (simplified):
 ### Staking Tips
 
 - **Keep your wallet running 24/7** for maximum staking opportunity
-- **Larger UTXOs stake more often**, but after staking they reset coin age
+- **Larger UTXOs stake more often**; after staking, the new output needs 150 confirmations again before it can stake
 - **Split large holdings** into multiple UTXOs for more consistent staking (though this has diminishing returns)
 - Use `verus setgenerate true 0` to stake without mining (saves CPU)
 
@@ -150,13 +150,13 @@ Each block reward is split between the miner/staker who found the block. Since b
 
 ### Supply
 
-Verus has a **max supply of 83,540,184 VRSC**. The halving schedule means emission decreases geometrically, approaching this limit over time.
+The figure published by the Verus project for the maximum supply is **83,540,184 VRSC**. The halving schedule means emission decreases geometrically.
 
 ---
 
 ## Merged Mining
 
-Verus supports **merged mining** — the ability to mine Verus and up to **22 PBaaS chains** simultaneously, with the same hashrate.
+Verus supports **merged mining** — the ability to mine Verus and PBaaS chains simultaneously, with the same hashrate.
 
 ```
 Your CPU Hashrate
@@ -185,7 +185,7 @@ While mining pools are straightforward (combine hashrate, split rewards), **stak
 
 Your coins remain in your wallet. Using VerusID, you can delegate staking power to a pool without transferring custody. The pool combines staking power from multiple participants without holding anyone's coins.
 
-Example: **Synergy Pool** uses this model.
+Example: **Synergy Pool** uses this model (community-reported, as of December 2026).
 
 ### Custodial
 

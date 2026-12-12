@@ -23,7 +23,7 @@ Key capabilities:
 - **50/50 hybrid mining/staking**: CPU-mineable with VerusHash 2.3
 - **Sapling privacy**: Full zero-knowledge shielded transactions
 - **PBaaS**: Launch independent, interoperable blockchains
-- **Ethereum bridge**: Trustless, decentralized bridge to Ethereum
+- **Ethereum bridge**: Bridge to Ethereum, secured by Verus notaries and cryptographic proofs
 
 > **Status (as of v1.3.0, December 2026):** After an Ethereum bridge exploit on 2026-05-17, DeFi (basket conversions, liquidity pools) and the Ethereum bridge are not fully re-enabled. Verus v1.3.0, a mandatory security release published 2026-12-02, prepares for re-enabling them, and the Ethereum bridge contract upgrade has not been voted yet. See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0). Since 2026-12-04 19:00 UTC, blocks must use the new VerusHash 2.3 algorithm (VerusHash 2.2 before).
 
@@ -33,7 +33,7 @@ Learn more: [Key Concepts](/introduction/key-concepts/) | [The Hidden Power of V
 
 ## How is Verus different from Ethereum?
 
-**Verus builds DeFi and identity into the protocol itself, while Ethereum relies on smart contracts. This eliminates contract exploits, MEV, and high gas fees.**
+**Verus builds DeFi and identity into the protocol itself, while Ethereum relies on smart contracts. This avoids smart contract exploits in those features, is designed to remove the ordering advantage behind MEV, and avoids variable gas fees.**
 
 | Aspect | Verus | Ethereum |
 |--------|-------|----------|
@@ -65,7 +65,7 @@ The Zcash heritage gives Verus its Sapling zero-knowledge proof system for priva
 - A native marketplace with atomic swaps
 - VDXF structured data standard
 - On-chain file storage
-- A trustless Ethereum bridge
+- An Ethereum bridge secured by Verus notaries and cryptographic proofs
 - 200 CLI commands (vs ~80 in base Zcash)
 
 The relationship is similar to how Android started from Linux — the foundation is there, but the end product is a different system entirely.
@@ -85,12 +85,12 @@ The project launched in 2018 with a fair launch model: no ICO, no premine, no in
 
 ## Is Verus decentralized?
 
-**Yes. Verus has no central authority, no admin keys, no governance token voting, and no way for developers to freeze or modify the protocol without a network-wide upgrade.**
+**Yes. Verus has no governance token voting, and protocol rules change only through network-wide upgrades.** A bridge contract upgrade needs a notary vote, and a notification oracle can temporarily disable DeFi functions (see the status note above).
 
 Key decentralization properties:
 - **Fair launch**: No premine or insider allocation
 - **CPU mining**: VerusHash 2.3 keeps mining accessible to regular hardware
-- **No smart contract admin**: Protocol features have no "owner" who can change rules
+- **No smart contract admin**: Protocol features are not contracts with an owner; rule changes need a network-wide upgrade
 - **No dev tax**: Community-funded development
 - **Hybrid consensus**: Both miners and stakers secure the network
 
@@ -103,8 +103,8 @@ Key decentralization properties:
 Specific uses:
 - **Transaction fees**: 0.0001 VRSC per transaction
 - **VerusID registration**: ~100 VRSC for a root identity (~80 with referral)
-- **SubID registration**: As low as 0.01 VRSC (set by namespace owner)
-- **Staking**: Lock VRSC to earn block rewards
+- **SubID registration**: Set by the namespace owner (0.01 in one mainnet namespace, as of December 2026)
+- **Staking**: Earn block rewards by staking mature coins (150 confirmations) held in your wallet
 - **Mining rewards**: Earned by mining blocks with CPU
 - **Currency reserves**: Used as reserve backing in basket currencies
 - **Marketplace**: Buy and sell currencies, tokens, and identities
@@ -113,7 +113,7 @@ Specific uses:
 
 ## How do I get started with Verus?
 
-**Download the software, sync the blockchain, and create a wallet address. The whole process takes about 30 minutes (mostly waiting for sync).**
+**Download the software, sync the blockchain, and create a wallet address. The whole process takes roughly 30 minutes (mostly waiting for sync; approximate, as of December 2026, and it depends on your hardware and network).**
 
 1. [Install Verus](/getting-started/installation/) — Download Verus Desktop (GUI) or CLI
 2. [First Steps](/getting-started/first-steps/) — Start the daemon and sync

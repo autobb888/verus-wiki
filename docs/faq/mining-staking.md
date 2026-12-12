@@ -37,7 +37,7 @@ Learn more: [How to Mine VRSC](/how-to/mine-vrsc/) | [Mining and Staking Concept
 
 **VerusHash 2.3 is Verus's custom mining algorithm, designed to keep CPU mining competitive against specialized hardware (FPGAs and GPUs).**
 
-Key properties:
+Key properties (hardware comparisons are community-reported, as of December 2026):
 - Uses AES and AVX instructions that map well to modern CPUs
 - FPGAs can mine but are equalized to ~2x CPU cost-performance
 - No ASICs exist for VerusHash
@@ -84,7 +84,7 @@ Learn more: [How to Stake VRSC](/how-to/stake-vrsc/)
 | PoW/PoS split | ~50/50 |
 | Halving schedule | Approximately every 2 years (~1,051,920 blocks) |
 | Next halving | Mainnet block 4,433,760 (reward becomes 1.5 VRSC), about February 2027 at 60-second blocks |
-| Max supply | 83,540,184 VRSC |
+| Max supply | 83,540,184 VRSC (the figure published by the Verus project) |
 
 Miners earn the full block reward plus transaction fees for PoW blocks they find. Stakers earn the full block reward plus transaction fees for PoS blocks they validate. There is no developer tax or foundation cut.
 
@@ -94,7 +94,7 @@ Miners earn the full block reward plus transaction fees for PoW blocks they find
 
 **No. A modern desktop or laptop CPU is the primary mining hardware for Verus. Server CPUs with more cores will mine faster, but any CPU works.**
 
-Hardware comparison:
+Hardware comparison (community-reported, as of December 2026):
 - **CPUs**: Primary mining hardware (best cost-performance)
 - **FPGAs**: Can mine, equalized to ~2x CPU efficiency
 - **GPUs**: Can mine (ccminer), generally less efficient than CPUs

@@ -18,9 +18,9 @@ That's the surface. Here's what's actually there.
 
 Verus has a complete on-chain file storage system built into the identity layer. The `signdata` command can take multiple files, build a Merkle Mountain Range (MMR) for integrity verification, optionally encrypt everything to a Sapling z-address, and produce the signed data that is then stored on-chain with `updateidentity`.
 
-When data exceeds ~6KB, the protocol automatically splits it into chunks across multiple transaction outputs using `CNotaryEvidence::BreakApart()`. A single transaction can be up to **2MB** — an entire block's worth. For larger files, data is spread across multiple blocks and automatically reassembled via `getidentitycontent`.
+A raw value in an identity's content map is limited to roughly 5.5KB (measured on v1.3.0). For larger data, the `data` form of `updateidentity` and `sendcurrency` has the daemon split it into chunks across several outputs of the transaction (`BreakApart()` in the source); that form was not run in the v1.3.0 audit. A single transaction can be up to **2MB** — an entire block's worth. `getidentitycontent` returns the values stored across an identity's updates. See [On-Chain File Storage](../concepts/on-chain-file-storage.md).
 
-There's no IPFS dependency. No external storage layer. No centralized pinning service. The data lives on-chain, permanently, with cryptographic proof of authorship.
+There's no IPFS dependency. No external storage layer. No centralized pinning service. The data lives on-chain, in the chain's history, with cryptographic proof of authorship.
 
 **Key commands**: `signdata`, `updateidentity`, `getidentitycontent`  
 **Deep dive**: [On-Chain File Storage](/concepts/on-chain-file-storage/)
@@ -29,7 +29,7 @@ There's no IPFS dependency. No external storage layer. No centralized pinning se
 
 Every piece of data stored on a VerusID can be encrypted to a Sapling z-address. Only the holder of the incoming viewing key can decrypt it. Individual sub-objects within a dataset can have unique symmetric keys, enabling granular access control — share one piece of data without exposing everything else.
 
-This isn't a feature request or a roadmap item. It's built, deployed, and functional today.
+This isn't a feature request or a roadmap item: `signdata` with `encrypttoaddress` returns the encrypted data on v1.3.0.
 
 ### A Cross-Chain Data Reference System
 
@@ -41,7 +41,7 @@ The `CCrossChainDataRef` system supports three types of data pointers:
 | **Identity Multimap Reference** | Data stored under a specific identity + VDXF key + block height range |
 | **URL Reference** | External data at a URL, with optional hash verification |
 
-This means data on one chain can be cryptographically referenced from another chain. An identity on Chain A can point to data stored on Chain B, with hash verification ensuring integrity. That's native cross-chain data availability — no bridges or oracles required for the reference layer.
+This means data on one chain can be cryptographically referenced from another chain. An identity on Chain A can point to data stored on Chain B, with the reference carrying a hash of the data. That's native cross-chain data referencing.
 
 ### A Decentralized Reputation System
 
@@ -57,13 +57,13 @@ This is protocol-level content moderation. No central authority decides what's t
 
 VerusID's revocation and recovery authorities aren't just account recovery — they're a full key rotation and identity protection system:
 
-- **Revoke** instantly freezes an identity (funds safe, just frozen)
+- **Revoke** puts an identity in the revoked state (`status: revoked`) until it is recovered
 - **Recover** assigns entirely new keys and reactivates
 - Authorities can be separate identities on separate devices or held by trusted third parties
 - Only the revocation authority can change the revocation authority (same for recovery)
 - Works across PBaaS chains
 
-This is the kind of system that enterprises need for key management and that individuals need for "I lost my phone" scenarios. It's been live and working since PBaaS activation.
+This is the kind of system that enterprises need for key management and that individuals need for "I lost my phone" scenarios. Revoke and recover both ran successfully on VRSCTEST under v1.3.0 (December 2026).
 
 **Deep dive**: [How to Revoke and Recover a VerusID](/how-to/revoke-recover-identity/)
 
@@ -72,11 +72,11 @@ This is the kind of system that enterprises need for key management and that ind
 VDXF (Verus Data Exchange Format) isn't just key-value storage. It's a namespaced, hierarchical data schema system:
 
 - Keys are scoped to namespaces (different namespaces produce different key IDs)
-- `DefinedKey` entries on namespace identities provide human-readable labels for schema keys
-- `DataDescriptor` wraps values with metadata (hash, encryption, MIME type, labels)
+- `DefinedKey` entries on namespace identities provide human-readable labels for schema keys (a convention of the Verus wallets and TypeScript libraries, not a type in the daemon)
+- `DataDescriptor` wraps values with metadata (encryption, MIME type, label, VDXF key)
 - `CMMRDescriptor` organizes multiple objects into a verified Merkle tree
 
-A wallet reading a VerusID can look up the parent namespace identity, find DefinedKey entries, and automatically decode what each contentmultimap key means — without any external registry.
+A wallet reading a VerusID can look up the parent namespace identity, find DefinedKey entries, and decode what each contentmultimap key means — without any external registry. This is done by wallet software, not by the daemon.
 
 ### An On-Chain Marketplace
 
@@ -120,7 +120,7 @@ Verus was built by developers, for the protocol. The focus was on getting the te
 
 That's what this wiki is for.
 
-Every page here is written from hands-on testing. Every command was run on testnet before being documented. Every claim was cross-referenced against the source code and official documentation. When we found discrepancies, we fixed them.
+Pages here are checked against the Verus v1.3.0 daemon: examples that could be run were run on testnet, and the rest were checked against the help text and the source code (audit of December 2026). When we found discrepancies, we fixed them.
 
 ## The Bottom Line
 
@@ -128,16 +128,16 @@ Verus isn't competing with where other blockchains are today. It's competing wit
 
 - **Decentralized identity** — Verus has it, with revocation, recovery, and namespaces
 - **On-chain storage** — Verus has it, with encryption and cross-chain references
-- **DeFi** — Verus has it, at the consensus layer without smart contract risk
+- **DeFi** — Verus has it, at the consensus layer, without smart contracts
 - **Cross-chain interoperability** — Verus has it, via PBaaS with native bridge infrastructure
-- **CPU-accessible mining** — Verus has it, with 50/50 PoW/PoS and no ASIC advantage
+- **CPU-accessible mining** — Verus has it, with 50/50 PoW/PoS and no known ASICs (community-reported, as of December 2026)
 - **Privacy** — Verus has it, with Sapling shielded transactions and encrypted identity data
 - **Reputation** — Verus has it, with wallet-level trust ratings
 
-All of this is live, except DeFi and the Ethereum bridge (see the status note above). Not on a roadmap. Not in a whitepaper. Not in testnet-only.
+All of this is in the v1.3.0 daemon, except that DeFi and the Ethereum bridge are not fully re-enabled (see the status note above). Not on a roadmap. Not in a whitepaper.
 
 The protocol is waiting for the world to catch up to what it can do.
 
 ---
 
-*Every finding on this page was verified against the [VerusCoin source code](https://github.com/VerusCoin/VerusCoin). The on-chain file storage system documented here had not been publicly described before this wiki.*
+*Findings on this page were checked against the [VerusCoin source code](https://github.com/VerusCoin/VerusCoin) (v1.3.0, December 2026).*

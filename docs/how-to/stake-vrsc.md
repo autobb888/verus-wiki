@@ -16,10 +16,10 @@
 
 Verus uses a hybrid PoW/PoS consensus. When you stake:
 - Your wallet automatically creates stake transactions using your mature UTXOs
-- Larger UTXOs = higher chance of being selected to stake a block (one large UTXO stakes better than many small ones of the same total)
+- Larger UTXOs = higher chance of being selected to stake a block (the chance for each UTXO grows in proportion to its value)
 - There is no minimum balance requirement (technically 0.00000001 VRSC)
 - You earn the full block reward when you successfully stake
-- Your coins never leave your wallet — they're not locked or at risk
+- Your coins stay in your wallet: the stake transaction pays them back to the same address
 
 ## Steps
 
@@ -120,7 +120,7 @@ It depends on your balance relative to the total staking supply:
 | 100,000 VRSC | 15,000,000 VRSC | ~5 hours |
 | 1,000,000 VRSC | 15,000,000 VRSC | ~30 minutes |
 
-**Formula:** `(Staking Supply ÷ Your Balance) ÷ 720 = days between stakes` (720 = avg PoS blocks per day at a 50/50 split). The table uses a staking supply of about 15 million, which is what `getmininginfo` (`stakingsupply`) showed on VRSC mainnet in December 2026; read the current value from your own node. These are rough estimates — staking is probabilistic.
+**Formula:** `(Staking Supply ÷ Your Balance) ÷ 720 = days between stakes` (720 = avg PoS blocks per day at a 50/50 split). The table uses a staking supply of about 15 million, which is roughly what `getmininginfo` (`stakingsupply`) showed on VRSC mainnet in December 2026 (it is an estimate and varied between about 13 and 15 million from call to call); read the current value from your own node. These are rough estimates — staking is probabilistic.
 
 ## Auto-Start Staking on Boot
 
@@ -136,10 +136,10 @@ This enables staking every time the daemon starts. Do not add `gen=1` unless you
 
 You can also stake through **non-custodial staking pools** using VerusID. This lets you combine staking power with other users without giving up control of your coins:
 
-- **Non-custodial (VerusID-based)**: Your coins remain in your wallet, but your VerusID delegates staking power to a pool. No trust required.
+- **Non-custodial (VerusID-based)**: Your coins remain in your wallet, but your VerusID delegates staking power to a pool. You do not transfer custody of your coins.
 - **Custodial**: You send coins to a pool operator (requires trust).
 
-Check the Verus Discord for current staking pools (e.g., Synergy Pool).
+Check the Verus Discord for current staking pools (e.g., Synergy Pool; community-reported, as of December 2026).
 
 ## Troubleshooting
 
@@ -148,12 +148,12 @@ Check the Verus Discord for current staking pools (e.g., Synergy Pool).
 | `"staking": false` | Staking is not switched on (`staking` only reflects the setting, not whether you have mature coins) | Run `setgenerate true 0` or start with `mint=1`; separately check `listunspent 150` for mature coins |
 | `"generate": false` | Staking not enabled | Run `setgenerate true 0` |
 | No rewards after days | Balance too small relative to network | Normal — increase balance or be patient |
-| `"stakingsupply": 0` | Node not fully synced | Wait for full sync (`getinfo` — blocks should match headers) |
+| `"stakingsupply": 0` | The estimate uses the last 100 blocks: it is 0 when the chain height is 200 or less (for example early in sync) or none of those blocks is proof-of-stake | Wait for full sync (`getinfo` — blocks should match headers) |
 | Wallet is encrypted | Locked wallet can't stake | Unlock: `walletpassphrase "YOUR_PASSPHRASE" 99999999` (passphrase and timeout in seconds; the command takes exactly these two arguments, there is no "staking only" flag) |
 
 ## What Could Go Wrong
 
-- **Nothing is at risk** — staking doesn't spend your coins. If staking fails, your coins remain untouched.
+- **Your coins stay yours** — staking pays them back to the same address instead of spending them elsewhere. If staking fails, your coins remain untouched.
 - **Orphaned stakes** — occasionally a stake gets orphaned (another block wins). The reward disappears but your coins are safe.
 - **Daemon must stay running** — if the daemon stops, staking stops. Use `screen` or systemd for persistence.
 

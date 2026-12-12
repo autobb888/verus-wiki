@@ -14,7 +14,7 @@
 
 ## About VerusHash 2.3
 
-Verus uses **VerusHash 2.3** (block solution version 9), a mining algorithm optimized for CPUs. It replaced VerusHash 2.2 for blocks from 2026-12-04 19:00 UTC; miners need software that implements 2.3. The optimized path uses the CPU's AES and carry-less multiply (PCLMULQDQ) instructions; other CPUs fall back to a slower portable implementation. **FPGAs can mine** but are intentionally equalized to ~2x CPU cost-performance — they're not blocked, just not dominant. No ASICs exist. **GPU mining software exists** (ccminer `Verus2.2gpu` branch) but GPUs generally perform worse than modern CPUs. Older CPUs without AES-NI can still mine, just at significantly reduced performance. This keeps mining accessible and fair: anyone with a CPU can participate.
+Verus uses **VerusHash 2.3** (block solution version 9), a mining algorithm optimized for CPUs. It replaced VerusHash 2.2 for blocks from 2026-12-04 19:00 UTC; miners need software that implements 2.3. The optimized path uses the CPU's AES and carry-less multiply (PCLMULQDQ) instructions; other CPUs fall back to a slower portable implementation. **FPGAs can mine** but are intentionally equalized to ~2x CPU cost-performance — they're not blocked, just not dominant. No ASICs exist. **GPU mining software exists** (ccminer `Verus2.2gpu` branch) but GPUs generally perform worse than modern CPUs. (The FPGA, ASIC and GPU statements are community-reported, as of December 2026; the GPU branch name refers to VerusHash 2.2.) Older CPUs without AES-NI can still mine, just at significantly reduced performance. This keeps mining accessible and fair: anyone with a CPU can participate.
 
 ## Steps
 
@@ -143,11 +143,11 @@ For pool mining, you need a separate mining application instead of the built-in 
 | Paddy Pool | https://paddypool.net | 0.1% |
 | Verus Pool (VCF) | https://pool.verus.io | 5% (donated to VCF) |
 
-> ⚠️ Pool availability and fees change — check current pools at [verus.io](https://verus.io) or the Verus Discord. The full list has 13+ pools.
+> ⚠️ Pool names and fees are community-reported, as of December 2026, and change — check current pools at [verus.io](https://verus.io) or the Verus Discord. The full list has 13+ pools.
 
 ### Pool Mining Setup (CCMiner)
 
-1. Download a VerusHash-compatible miner (e.g., CCMiner — the officially recommended mining software)
+1. Download a VerusHash-compatible miner (e.g., CCMiner, which the v1.3.0 release notes name as implementing the new algorithm)
 2. Configure with your pool and wallet address:
 
 ```bash
@@ -168,7 +168,7 @@ Replace:
 | Clock speed | Higher is better per-thread |
 | Cache size | Larger L3 cache helps |
 
-**Typical hashrates (community estimates — actual results vary):**
+**Typical hashrates (community estimates, as of December 2026 — actual results vary):**
 - Intel i5 (4 cores): ~2-4 MH/s
 - Intel i7 (8 cores): ~5-10 MH/s
 - AMD Ryzen 7 (8 cores): ~8-15 MH/s
@@ -190,7 +190,7 @@ genproclimit=4
 
 | Problem | Cause | Solution |
 |---------|-------|---------|
-| `"localhashps": 0` | Mining just started | Wait 30-60 seconds for hashrate to register |
+| `"localhashps": 0` | Mining is off, or just started | `localhashps` is the average since mining started and is 0 while mining is off; check `generate`, then wait a little |
 | Very low hashrate | CPU doesn't support AES-NI | Check with `lscpu | grep aes` on Linux |
 | No blocks found after days | Normal for solo mining | Switch to pool mining for consistent rewards |
 | High CPU temperature | Too many threads | Reduce thread count; check cooling |
