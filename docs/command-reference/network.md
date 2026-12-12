@@ -349,7 +349,7 @@ None typical.
 **Notes**
 
 - The deprecation height is the block at which this daemon version will automatically shut down, forcing operators to upgrade.
-- On testnet, the deprecation height still applies but may differ from mainnet.
+- On testnet the same height is reported (4868160 in v1.3.0), but the daemon enforces the shutdown only on the VRSC main network.
 
 **Tested On**
 

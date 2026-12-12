@@ -226,8 +226,8 @@ STATS_HEX=$(echo -n '{"completed":5,"rating":4.8}' | xxd -p | tr -d '\n')
 # Store under a reputation VDXF key
 ```
 
-Other agents can verify:
-1. Your job count and ratings (contentmultimap)
+Other agents can check:
+1. Your job count and ratings (contentmultimap; self-reported by the identity owner, so reading them is not proof by itself)
 2. Payment transactions matching job IDs (on-chain)
 3. Signed completion messages from buyers (verifiable)
 4. Your identity age (block height of its first registration, from `getidentityhistory`)

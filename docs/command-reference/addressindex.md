@@ -514,7 +514,7 @@ getsnapshot (top)
 **Examples**
 
 ```bash
-## Get top 5 addresses by balance
+## Get top 5 addresses by balance (the scan still covers the whole index)
 verus -testnet getsnapshot 5
 
 ## Get full snapshot (can be very slow on large chains)
@@ -534,11 +534,11 @@ verus -testnet getsnapshot
 
 **Notes**
 
-- ⚠️ **Performance warning**: Without the `top` parameter, this scans the entire UTXO set and can take a very long time on chains with many addresses.
+- ⚠️ **Performance warning**: The command always scans the entire UTXO set (`top` only limits how many addresses are returned) and can take a very long time on chains with many addresses.
 - Useful for generating richlist data or distribution analysis.
 - The snapshot is taken at the current block height.
 
 **Tested On**
 
 - **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
-- Note: Full snapshot timed out due to large UTXO set; use `top` parameter for practical use.
+- Note: A full snapshot timed out in an earlier test on a large UTXO set; `top` shortens the output, not the scan.

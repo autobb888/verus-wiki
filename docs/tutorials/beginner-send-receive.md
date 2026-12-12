@@ -34,21 +34,23 @@ DOWNLOAD_URL=$(curl -s https://api.github.com/repos/VerusCoin/VerusCoin/releases
 
 wget -O verus-cli.tgz "$DOWNLOAD_URL"
 
-# Extract
-mkdir -p ~/verus-cli
-tar -xzf verus-cli.tgz -C ~/verus-cli --strip-components=1
+# Extract (the download holds a signed inner archive, so two extractions are needed;
+# verify the signature first, see Installing Verus)
+mkdir -p ~/verus-cli /tmp/verus-dl
+tar -xzf verus-cli.tgz -C /tmp/verus-dl
+tar -xzf /tmp/verus-dl/Verus-CLI-Linux-*-x86_64.tar.gz -C ~/verus-cli --strip-components=1
 cd ~/verus-cli
 ```
 
 ### First-Time Setup: Download ZK Parameters
 
-ZK parameters are auto-downloaded on first daemon start (~1.5GB). To pre-download manually (optional):
+ZK parameters are auto-downloaded on first daemon start (about 1.7 GB). To pre-download manually (optional):
 
 ```bash
 ./fetch-params
 ```
 
-**Expected output:** Progress bars downloading parameter files. Takes 5-15 minutes depending on connection.
+**Expected output:** Progress bars downloading parameter files. Takes roughly 5-15 minutes depending on connection (approximate, as of December 2026).
 
 ## Step 2: Start the Daemon
 
@@ -82,7 +84,7 @@ Wait for it to sync. Check progress:
 }
 ```
 
-When `blocks` equals `longestchain`, you're fully synced. This can take 10-30 minutes with bootstrap.
+When `blocks` equals `longestchain`, you're fully synced. This can take roughly 10-30 minutes with bootstrap (community-reported, approximate, as of December 2026).
 
 ## Step 3: Get Your First Address
 

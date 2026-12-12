@@ -185,7 +185,7 @@ The third parameter triggers a rescan.
 | Error | Cause | Solution |
 |---|---|---|
 | `Filename is invalid as only alphanumeric characters are allowed.  Try '...' instead.` | Special characters in filename | Use only letters and numbers: `backup20260207` |
-| `Error: wallet.dat not found` | Wrong data directory | Check your OS-specific path (see above) |
+| No error, but the wallet is empty after start-up | The daemon was started with a different data directory and created a new `wallet.dat` there | Check your OS-specific path (see above) |
 | `Cannot open wallet dump file` | `importwallet` could not open the path you gave | Pass the full path of the export file |
 | Missing transactions after restore | Rescan needed | Restart with `verusd -rescan` |
 | Missing z-address funds | z-keys not in the export | `dumpwallet` exports transparent keys only. Use `z_exportwallet` (or keep a `backupwallet` copy of `wallet.dat`) |

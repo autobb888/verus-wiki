@@ -88,6 +88,8 @@
 - [Integration Patterns](https://wiki.autobb.app/developers/integration-patterns/)
 - [Testnet Guide](https://wiki.autobb.app/developers/testnet-guide/)
 - [VerusID Login Guide](https://wiki.autobb.app/developers/verusid-login-guide/)
+- [VerusID LoginConsent: API-Based Flow](https://wiki.autobb.app/developers/verusid-loginconsent-api-flow/)
+- [Offline VerusID Signing](https://wiki.autobb.app/developers/offline-verusid-signing/)
 
 ## For AI Agents
 
@@ -103,6 +105,10 @@
 - [Verus-Ethereum Bridge Guide](https://wiki.autobb.app/research/verus-eth-bridge-guide/)
 - [Token Economics and Agent Economy](https://wiki.autobb.app/research/verus-token-economics-agent-economy/)
 - [Token Economics (Human-Readable)](https://wiki.autobb.app/research/verus-token-economics-agent-economy-humans/)
+
+## Contribute
+
+- [Suggest an Edit](https://wiki.autobb.app/contribute/suggest-edit/)
 
 ## Quick Facts
 

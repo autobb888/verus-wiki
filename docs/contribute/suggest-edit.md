@@ -6,7 +6,7 @@ order: -1
 
 # Suggest an Edit or Addition
 
-See something missing or outdated? Submit your suggestion below and it will be reviewed by the wiki maintainers each week.
+See something missing or outdated? Submit your suggestion below and it will be opened as a pull request for review.
 
 The name/handle field is optional (if you leave it empty, the pull request shows "Anonymous"). If you fill it in, it is published with your suggestion. Each suggestion is stored together with the submitting IP address, which is used for a limit of 5 submissions per IP address per hour, and, when the server's GitHub integration is configured, a pull request containing the suggestion is opened on the wiki's GitHub repository.
 
@@ -122,7 +122,7 @@ The name/handle field is optional (if you leave it empty, the pull request shows
         status.style.background = '#052e16';
         status.style.color      = '#86efac';
         status.style.border     = '1px solid #166534';
-        status.textContent      = 'Thank you! Your suggestion has been received and will be reviewed this week.';
+        status.textContent      = 'Thank you! Your suggestion has been received and will be reviewed.';
         form.reset();
         document.getElementById('char-count').textContent = '0 / 10,000';
         btn.textContent = 'Submitted';

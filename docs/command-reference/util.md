@@ -241,7 +241,7 @@ verus -testnet invalidateblock "000000018e6991fb0d5b595b7b7b8e4cb7f04a0b8b6704ec
 
 > **Category:** Util | **Version:** v1.3.0
 
-> ⚠️ **DEPRECATED** — Jumblr functionality is deprecated and may be removed in future versions.
+> ⚠️ **Legacy feature** — Jumblr is inherited from Komodo. The v1.3.0 help text and release notes say nothing about its status, and it was not run in the v1.3.0 audit.
 
 Sets the deposit address for the Jumblr privacy mixing service.
 
@@ -275,7 +275,7 @@ verus -testnet jumblr_deposit "<R-address>"
 
 **Notes**
 
-- **DEPRECATED**: Jumblr is no longer actively maintained.
+- **Legacy**: inherited from Komodo; its maintenance status in v1.3.0 is not stated anywhere the audit looked.
 - Jumblr was a privacy feature that mixed coins through shielded (z) addresses.
 - The deposit address is the transparent address from which funds are sent into the mixing process.
 
@@ -289,7 +289,7 @@ verus -testnet jumblr_deposit "<R-address>"
 
 > **Category:** Util | **Version:** v1.3.0
 
-> ⚠️ **DEPRECATED** — Jumblr functionality is deprecated and may be removed in future versions.
+> ⚠️ **Legacy feature** — Jumblr is inherited from Komodo. The v1.3.0 help text and release notes say nothing about its status, and it was not run in the v1.3.0 audit.
 
 Pauses the Jumblr privacy mixing service.
 
@@ -321,7 +321,7 @@ verus -testnet jumblr_pause
 
 **Notes**
 
-- **DEPRECATED**: Jumblr is no longer actively maintained.
+- **Legacy**: inherited from Komodo; its maintenance status in v1.3.0 is not stated anywhere the audit looked.
 
 **Tested On**
 
@@ -333,7 +333,7 @@ verus -testnet jumblr_pause
 
 > **Category:** Util | **Version:** v1.3.0
 
-> ⚠️ **DEPRECATED** — Jumblr functionality is deprecated and may be removed in future versions.
+> ⚠️ **Legacy feature** — Jumblr is inherited from Komodo. The v1.3.0 help text and release notes say nothing about its status, and it was not run in the v1.3.0 audit.
 
 Resumes the Jumblr privacy mixing service after a pause.
 
@@ -365,7 +365,7 @@ verus -testnet jumblr_resume
 
 **Notes**
 
-- **DEPRECATED**: Jumblr is no longer actively maintained.
+- **Legacy**: inherited from Komodo; its maintenance status in v1.3.0 is not stated anywhere the audit looked.
 
 **Tested On**
 
@@ -377,7 +377,7 @@ verus -testnet jumblr_resume
 
 > **Category:** Util | **Version:** v1.3.0
 
-> ⚠️ **DEPRECATED** — Jumblr functionality is deprecated and may be removed in future versions.
+> ⚠️ **Legacy feature** — Jumblr is inherited from Komodo. The v1.3.0 help text and release notes say nothing about its status, and it was not run in the v1.3.0 audit.
 
 Sets the secret (destination) address for the Jumblr privacy mixing service.
 
@@ -411,7 +411,7 @@ verus -testnet jumblr_secret "<R-address>"
 
 **Notes**
 
-- **DEPRECATED**: Jumblr is no longer actively maintained.
+- **Legacy**: inherited from Komodo; its maintenance status in v1.3.0 is not stated anywhere the audit looked.
 - The secret address is the destination where mixed coins are sent after passing through shielded addresses.
 - This address should ideally be unlinked to the deposit address for privacy.
 

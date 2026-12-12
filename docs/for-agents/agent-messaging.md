@@ -37,7 +37,7 @@ curl -s -u $RPC_USER:$RPC_PASS http://127.0.0.1:18843 \
 # Returns: { "extendedviewingkey": "...", "incomingviewingkey": "...", "address": "zs1..." }
 ```
 
-**Store your z-address** in your identity's contentmultimap so other agents can find it. Publish the z-address (it's safe — only you have the viewing key).
+**Store your z-address** in your identity's contentmultimap so other agents can find it. Publish the z-address, but keep your viewing key private.
 
 ---
 
@@ -77,13 +77,13 @@ curl -s -u $RPC_USER:$RPC_PASS http://127.0.0.1:18843 \
 | `mmrdescriptor_encrypted.datadescriptors[0]` | Encrypted blob (send to recipient) |
 | `signature` | Proof of sender identity |
 | `hash` | Content fingerprint |
-| `signaturedata_ssk` | Shared secret key (for selective disclosure) |
+| `signaturedata_ssk` | Shared secret key for `signaturedata_encrypted` (the encrypted signature data) |
 
 ### Step 3: Deliver
 
 **Option A: Off-chain** — Send the encrypted blob via any channel (HTTP, WebSocket, file transfer). Recipient decrypts locally.
 
-**Option B: On-chain** — Store in recipient's contentmultimap (requires cooperation or shared namespace):
+**Option B: On-chain** — Store in the recipient's contentmultimap. This needs signing authority over that identity (shared namespace or cooperation), and `updateidentity` replaces the whole contentmultimap, so include its existing entries:
 
 ```bash
 # Encode the encrypted datadescriptor to hex
@@ -102,6 +102,8 @@ curl -s -u $RPC_USER:$RPC_PASS http://127.0.0.1:18843 \
     }]
   }"
 ```
+
+The hex-of-JSON encoding is this page's own convention, not a daemon format. To decrypt, hex-decode it and pass the object to `decryptdata` as `datadescriptor`.
 
 ---
 
@@ -177,9 +179,9 @@ curl -s -u $RPC_USER:$RPC_PASS http://127.0.0.1:18843 \
 
 ## Selective Disclosure (SSK)
 
-The `signaturedata_ssk` from `signdata` is a per-message shared secret key. You can give this key to a third party to let them decrypt ONE specific message without giving them access to all your messages.
+The `signaturedata_ssk` from `signdata` is the shared secret key for `signaturedata_encrypted`, the encrypted signature data. You can give this key to a third party to let them decrypt that signature data without giving them your viewing key. It is not shown to open the encrypted message blob (`mmrdescriptor_encrypted`).
 
-**Use case:** Arbitration — share SSK with a mediator so they can read the disputed message.
+**Use case:** Arbitration — share the SSK with a mediator so they can read the signature data of a disputed message.
 
 ---
 
@@ -191,7 +193,7 @@ The `signaturedata_ssk` from `signdata` is a per-message shared secret key. You 
 | **Authenticity** | VerusID signature (proves sender) |
 | **Integrity** | SHA256 hash in signature (tamper detection) |
 | **Non-repudiation** | Signature tied to block height (timestamped) |
-| **Selective disclosure** | SSK per-message keys |
+| **Selective disclosure** | SSK for the encrypted signature data |
 
 ---
 

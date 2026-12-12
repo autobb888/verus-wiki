@@ -18,7 +18,7 @@ On first launch, `verusd` will automatically:
 
 > ⚠️ **You do NOT need to manually create the data directory or config file** — `verusd` creates them automatically on first run.
 
-> 💡 **Why `-bootstrap`?** Without it, first-time sync can take **~3 days**. With `-bootstrap`, you'll be synced in **under 3 hours**.
+> 💡 **Why `-bootstrap`?** Without it, first-time sync can take **~3 days**. With `-bootstrap`, you'll be synced in **under 3 hours** (community-reported, approximate, as of December 2026).
 
 For **testnet**, use:
 ```bash
@@ -58,6 +58,8 @@ This shows chain name, difficulty, verification progress, and consensus paramete
 | `./verusd -bootstrap` (recommended for first time) | **Under 3 hours** |
 | `./verusd` (no bootstrap, syncing from peers) | **~3 days** |
 | `./verusd -fastload` (after clean shutdown) | **Faster** (daemon help: can save up to an hour of load time) |
+
+Times are community-reported and approximate, as of December 2026; they depend on hardware, network and chain size.
 
 **Always use `-bootstrap` for your first sync.** For subsequent starts after a clean shutdown with `verus stop`, use `-fastload` instead (see below).
 

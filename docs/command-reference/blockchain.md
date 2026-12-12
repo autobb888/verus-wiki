@@ -789,7 +789,6 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 | Error | Cause |
 |-------|-------|
-| Invalid timestamps | `high` must be greater than `low` |
 | `No information available for block hashes` | The daemon was not started with `-timestampindex`, or the lookup failed |
 
 **Related Commands**

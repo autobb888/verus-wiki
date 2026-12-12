@@ -62,7 +62,7 @@ verus -testnet z_getpaymentdisclosure "96f12882450429324d5f3b48630e3168220e49ab7
   paymentdisclosure=1
   ```
 - Only works with joinsplit (sprout) transactions, not sapling.
-- Payment disclosures allow proving that a shielded payment was made without revealing other transaction details.
+- Payment disclosures are designed to prove that a payment to a joinsplit output was made without revealing other transaction details. The feature is off by default and was not exercised in this audit.
 
 **Tested On**
 

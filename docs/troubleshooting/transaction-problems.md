@@ -18,10 +18,10 @@
 
 | Cause | Solution |
 |-------|---------|
-| Low fee | Wait — Verus doesn't have a fee market like Bitcoin; most txs confirm in 1 block |
+| Low fee | Wait — blocks arrive about every 60 seconds and the default fee is small (`paytxfee` 0.0001); a normal transaction is usually mined within a few blocks |
 | Node not synced | Check `getblockchaininfo` — if `blocks < headers`, wait for sync |
 | Network congestion (rare) | Wait a few more blocks |
-| Transaction invalid | Check `gettransaction` for error details |
+| Transaction invalid | Read the error returned when it was sent (for example `bad-txns-inputs-spent` from `sendrawtransaction`) |
 
 If a transaction is stuck for more than 10 blocks:
 ```bash
@@ -56,7 +56,7 @@ If not in the mempool, the transaction may have been rejected. Check `debug.log`
 
 If you intentionally need to replace a transaction (rare on Verus):
 ```bash
-# Verus doesn't support RBF (Replace-By-Fee)
+# No Replace-By-Fee (RBF) support was found in the v1.3.0 source
 # Wait for the original to confirm or be dropped from mempool
 ```
 
@@ -87,18 +87,19 @@ Most commonly, you just need to wait for mining:
 If a transaction has been unconfirmed for a long time (50+ blocks):
 
 ```bash
-# Rescan the wallet
+# Restart the daemon: at start-up the wallet puts its unconfirmed transactions back into the mempool
 ./verus stop
 ./verusd -daemon -rescan
 
-# Or use the RPC
+# Or rescan the chain with the RPC (this finds transactions already in blocks;
+# it does not re-submit unconfirmed ones)
 ./verus rescanfromheight
 ```
 
 ### Orphaned Transaction
 If the transaction was in a block that got orphaned (chain reorganization):
 ```bash
-# The wallet should handle this automatically
+# The node puts the orphaned block's transactions back into the mempool
 # If not, rescan:
 ./verus rescanfromheight
 ```
@@ -186,7 +187,7 @@ Check that your addresses are in the wallet:
 
 # If stuck for more than a few minutes, the proving may be slow
 # z-transactions require zero-knowledge proof generation which takes time
-# Wait up to 5 minutes before assuming failure
+# Wait several minutes before assuming failure (approximate; it depends on hardware)
 
 # View completed/failed operations
 ./verus z_getoperationresult

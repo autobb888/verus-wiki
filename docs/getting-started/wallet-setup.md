@@ -31,8 +31,8 @@ You can obtain VRSC by:
 1. **Receiving from someone** — Share your `R...` address
 2. **Mining** — See [How to Mine VRSC](../how-to/mine-vrsc.md)
 3. **Staking** — See [How to Stake VRSC](../how-to/stake-vrsc.md)
-4. **Exchanges** — Purchase on supported exchanges (see [verus.io](https://verus.io))
-5. **Community** — The Verus Discord community sometimes runs giveaways
+4. **Exchanges** — Purchase on supported exchanges (see [verus.io](https://verus.io); exchange listings change, as of December 2026)
+5. **Community** — The Verus Discord community sometimes runs giveaways (community-reported, not guaranteed)
 
 ## Checking Your Balance
 
@@ -140,7 +140,7 @@ After encryption:
 | Amounts | Visible | Hidden |
 | Sender/Receiver | Visible | Hidden |
 | Use case | General transactions | Privacy-sensitive transactions |
-| Speed | Instant | Slightly slower |
+| Speed (approximate) | Instant | Slightly slower |
 
 Most users start with transparent addresses. When you need privacy, you can move funds to a shielded address. See [Send a Private Transaction](../how-to/send-private-transaction.md) for a step-by-step guide.
 

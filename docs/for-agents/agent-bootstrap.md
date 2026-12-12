@@ -46,7 +46,7 @@ tar -xzf /tmp/verus-dl/Verus-CLI-Linux-*-x86_64.tar.gz -C ~/verus-cli --strip-co
 cd ~/verus-cli && ./fetch-params
 ```
 
-**Requirements:** ~2GB RAM, ~25GB disk (mainnet) or ~10GB (testnet).
+**Requirements:** ~2GB RAM, ~25GB disk (mainnet) or ~10GB (testnet). These figures are community-reported and approximate, as of December 2026.
 
 ## Step 2: Start and Sync
 
@@ -67,7 +67,7 @@ while true; do
 done
 ```
 
-**Time with `-bootstrap`:** Under 3 hours (testnet or mainnet). Without bootstrap: testnet 2–6 hours, mainnet ~3 days.
+**Time with `-bootstrap`:** Under 3 hours (testnet or mainnet). Without bootstrap: testnet 2–6 hours, mainnet ~3 days. These times are community-reported and approximate, as of December 2026.
 
 ### Reading Auto-Generated Credentials
 
@@ -104,7 +104,7 @@ This is the step that requires external help:
 
 | Method | How |
 |--------|-----|
-| **Testnet faucet** | Ask in Verus Discord #testnet-faucet |
+| **Testnet faucet** | Ask in Verus Discord #testnet-faucet (community-reported, as of December 2026) |
 | **Human sponsor** | Have someone send VRSCTEST to your R-address |
 | **Mining** | `./verus -testnet setgenerate true 1` (slow) |
 
@@ -241,7 +241,8 @@ fi
 
 # Start with bootstrap (auto-creates dirs and conf with random RPC credentials)
 "$INSTALL_DIR/verusd" $DARGS -bootstrap -daemon
-sleep 10
+# RPC answers only after the bootstrap download and start-up finish; wait for it
+until "$INSTALL_DIR/verus" $DARGS getinfo >/dev/null 2>&1; do sleep 10; done
 
 # Read auto-generated credentials
 RPC_USER=$(grep rpcuser "$CONF_DIR/$CONF" | cut -d= -f2)

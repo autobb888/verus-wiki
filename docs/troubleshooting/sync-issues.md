@@ -77,7 +77,7 @@ Output shows all known chain tips:
 # Invalidate the block where the fork started
 ./verus invalidateblock "HASH_OF_BAD_BLOCK"
 
-# The node will automatically switch to the correct chain
+# The node disconnects that block and switches to the best valid chain it already knows of
 # If needed, reconsider a block later:
 ./verus reconsiderblock "BLOCK_HASH"
 ```
@@ -114,7 +114,7 @@ Output shows all known chain tips:
 ./verusd -testnet -bootstrap # testnet
 ```
 
-That's it — the daemon handles the download and extraction automatically. First-time sync with `-bootstrap` takes **under 3 hours** (vs ~3 days without it).
+That's it — the daemon handles the download and extraction automatically. First-time sync with `-bootstrap` takes **under 3 hours** (vs ~3 days without it); times are community-reported and approximate, as of December 2026.
 
 ### When to Use `-fastload` Instead
 
@@ -143,7 +143,7 @@ If you shut down the daemon cleanly with `verus stop`, use `-fastload` for subse
 ./verusd -testnet -daemon -reindex  # testnet
 ```
 
-**Expected time:**
+**Expected time** (community-reported and approximate, as of December 2026; it depends on hardware):
 | Network | Approximate Reindex Time |
 |---------|-------------------------|
 | Testnet | 2–6 hours |
@@ -178,7 +178,7 @@ Monitor progress:
 # 1. Check your config has no restrictive settings
 cat ~/.komodo/VRSC/VRSC.conf | grep -E "connect=|maxconnections="
 
-# 2. Add known nodes to VRSC.conf
+# 2. Add known nodes to VRSC.conf (this address is only an example of a community-listed node and may be offline)
 echo "addnode=195.248.234.41" >> ~/.komodo/VRSC/VRSC.conf
 
 # 3. Or add at runtime
@@ -193,7 +193,7 @@ rm ~/.komodo/VRSC/peers.dat
 sudo ufw allow 27485    # if using ufw
 ```
 
-> 💡 **Tip:** The Verus Discord has a `/peerinfo` command that can provide current node addresses.
+> 💡 **Tip:** The Verus Discord has a `/peerinfo` command that can provide current node addresses (community-reported, as of December 2026).
 
 ### Few Peers / Slow Sync
 

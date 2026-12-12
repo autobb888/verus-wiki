@@ -374,7 +374,7 @@ Insufficient funds
 
 ## Decode All contentmultimap Fields
 
-One-liner to decode every hex value in an identity's contentmultimap:
+One-liner to decode every hex value in an identity's contentmultimap. It handles values that `getidentity` shows as hex strings; a value shown as a JSON object makes `jq` stop with an error:
 
 ```bash
 verus -testnet getidentity "name@" | jq -r \

@@ -1791,9 +1791,9 @@ curl --user rpcuser:rpcpassword --data-binary \
 - [sendcurrency](#sendcurrency) — create transfers
 
 **Notes**
-- Pending transfers are temporary — they get batched into exports at the next block
+- Pending transfers are temporary — they are aggregated into an export by a later block (not observed in this audit)
 - An empty result is normal when no cross-chain activity is in progress
-- Transfers appear here briefly between `sendcurrency` and the next block that processes them
+- Transfers appear here between `sendcurrency` and the block that aggregates them into an export
 
 **Tested On**
 - VRSCTEST block height: 1356700
@@ -2333,7 +2333,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 - [getexports](#getexports) / [getimports](#getimports) — track cross-chain transfers
 
 **Notes**
-- **Conversions are DeFi**: all conversions in the same block get the same price (no front-running)
+- **Conversions are DeFi**: conversions through one basket that are mined into one block are solved and priced together, which is designed to remove the ordering advantage (v1.3.0 release notes)
 - The `"*"` wildcard for `fromaddress` sources funds from any transparent UTXO the wallet controls, including those held by identities it can spend for. That can be your whole transparent balance, so name a source address in anything that matters. Shielded funds are never taken by a wildcard (source: `src/wallet/asyncrpcoperation_sendmany.cpp:104-122`)
 - Cross-chain sends require the destination chain to be running and notarized
 - `mintnew` only works with `proofprotocol: 2` (centralized) currencies

@@ -250,7 +250,7 @@ curl --user rpcuser:rpcpassword \
 - Staking requires a wallet with mature coins (150+ confirmations)
 - `setgenerate false` stops **both** mining and staking
 - Changes take effect immediately — no restart required
-- On Verus, staking uses the VerusHash algorithm and doesn't consume significant CPU
+- On Verus, staking uses the VerusHash algorithm; community reports say it does not consume significant CPU (approximate, not measured here)
 
 **Tested On**
 - **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.

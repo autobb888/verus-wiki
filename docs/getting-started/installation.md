@@ -13,6 +13,8 @@ Verus offers two options:
 
 ## System Requirements
 
+> The figures below are community-reported and approximate, as of December 2026. The v1.3.0 release states no system requirements.
+
 - **OS**: Linux (Ubuntu 18.04+), macOS (10.14+), Windows (10+)
 - **RAM**: 4 GB minimum, 8 GB recommended
 - **Disk**: 15+ GB free (blockchain grows over time)
@@ -38,26 +40,27 @@ Download the appropriate archive from [GitHub Releases](https://github.com/Verus
 
 | Platform | Filename Pattern |
 |----------|-----------------|
-| Linux x86_64 | `Verus-CLI-Linux-v*-x86_64.tar.gz` |
-| Linux ARM64 | `Verus-CLI-Linux-v*-arm64.tar.gz` |
-| macOS | `Verus-CLI-macOS-v*.tar.gz` |
+| Linux x86_64 | `Verus-CLI-Linux-v*-x86_64.tgz` |
+| Linux ARM64 | `Verus-CLI-Linux-v*-arm64.tgz` |
+| macOS | `Verus-CLI-MacOS-v*.tgz` |
 | Windows | `Verus-CLI-Windows-v*.zip` |
 
 ## Install — Linux
 
-**Dependencies (if on a fresh system):**
+**Dependencies (if on a fresh system; package names vary by distribution and release, community-reported):**
 ```bash
 sudo apt-get install libcurl3 g++-multilib    # Ubuntu/Debian
 ```
 
 ```bash
-# Extract the archive
+# Extract the downloaded archive (it holds a signed inner .tar.gz and a signature text file)
+tar -xzf Verus-CLI-Linux-v*.tgz
+
+# Verify the signature (see "Verifying Signatures" below), then extract the inner archive
 tar -xzf Verus-CLI-Linux-v*.tar.gz
 
-# Move into the extracted directory
+# Move into the verus-cli directory it created, then make binaries executable (usually already set)
 cd verus-cli
-
-# Make binaries executable (usually already set)
 chmod +x verusd verus fetch-params
 ```
 
@@ -72,17 +75,19 @@ The daemon automatically downloads the required Zcash cryptographic parameters (
 ## Install — macOS
 
 ```bash
-tar -xzf Verus-CLI-macOS-v*.tar.gz
-cd verus-cli
+tar -xzf Verus-CLI-MacOS-v*.tgz
 ```
+
+Then verify the signature and extract the inner archive in the same way as on Linux. Only the Linux x86_64 archive was opened in the v1.3.0 audit; the layout of the macOS archive is assumed to match.
 
 If macOS blocks execution, go to **System Preferences → Security & Privacy** and click **Allow**.
 
 ## Install — Windows
 
-1. Extract the `.zip` file to a folder (e.g., `C:\verus-cli`)
-2. Open **Command Prompt** or **PowerShell**
-3. Navigate to the folder: `cd C:\verus-cli`
+1. Extract the downloaded `.zip` file. It holds a folder `Verus-CLI-Windows-v<version>` with a second `.zip` of the same name and a signature text file
+2. Verify the signature (see "Verifying Signatures" below), then extract the inner `.zip` to a folder (e.g., `C:\`). It creates a `verus-cli` folder holding `verusd.exe`, `verus.exe`, `fetch-params.bat` and `fetch-bootstrap.bat`
+3. Open **Command Prompt** or **PowerShell**
+4. Navigate to that folder: `cd C:\verus-cli`
 
 > Zcash parameters are downloaded automatically on first daemon start. You can optionally run `fetch-params.bat` to pre-download them.
 
@@ -91,9 +96,10 @@ If macOS blocks execution, go to **System Preferences → Security & Privacy** a
 ARM64 builds (Raspberry Pi 4, etc.) follow the same Linux steps — just download the `arm64` archive:
 
 ```bash
-tar -xzf Verus-CLI-Linux-v*-arm64.tar.gz
-cd verus-cli
+tar -xzf Verus-CLI-Linux-v*-arm64.tgz
 ```
+
+Then verify the signature and extract the inner archive as in the Linux steps above (only the Linux x86_64 archive was opened in the v1.3.0 audit; the arm64 layout is assumed to match).
 
 > 💡 **Tip**: ARM devices with limited RAM may struggle during initial sync. Consider using a [bootstrap](first-steps.md) to speed things up.
 

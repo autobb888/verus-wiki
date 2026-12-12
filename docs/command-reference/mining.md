@@ -329,7 +329,7 @@ curl --user rpcuser:rpcpassword \
 - [`getmininginfo`](#getmininginfo) — general mining status
 
 **Notes**
-- When no distribution is set, all rewards go to the default mining address
+- When no distribution is set, the whole reward goes to the address given by `-mineraddress`, or otherwise to a key reserved from the wallet
 - The values are relative weights, not absolute amounts (e.g., `{"addr1": 0.5, "addr2": 0.5}` splits 50/50)
 
 **Tested On**
