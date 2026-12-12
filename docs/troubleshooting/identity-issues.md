@@ -20,8 +20,10 @@
 ./verus gettransaction "COMMITMENT_TXID" | grep '"confirmations"'
 
 # If the commitment is lost or does not match, create a new one
-./verus registernamecommitment "yourname" "YOUR_R_ADDRESS"
+./verus registernamecommitment "yourname" "YOUR_R_ADDRESS" "" "" "YOUR_R_ADDRESS"
 ```
+
+The fifth argument, `sourceoffunds`, pins the fee to one address (the two `""` skip the optional referral and parent). If you leave it out, the daemon may pay from any address or identity in the wallet. The same holds for the last argument of `registeridentity`, `updateidentity`, `revokeidentity` and `recoveridentity`.
 
 Use the exact `name`, `salt` and `referral` from the `namereservation` the commitment returned.
 
@@ -68,7 +70,7 @@ tail -50 ~/.komodo/VRSC/debug.log | grep -i "identity\|error"
   "primaryaddresses": ["YOUR_R_ADDRESS"],
   "minimumsignatures": 1,
   "contentmultimap": { ... }
-}'
+}' false false 0 "YOUR_R_ADDRESS"
 ```
 
 **Common mistake:** Using the i-address of the wrong name. An identity and the currency of the same name share one i-address (`getidentity "VRSCTEST@"` and `getcurrency "VRSCTEST"` both give `iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq`), so the parent's identity i-address and currency i-address are the same. If `alice@` created a currency called `alicecoin`, SubIDs under it need the `alicecoin` i-address, not `alice`'s.
@@ -96,10 +98,12 @@ Only the **recovery authority** can restore a revoked identity, and it does so w
   "name": "revokedname",
   "primaryaddresses": ["NEW_SAFE_R_ADDRESS"],
   "minimumsignatures": 1,
-  "revocationauthority": "revokedname@",
-  "recoveryauthority": "revokedname@"
-}'
+  "revocationauthority": "myrevoker@",
+  "recoveryauthority": "myrecoverer@"
+}' false false 0 "YOUR_R_ADDRESS"
 ```
+
+⚠️ **Name both authorities in the JSON.** `recoveridentity` does not keep the old ones: a recovery with only `name` and `primaryaddresses` resets **both** the revocation and the recovery authority to the identity itself (observed on VRSCTEST in v1.3.0), after which the identity can no longer be revoked ("recovery authority is itself"). Do not set them to the identity itself unless you accept that.
 
 ⚠️ You must control the recovery authority's keys to do this. If you set recovery to an identity you don't control, only they can recover it.
 
@@ -154,9 +158,9 @@ Only the **recovery authority** can restore a revoked identity, and it does so w
 
 ### Problem: Overwriting Existing Data
 
-**Cause:** `updateidentity` replaces the **entire** contentmultimap. If you only specify one key, all other keys are deleted.
+**Cause:** `updateidentity` replaces the **entire** contentmultimap: each update transaction carries only the entries you pass, and an update that passes none stores an empty map. `getidentity` then shows only the latest entries (`{}` after an update without `contentmultimap`). Earlier values stay readable through `getidentitycontent` and `getidentityhistory`, but they are no longer part of the identity itself.
 
-**Solution:** Always include ALL existing contentmultimap entries when updating:
+**Solution:** Include ALL the contentmultimap entries you want `getidentity` to keep showing when updating:
 
 ```bash
 # 1. Get current identity
@@ -173,7 +177,7 @@ Only the **recovery authority** can restore a revoked identity, and it does so w
     "iEXISTING_KEY_2": ["existing_hex_2"],
     "iNEW_KEY": ["new_hex_data"]
   }
-}'
+}' false false 0 "YOUR_R_ADDRESS"
 ```
 
 ---
@@ -207,13 +211,13 @@ Only the **recovery authority** can restore a revoked identity, and it does so w
 # Check "version" field — current is 3
 ```
 
-**Solution:** Update the identity. The update will use the current protocol version:
+**Solution:** Update the identity. The update will use the current protocol version. Addresses and authorities you leave out are kept, but the `contentmultimap` is replaced (emptied, if you pass none):
 ```bash
 ./verus updateidentity '{
   "name": "yourname",
   "primaryaddresses": ["YOUR_R_ADDRESS"],
   "minimumsignatures": 1
-}'
+}' false false 0 "YOUR_R_ADDRESS"
 ```
 
 ---

@@ -174,6 +174,8 @@ Common port mismatches:
 
 A root VerusID on mainnet costs ~100 VRSC (or 80 VRSC with a referral). Cheaper alternatives exist: free IDs from the Valu community program, cheap IDs on PBaaS chains (pennies), or subIDs under an existing namespace (fractions of a cent). Transaction fees are ~0.0001 VRSC. Make sure you have enough for both the operation and the fee.
 
+**Which funds are used:** `registernamecommitment`, `registeridentity`, `updateidentity`, `revokeidentity`, `recoveridentity` and `setidentitytimelock` take an optional last argument, `sourceoffunds`. If you leave it out, the daemon may pay from any address or identity in the wallet. To pay from one address only, pass it, for example `registernamecommitment "name" "R_ADDR" "" "" "R_ADDR"` (the two `""` skip the optional referral and parent).
+
 ---
 
 ## "Invalid commitment salt or referral ID" / Salt Mismatch
@@ -192,8 +194,9 @@ A root VerusID on mainnet costs ~100 VRSC (or 80 VRSC with a referral). Cheaper 
 {
   "txid": "abc123...",
   "namereservation": {
+    "version": 1,
     "name": "myname",
-    "salt": "7f8a9b2c3d...",   ← Use this EXACT value
+    "salt": "7f8a9b2c3d...",   ← Use this EXACT value (and keep "version": a reservation without it is read as the older plain form and fails with this same error)
     "referral": "",
     "parent": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
     "nameid": "iXYZ..."
@@ -261,6 +264,8 @@ echo '{"name":"test","primaryaddresses":["Raddr"]}' | python3 -m json.tool
 **When:** Updating identity with large contentmultimap data.
 
 **Cause:** The total transaction size exceeds the maximum. The node rejects it with `bad-txns-oversize` ("size limits failed"); the limit is 2,000,000 bytes (the maximum block size) once Sapling is active, 100,000 before. Content multimap data is stored on-chain, and there's a per-transaction size limit. (`z_sendmany` has its own check: `Too many outputs, size of raw transaction would be larger than limit of <N> bytes`.)
+
+**Identity content has a much smaller limit.** The whole serialized identity must stay under about 6,000 bytes, so a single `contentmultimap` value can be at most about 5,570 bytes on an identity with one primary address and no other content (a 5,573-byte value was accepted by VRSCTEST; 5,581 bytes was refused with `bad-txns-failed-precheck`; about 5,717 bytes is refused at broadcast with `bad-txns-script-element-too-large`; larger values fail at build time with `Invalid JSON ID parameter`). Other identity fields reduce it.
 
 **Solution:**
 - Reduce the amount of data stored in a single update

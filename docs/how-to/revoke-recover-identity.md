@@ -15,7 +15,7 @@ By default, all three point to the identity itself. For real security, you shoul
 
 > ⚠️ In v1.3.0 `revokeidentity` refuses an identity whose recovery authority is itself ("Identity's recovery authority is itself; revoking would make it irrecoverable"), unless it has tokenized ID control. Until you set a different recovery authority (Step 1), a default identity cannot be revoked at all.
 
-> **Who pays:** `updateidentity`, `revokeidentity` and `recoveridentity` each take an optional `sourceoffunds` as their last argument. If it is omitted, the fee can be taken from any address or identity in the wallet that runs the command (the transparent wildcard `*` is used).
+> **Who pays:** `updateidentity`, `revokeidentity` and `recoveridentity` each take an optional `sourceoffunds` as their last argument (after `returntx`, a token flag and `feeoffer`; the examples below pass `false false 0 "<funding-R-address>"`). If it is omitted, the fee can be taken from any address or identity in the wallet that runs the command (the transparent wildcard `*` is used).
 
 ## Prerequisites
 
@@ -36,7 +36,7 @@ verus -testnet updateidentity '{
   "parent": "i...",
   "revocationauthority": "i...",
   "recoveryauthority": "i..."
-}'
+}' false false 0 "<funding-R-address>"
 ```
 
 | Field | Value | Meaning |
@@ -75,7 +75,7 @@ Check the output:
 This is done from the **revocation authority's wallet** (the wallet holding the keys for `recovery@`).
 
 ```bash
-verus -testnet revokeidentity "alice.yourapp@"
+verus -testnet revokeidentity "alice.yourapp@" false false 0 "<funding-R-address>"
 ```
 
 Returns a transaction ID:
@@ -102,6 +102,8 @@ The identity is now **disabled**:
 - Cannot update itself
 - Still exists on-chain and holds its funds safely
 
+> A revoked identity that was timelocked also loses the lock: after the revoke `getidentity` shows `flags: 32768` and `timelock: 0`.
+
 > 💡 **Funds are safe**: A revoked identity still holds all its VRSC and tokens. They're frozen, not lost. Recovery restores full access.
 
 ## Step 4: Recover with New Keys
@@ -125,13 +127,15 @@ verus -testnet recoveridentity '{
   "minimumsignatures": 1,
   "revocationauthority": "i...",
   "recoveryauthority": "i..."
-}'
+}' false false 0 "<funding-R-address>"
 ```
 
 Returns a transaction ID:
 ```
 <txid>
 ```
+
+> ⚠️ **Always name both authorities in the recovery JSON.** `recoveridentity` does not keep the old ones: observed on VRSCTEST in v1.3.0, a recovery with only `name` and `primaryaddresses` reset **both** the revocation and the recovery authority to the identity itself, and the identity then could not be revoked again ("recovery authority is itself"). Leaving them out silently removes the protection this guide sets up.
 
 > 💡 You can change rev/recovery during recovery too. To hand full control back to the owner, set both to the identity's own i-address.
 
@@ -169,7 +173,7 @@ verus -testnet updateidentity '{
   "primaryaddresses": ["<owners-new-R-address>"],
   "revocationauthority": "<owners-choice>",
   "recoveryauthority": "<owners-choice>"
-}'
+}' false false 0 "<funding-R-address>"
 ```
 
 ## Real-World Use Cases

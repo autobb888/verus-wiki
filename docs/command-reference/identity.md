@@ -906,7 +906,7 @@ curl -s -u rpcuser:rpcpassword \
 
 > **⚠️ Always pass `sourceoffunds`.** If it is omitted, v1.3.0 uses the wildcard `"*"`: the transaction fee may be paid from **any transparent address and any identity this wallet can spend for**. `recoveridentity` hands the work to `updateidentity`, which applies this default (`src/rpc/pbaasrpc.cpp:17178`, `:16487-16490`). Pass `returntx`, `tokenrecover` and `feeoffer` before it to reach position 5.
 
-> **State the new authorities in the JSON.** `recoveridentity` builds the new identity from the JSON you give it, not from the old identity: a `revocationauthority` or `recoveryauthority` you leave out becomes the identity itself (`src/key_io.cpp:1383-1384`), and `primaryaddresses` must be present (`src/pbaas/identity.h:757`). Name the revocation and recovery authorities again if you want to keep them.
+> **⚠️ State the new authorities in the JSON, or you lose them.** `recoveridentity` builds the new identity from the JSON you give it, not from the old identity: a `revocationauthority` or `recoveryauthority` you leave out becomes the identity itself (`src/key_io.cpp:1383-1384`), and `primaryaddresses` must be present (`src/pbaas/identity.h:757`). Observed on VRSCTEST in v1.3.0: recovering an identity that had separate revocation and recovery authorities with only `name` and `primaryaddresses` reset **both** authorities to the identity itself, and the identity could not be revoked again afterwards (`Identity's recovery authority is itself; revoking would make it irrecoverable`). Name the revocation and recovery authorities again if you want to keep them. This is the opposite of `updateidentity`, which keeps fields you leave out.
 
 **Syntax**
 ```bash
@@ -929,28 +929,30 @@ transactionid    (string) txid if returntx is false, or hex transaction if retur
 
 **Examples**
 
-**⚠️ UNTESTED — Recovery is only possible on revoked identities**
+**Recovery is only possible on revoked identities**
 
-**Basic Usage**
+**Basic Usage (keep the existing authorities by naming them)**
 ```bash
-## Recover a revoked identity with new primary addresses
-./verus -testnet recoveridentity '{"name":"myname", "primaryaddresses":["RNewAddressHere"], "minimumsignatures":1}'
+## Recover a revoked identity with new primary addresses. Name the revocation and
+## recovery authorities again: leaving them out resets both to the identity itself.
+## Arguments after the JSON: returntx, tokenrecover, feeoffer, sourceoffunds
+./verus -testnet recoveridentity '{"name":"myname", "primaryaddresses":["<new-R-address>"], "minimumsignatures":1, "revocationauthority":"myrevoker@", "recoveryauthority":"myrecoverer@"}' false false 0 "<funding-R-address>"
 ```
 
 **Full Recovery with New Authorities**
 ```bash
 ./verus -testnet recoveridentity '{
   "name": "myname",
-  "primaryaddresses": ["RNewAddress1"],
+  "primaryaddresses": ["<new-R-address>"],
   "minimumsignatures": 1,
   "revocationauthority": "newrevoker@",
   "recoveryauthority": "newrecoverer@"
-}'
+}' false false 0 "<funding-R-address>"
 ```
 
 **RPC (curl)**
 ```bash
-curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"recoveridentity","params":[{"name":"myname","primaryaddresses":["RNewAddr"],"minimumsignatures":1}]}' -H 'content-type: text/plain;' http://127.0.0.1:27486/
+curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"recoveridentity","params":[{"name":"myname","primaryaddresses":["RNewAddr"],"minimumsignatures":1,"revocationauthority":"myrevoker@","recoveryauthority":"myrecoverer@"},false,false,0,"RFundingAddr"]}' -H 'content-type: text/plain;' http://127.0.0.1:27486/
 ```
 
 **Common Use Cases**
@@ -974,7 +976,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 - Recovery requires the **recovery authority** keys — not the primary keys or revocation authority
 - The identity must be in a **revoked state** before it can be recovered
 - Recovery lets you set **completely new** primary addresses, effectively rotating all keys
-- You can also change the revocation and recovery authorities during recovery
+- You can also change the revocation and recovery authorities during recovery. Authorities you do not name are **reset to the identity itself**, not kept
 - This is the last line of defense — if both primary keys AND recovery authority are compromised, the identity is lost
 - Best practice: set recovery authority to a cold-storage identity or a trusted multisig
 - For subIDs, include the `parent` field (same gotcha as `updateidentity`)
@@ -1104,7 +1106,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 - Once registered, an identity cannot be deleted, only revoked/recovered
 
 **Tested On**
-- ⚠️ Not directly tested (destructive/costly operation)
+- Run on VRSCTEST sandbox identities during the v1.3.0 audit (registrations with and without a referral, and with a `feeoffer` below the price)
 - VRSCTEST block height: 926957
 - Verus version: 2000753
 
@@ -1274,12 +1276,13 @@ transactionid    (string) txid if returntx is false, or hex transaction if retur
 
 **Examples**
 
-**⚠️ UNTESTED — This is a destructive operation**
+**⚠️ This is a destructive operation**
 
 **Basic Usage**
 ```bash
 ## Revoke an identity (CAUTION: identity becomes unusable until recovered)
-./verus -testnet revokeidentity "myidentity@"
+## Arguments after the name: returntx, tokenrevoke, feeoffer, sourceoffunds
+./verus -testnet revokeidentity "myidentity@" false false 0 "<funding-R-address>"
 ```
 
 **Dry Run (inspect before broadcasting)**
@@ -1290,7 +1293,7 @@ transactionid    (string) txid if returntx is false, or hex transaction if retur
 
 **Token-Based Revocation**
 ```bash
-## Use tokenized control token for revocation authority
+## Use tokenized control token for revocation authority (errors if the wallet holds none)
 ./verus -testnet revokeidentity "myidentity@" false true
 ```
 
@@ -1311,6 +1314,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 | Identity not found | Invalid name or i-address | Check the identity name/address |
 | `Identity's recovery authority is itself; revoking would make it irrecoverable` | The identity's recovery authority is the identity itself (the default) | Set a different recovery authority with `updateidentity` first |
 | Already revoked | Identity is already in revoked state | Use `recoveridentity` to restore |
+| `No spendable tokenized ID control currency for revoke in wallet` | `tokenrevoke` is true but the wallet holds no control token for the identity | Use `false` for `tokenrevoke`, or hold the control token |
 
 **Related Commands**
 - [`recoveridentity`](#recoveridentity) — Recover a revoked identity with new keys
@@ -1367,28 +1371,32 @@ hexstring    (string) txid if returntx is false, or hex serialized transaction i
 
 **Examples**
 
-**⚠️ UNTESTED — Timelocking is a sensitive operation that restricts fund access**
+**⚠️ Timelocking is a sensitive operation that restricts fund access**
 
 **Set an Unlock Delay (Recommended for Security)**
 ```bash
-## Require 100 blocks (~100 minutes) delay after unlock request before spending
-./verus -testnet setidentitytimelock "myid@" '{"setunlockdelay": 100}'
+## Require 100 blocks (~100 minutes) delay after unlock request before spending.
+## Arguments after the JSON: returntx, feeoffer, sourceoffunds
+./verus -testnet setidentitytimelock "myid@" '{"setunlockdelay": 100}' false 0 "<funding-R-address>"
 ```
+Afterwards `getidentity` shows `flags: 2` and `timelock: 100`. A locked identity can still be updated, but it cannot send: `sendcurrency` from it is refused with `Cannot send currency from a locked identity`.
 
 **Set Absolute Unlock Time**
 ```bash
 ## Lock until block 1000000 — countdown starts immediately
-./verus -testnet setidentitytimelock "myid@" '{"unlockatblock": 1000000}'
+./verus -testnet setidentitytimelock "myid@" '{"unlockatblock": 1000000}' false 0 "<funding-R-address>"
 ```
 
 **Unlock a Delayed Identity**
 ```bash
-## Set unlockatblock to current block to begin the unlock delay countdown
-./verus -testnet setidentitytimelock "myid@" '{"unlockatblock": 926957}'
+## Set unlockatblock to the current block height (getblockcount) to begin the unlock delay countdown
+./verus -testnet setidentitytimelock "myid@" '{"unlockatblock": 926957}' false 0 "<funding-R-address>"
 ```
+The daemon ignores the number you pass. The identity unlocks at the unlock transaction's expiry height (about 20 blocks ahead) plus the delay: with a delay of 3, `getidentity` showed `flags: 0` and `timelock` = request height + 1 + 20 + 3. Sending stays refused until that height has passed, then works.
 
 **Dry Run**
 ```bash
+## Without a fifth argument the fee may be paid from any address or identity in the wallet
 ./verus -testnet setidentitytimelock "myid@" '{"setunlockdelay": 100}' true
 ```
 
@@ -1406,14 +1414,15 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 **`setunlockdelay` (Relative Lock)**
 - Sets a **delay period** (in blocks) that must pass after an unlock request
-- Unlock request = calling `setidentitytimelock` with `unlockatblock` set to current block
-- The delay countdown **only starts** when you actively request unlock
+- Unlock request = calling `setidentitytimelock` with `unlockatblock` set to the current block height (accepted on a delay-locked identity; the number is ignored)
+- The delay countdown **only starts** when you actively request unlock. The identity then unlocks at the unlock transaction's expiry height (about 20 blocks ahead) plus the delay, so the wait is the delay plus about 20 blocks; `getidentity` shows `flags: 0` and `timelock` = that height
 - Best for: ongoing security (like a time-lock safe)
 
 **`unlockatblock` (Absolute Lock)**
 - Locks until a **specific block height**
 - Countdown starts **immediately** when the transaction is mined
-- Set to current block height to begin unlocking (still subject to any unlock delay)
+- On an identity that is **not** delay-locked, the height must be above the transaction's expiry height: less than about 21 blocks ahead is refused with `Identity update would be refused by consensus: check the lock state and unlock height ...`; use at least current tip + 25. Sending is refused until that height has passed
+- On a delay-locked identity, `unlockatblock` is the unlock request (see above)
 - Best for: scheduled unlocks or initiating the unlock process
 
 **Common Errors**
@@ -1421,6 +1430,8 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 |-------|-------|---------|
 | `Either "setunlockdelay" or "unlockatblock" must have a non-zero value and not both` | Both, or neither, of `unlockatblock` and `setunlockdelay` was provided | Use exactly one |
 | `Unlock delay must be from 0 to 11563200` | `setunlockdelay` is negative or above the maximum | Use a smaller delay |
+| `Identity update would be refused by consensus: check the lock state and unlock height ...` | Setting an absolute lock with `unlockatblock` on an identity that is not delay-locked, with a height less than about 21 blocks above the current tip (it must be above the transaction's expiry height) | Use a height at least 25 blocks ahead |
+| `Cannot send currency from a locked identity` | Sending from a delay-locked identity (`flags: 2`), or from one whose `timelock` height has not passed yet | Wait for the unlock, or revoke (which clears the lock) |
 | Not authorized | Wallet doesn't hold identity's signing keys | Import the primary key |
 | Identity not found | Invalid name or i-address | Verify the identity exists |
 
@@ -1431,16 +1442,16 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 **Notes**
 - Timelocking is **per-chain** — it does not affect the same identity exported to other chains
-- A timelocked identity **prevents all updates** (including contentmultimap changes) until unlocked
+- A timelocked identity **cannot send** (`Cannot send currency from a locked identity`); it can still be updated (a transaction builds)
 - **Locked funds can still stake** — timelocking does not prevent staking rewards
-- The **only way to remove a timelock** is through **revoke and recover** — this is by design. Revoking and recovering a timelocked identity removes the timelock entirely
+- A timelock ends when its unlock height has passed (for a delay lock, after an unlock request). The other way out is the identity's **revocation authority**: revoking a timelocked identity works and clears the lock at once (`getidentity` then shows `flags: 32768`, `timelock: 0`), and the recovery authority can then recover it with new primary addresses
 - There is no other mechanism to cancel or shorten a timelock once set
 - Services supporting VerusID authentication may also honor the lock status for non-spending operations
 - Average block time on Verus is ~60 seconds, so ~1440 blocks ≈ 1 day
 - Use `getidentity` to check the current lock state and timelock parameters
 
 **Tested On**
-- ⚠️ Not directly tested (would lock fund access)
+- Delay lock run on a VRSCTEST sandbox identity during the v1.3.0 audit; absolute lock and unlock request also run
 - VRSCTEST block height: 926957
 - Verus version: 2000753
 
@@ -1852,7 +1863,7 @@ verus updateidentity "jsonidentity" (returntx) (tokenupdate) (feeoffer) (sourceo
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | jsonidentity | object | Yes | New definition of the identity (only changed fields needed alongside `name`) |
-| returntx | bool | No | If true, return signed tx instead of broadcasting. Default: false |
+| returntx | bool | No | If true, return signed tx instead of broadcasting. Default: false. Without a `feeoffer` the returned transaction has only the identity input and output and pays no fee; pass a `feeoffer` if it should carry one |
 | tokenupdate | bool | No | If true, use tokenized ID control token for authority. Default: false. Only valid for an identity that has tokenized ID control (`flags` bit `0x4`); otherwise the daemon refuses with `Can only use ID control token for ID that has tokenized ID control on this chain` |
 | feeoffer | value | No | Non-standard fee amount |
 | sourceoffunds | string | No | Transparent or private address to source fees from. **Default: transparent wildcard `"*"`** (any transparent address and any identity the wallet can spend for) |
@@ -1883,7 +1894,8 @@ hexstring    (string) txid if returntx is false, or hex serialized transaction i
 ```bash
 ## Update myid@ identity (root-level ID on VRSCTEST)
 ## (replace i... with a VDXF key from your namespace, e.g. yourapp::data.v1.owner)
-./verus -testnet updateidentity '{"name":"myid", "contentmultimap":{"i...":["226172694022"]}}'
+## Arguments after the JSON: returntx, tokenupdate, feeoffer, sourceoffunds
+./verus -testnet updateidentity '{"name":"myid", "contentmultimap":{"i...":["226172694022"]}}' false false 0 "<funding-R-address>"
 ```
 
 **⚠️ CRITICAL: SubID Updates Require `parent` Field**
@@ -1899,13 +1911,14 @@ hexstring    (string) txid if returntx is false, or hex serialized transaction i
 
 **Token-Based Update**
 ```bash
-## Use tokenized control token instead of key-based authority
-./verus -testnet updateidentity '{"name":"myid"}' false true
+## Use tokenized control token instead of key-based authority.
+## An identity without tokenized ID control is refused: "Can only use ID control token for ID that has tokenized ID control on this chain"
+./verus -testnet updateidentity '{"name":"myid"}' false true 0 "<funding-R-address>"
 ```
 
 **RPC (curl)**
 ```bash
-curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"updateidentity","params":[{"name":"myid","contentmultimap":{"i...":["226172694022"]}}]}' -H 'content-type: text/plain;' http://127.0.0.1:18843/
+curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"updateidentity","params":[{"name":"myid","contentmultimap":{"i...":["226172694022"]}},false,false,0,"RFundingAddr"]}' -H 'content-type: text/plain;' http://127.0.0.1:18843/
 ```
 
 **Common Use Cases**

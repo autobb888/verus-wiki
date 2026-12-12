@@ -149,16 +149,18 @@ PARENT_CURRENCY = "i5w5MuNik5NtLcYmNzcvaoixooEebB6MGV"  # VRSC
 ### Identity Operations
 
 ```bash
-# Register an identity (cheap on testnet!)
-./verus -testnet registernamecommitment "testname" "YOUR_R_ADDR"
+# Register an identity (costs 100 VRSCTEST, or 80 with a referral)
+# The last argument, sourceoffunds, pins the fee to one address. Leave it out and the
+# daemon may pay from any address or identity in the wallet.
+./verus -testnet registernamecommitment "testname" "YOUR_R_ADDR" "" "" "YOUR_R_ADDR"
 # Wait 1 block...
-./verus -testnet registeridentity '{...}'
+./verus -testnet registeridentity '{...}' false 0 "YOUR_R_ADDR"
 
 # Look up identity
 ./verus -testnet getidentity "testname.VRSCTEST@"
 
-# Update identity
-./verus -testnet updateidentity '{...}'
+# Update identity (arguments after the JSON: returntx, tokenupdate, feeoffer, sourceoffunds)
+./verus -testnet updateidentity '{...}' false false 0 "YOUR_R_ADDR"
 ```
 
 ### Chain Information

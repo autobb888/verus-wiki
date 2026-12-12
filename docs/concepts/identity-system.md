@@ -84,6 +84,7 @@ By default, both point to the identity itself. But you can set them to *differen
 - Only the current **revocation authority** can change the revocation authority
 - Only the current **recovery authority** can change the recovery authority
 - This prevents an attacker who compromises your primary keys from reassigning these safety nets
+- When the recovery authority runs `recoveridentity`, it must name the revocation and recovery authorities again in the JSON. Authorities left out are reset to the identity itself (observed on VRSCTEST in v1.3.0), and the identity can then no longer be revoked
 
 **Best practice:** Set revocation and recovery to *different* identities that you control with separate keys, ideally stored in different locations. If all three (identity, revocation, recovery) share the same keys, you lose the safety net.
 
@@ -263,7 +264,7 @@ Note: The referral chain is visible on the public blockchain.
 verus registernamecommitment "newname" "controladdress" "referralidentity" "" "sourceoffunds"
 ```
 
-The third parameter (`referralidentity`) accepts a friendly name like `referrer@` or an i-address.
+The third parameter (`referralidentity`) accepts a friendly name like `referrer@` or an i-address. The fifth, `sourceoffunds`, pins the fee to one address or identity: if you leave it out, the daemon may pay from any address or identity in the wallet (the same holds for `registeridentity`, `updateidentity`, `revokeidentity`, `recoveridentity` and `setidentitytimelock`).
 
 To enable referrals on your own currency, add `"options": 8` (IDREFERRALS flag) to `definecurrency` and set `idreferrallevels` (0-5).
 
@@ -296,7 +297,7 @@ Each VerusID can optionally have an attached **private z-address** (a Sapling sh
 ### Verus Vault (Timelocking)
 
 **Verus Vault** allows you to lock funds on your VerusID with a time delay. When locked:
-- Funds cannot be spent until the timelock expires
+- Funds cannot be spent until the timelock expires (`sendcurrency` from a locked identity is refused: "Cannot send currency from a locked identity"). The identity itself can still be updated, and revoking it clears the lock
 - The identity can still stake its locked coins ("safe staking")
 - Useful for trusts, vesting schedules, and protecting large holdings from theft
 

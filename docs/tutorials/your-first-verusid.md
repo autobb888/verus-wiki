@@ -296,10 +296,10 @@ Wait for 1 confirmation, then:
 **Congratulations! You now own `alice@` on the Verus blockchain!** 🎉
 
 Notice that `revocationauthority` and `recoveryauthority` default to yourself (they show your own i-address, which is also the `identityaddress` field). This means:
-- You can revoke your own ID if compromised
-- You can recover it after revocation
+- **You cannot revoke your own ID yet.** An identity that is its own recovery authority is refused by the daemon (`Identity's recovery authority is itself; revoking would make it irrecoverable`). Set a recovery authority other than the identity itself with `updateidentity` before you need to revoke it.
+- Once a different recovery authority is in place, the revocation authority can revoke the ID if it is compromised, and the recovery authority can recover it.
 
-(In production, you'd set these to trusted friends or backup identities for extra security.)
+(In production, you'd set these to trusted friends or backup identities for extra security. See [Revoke and Recover](../how-to/revoke-recover-identity.md).)
 
 ## Step 9: Try Receiving Coins to Your VerusID
 
