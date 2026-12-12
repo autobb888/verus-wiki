@@ -39,7 +39,7 @@ strength of a guess.
 | 2.5 | `makeoffer` with `returntx` true still broadcasts a transaction | Risky default | Reproduced live + source |
 | 2.6 | A non-hex string inside a `contentmultimap` array is dropped without an error | Risky default | Reproduced live + source |
 | 2.7 | `recoveridentity` without the authority fields resets revocation and recovery to the identity itself | Risky default | Reproduced live |
-| 3 | Help text that does not match the code (21 rows) | Documentation | Per row |
+| 3 | Help text that does not match the code (22 rows) | Documentation | Per row |
 | 4 | Behaviour worth documenting upstream | Documentation | Per item |
 
 ## 1. Bugs
@@ -457,6 +457,7 @@ so in the help text.
 | 3.19 | `makeoffer` | Result is `txid`, or `hex` "if hex is requested" | Sent: `txid`, `postingfee`, `oprettxid`; also `closefee` in the one run that offered an identity. With `returntx` true: `signstatus`, `hex` | Reproduced live (E001264, E001311, E001260) |
 | 3.20 | `getnotarizationproofs` | Result is an object `{"evidence": [...]}` | A plain array with one object per challenge request, for example `[{"error": "Challenge request must include valid JSON CNotaryEvidence object to start from"}]` (`src/rpc/pbaasrpc.cpp:6052-6057`) | Reproduced live (E001505) |
 | 3.21 | `getidentitycontent` | `vdxfkey` and `keepdeleted` are separate optional arguments; `vdxfkey` reads as a filter on the key | `keepdeleted` (7th) cannot be used without a valid i-address as `vdxfkey` (6th): an empty string gives "vdxfkey parameter must be a valid i-address" (`src/rpc/pbaasrpc.cpp:17708-17716`), so there is no way to list everything including deleted values. `vdxfkey` selects the updates that carry that key and returns every key in those updates: asking for key B returned values of key A written in the same update | Reproduced live (E001477, E001478, E001531) |
+| 3.22 | `getnewaddress` | The account argument "MUST be set to the empty string \"\""; passing any other string "will result in an error" | `getnewaddress "label"` returns a new address without an error (the check is commented out, `src/wallet/rpcwallet.cpp:132-135`) | Reproduced live (E001911) |
 
 ## 4. Behaviour worth documenting upstream (not bugs)
 
@@ -575,5 +576,6 @@ can be supplied on request.
 Still source only, with the reason given in each item: 1.5, 2.4 and rows
 3.13 to 3.18.
 
-Items 1.7, 2.6, 3.20 and 3.21, and the removal table in section 4, were found
+Items 1.7, 2.6, 2.7, 3.20 to 3.22, the removal table and the unlock-request and
+`returntx` notes in section 4 were found
 and checked on 2026-12-12 while the remaining wiki examples were re-run.
