@@ -39,7 +39,7 @@ strength of a guess.
 | 2.5 | `makeoffer` with `returntx` true still broadcasts a transaction | Risky default | Reproduced live + source |
 | 2.6 | A non-hex string inside a `contentmultimap` array is dropped without an error | Risky default | Reproduced live + source |
 | 2.7 | `recoveridentity` without the authority fields resets revocation and recovery to the identity itself | Risky default | Reproduced live |
-| 3 | Help text that does not match the code (22 rows) | Documentation | Per row |
+| 3 | Help text that does not match the code (21 rows) | Documentation | Per row |
 | 4 | Behaviour worth documenting upstream | Documentation | Per item |
 | 4 | Open question: maximum supply in `README.md` (83,540,184) against the reward schedule (about 84.57 million) | Question | Reproduced live |
 
@@ -444,7 +444,7 @@ so in the help text.
 | 3.4 | `getmininginfo` | Result has `localsolps`, `networksolps` | A VerusHash chain returns `localhashps`, `networkhashps` (`src/rpc/mining.cpp:522-529`) | Reproduced live |
 | 3.5 | `getimports`, `getpendingtransfers` | `chainname` is "optional … no parameter returns current chain in daemon" | A call with no argument returns error -1 and the usage text (`src/rpc/pbaasrpc.cpp:3710`, `:3265`) | Reproduced live (mainnet) |
 | 3.6 | `getlaunchinfo` | Result fields `txid`, `voutnum`, `transactionproof` | `getlaunchinfo vARRR` returns `currencydefinition`, `notarizationtxid`, `notarizationvoutnum`, `notarizationproof`, `exporttxid`, `exportvoutnum`, `exportproof`, `launchnotarization`, `notarynotarization` (`src/rpc/pbaasrpc.cpp:5225-5241`) | Reproduced live (mainnet) |
-| 3.7 | `getnewaddress` and the other account arguments | Any string other than `""` "will result in an error" | `getnewaddress mining` returns an address; the check in `AccountFromValue` is commented out (`src/wallet/rpcwallet.cpp:130-136`) | Reproduced live |
+| 3.7 | `getnewaddress` and the other account arguments | Any string other than `""` "will result in an error" | `getnewaddress mining` returns an address; the check in `AccountFromValue` is commented out (`src/wallet/rpcwallet.cpp:130-136`) | Reproduced live, twice (the second run is E001911, `getnewaddress "label"`) |
 | 3.8 | `help walletpassphrase`, `walletlock`, `walletpassphrasechange` | "help: unknown command: walletpassphrase" on an unencrypted wallet | The commands are registered (`src/rpc/server.cpp:388-390`); `help` hides them until the wallet is encrypted, so the listing shows 200 commands | Reproduced live for the message; source for the rest |
 | 3.9 | `getcurrencytrust` | The currency list is "optional" | Exactly one argument is required (`src/rpc/pbaasrpc.cpp:18537`); pass `'[]'` for all | Reproduced live: no argument gives error -1 and the usage text (E001228); `'[]'` returns `setratings` and `currencytrustmode` (E001229) |
 | 3.10 | `signdata` | Usage block names the field `mmrhash` | The code reads `mmrhashtype` (`src/wallet/rpcwallet.cpp:1377`); the argument list lower in the same help has it right | Reproduced live: `"mmrhash":"keccak256"` is ignored and the result says `blake2b` (E001233); `"mmrhashtype":"keccak256"` is honoured (E001234) |
@@ -459,7 +459,6 @@ so in the help text.
 | 3.19 | `makeoffer` | Result is `txid`, or `hex` "if hex is requested" | Sent: `txid`, `postingfee`, `oprettxid`; also `closefee` in the one run that offered an identity. With `returntx` true: `signstatus`, `hex` | Reproduced live (E001264, E001311, E001260) |
 | 3.20 | `getnotarizationproofs` | Result is an object `{"evidence": [...]}` | A plain array with one object per challenge request, for example `[{"error": "Challenge request must include valid JSON CNotaryEvidence object to start from"}]` (`src/rpc/pbaasrpc.cpp:6052-6057`) | Reproduced live (E001505) |
 | 3.21 | `getidentitycontent` | `vdxfkey` and `keepdeleted` are separate optional arguments; `vdxfkey` reads as a filter on the key | `keepdeleted` (7th) cannot be used without a valid i-address as `vdxfkey` (6th): an empty string gives "vdxfkey parameter must be a valid i-address" (`src/rpc/pbaasrpc.cpp:17708-17716`), so there is no way to list everything including deleted values. `vdxfkey` selects the updates that carry that key and returns every key in those updates: asking for key B returned values of key A written in the same update | Reproduced live (E001477, E001478, E001531) |
-| 3.22 | `getnewaddress` | The account argument "MUST be set to the empty string \"\""; passing any other string "will result in an error" | `getnewaddress "label"` returns a new address without an error (the check is commented out, `src/wallet/rpcwallet.cpp:132-135`) | Reproduced live (E001911) |
 
 ## 4. Behaviour worth documenting upstream (not bugs)
 
@@ -599,6 +598,6 @@ can be supplied on request.
 Still source only, with the reason given in each item: 1.5, 2.4 and rows
 3.13 to 3.18.
 
-Items 1.7, 2.6, 2.7, 3.20 to 3.22, the removal table and the unlock-request and
+Items 1.7, 2.6, 2.7, 3.20 and 3.21, the removal table and the unlock-request and
 `returntx` notes in section 4 were found
 and checked on 2026-12-12 while the remaining wiki examples were re-run.
