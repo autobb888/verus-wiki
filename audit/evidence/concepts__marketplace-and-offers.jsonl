@@ -6,7 +6,7 @@
 {"n": 6, "kind": "example", "command": "listopenoffers", "verdict": "confirmed", "evidence": ["E001382", "E001387"], "pass": "A", "excerpt": "listopenoffers true false returned the unexpired offer entries (same fields as no-argument form); with false true the output was empty (E001387), so the filters work as the page now describes"}
 {"n": 7, "kind": "example", "command": "closeoffers", "verdict": "norun", "evidence": ["help/closeoffers.txt"], "pass": "A", "reason": "never-list"}
 {"n": 8, "kind": "example", "command": "closeoffers", "verdict": "norun", "evidence": ["help/closeoffers.txt"], "pass": "A", "reason": "never-list"}
-{"n": 9, "kind": "example", "command": "makeoffer", "verdict": "pending-fixture", "evidence": ["help/makeoffer.txt", "src/rpc/pbaasrpc.cpp:8660-8700"], "pass": "A", "reason": "needs an identity in the wallet; source argument is the identity as funding source. Pass B: see report script"}
+{"n": 9, "kind": "example", "command": "makeoffer", "verdict": "confirmed", "evidence": ["E001264", "E001311"], "pass": "B", "reason": "pass B: identity offered for coins, funding source the identity; result txid, postingfee, oprettxid, closefee"}
 {"n": 10, "kind": "example", "command": "sendtoaddress", "verdict": "norun", "evidence": ["src/wallet/rpcwallet.cpp:482"], "pass": "A", "reason": "never-list"}
 {"n": 11, "kind": "example", "command": "takeoffer", "verdict": "norun", "evidence": ["help/takeoffer.txt"], "pass": "A", "reason": "wildcard-rule"}
 {"n": 12, "kind": "example", "command": "makeoffer", "verdict": "norun", "evidence": ["help/makeoffer.txt", "src/rpc/pbaasrpc.cpp:8011-8340"], "pass": "A", "reason": "wildcard-rule"}

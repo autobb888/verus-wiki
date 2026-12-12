@@ -91,7 +91,7 @@ verus getblockcount
 # expiryheight = 926000 + 1440 = 927440
 ```
 
-If omitted, the default is current height + 20 blocks (~20 minutes). An `expiryheight` that is lower than that default is ignored and the default is used, so always base it on the current `getblockcount` (the `930000` in the examples above is a placeholder, far below the current VRSCTEST height).
+If omitted, the default is current height + 20 blocks (~20 minutes). An `expiryheight` at or below that default is ignored without a message and the default is used, so always base it on the current `getblockcount` (the `930000` in the examples above is a placeholder, far below the current VRSCTEST height).
 
 ---
 
@@ -217,7 +217,7 @@ verus makeoffer "premiumname@" "{
   \"offer\": {\"identity\": \"premiumname@\"},
   \"for\": {\"address\": \"RAliceAddress\", \"currency\": \"VRSCTEST\", \"amount\": 100}
 }"
-# Returns: txid "offer123..."
+# Returns: txid "offer123...", plus postingfee, oprettxid and (for an identity offer) closefee
 ```
 
 **Bob (Buyer):**
@@ -263,7 +263,7 @@ verus takeoffer "*" '{
 1. **Always fund identities before selling** — Send 0.1 VRSC to the identity before calling `makeoffer`
 2. **Set appropriate expiry** — 1440 blocks ≈ 1 day, 10080 blocks ≈ 1 week
 3. **Close expired offers** — Run `closeoffers` regularly to reclaim locked funds
-4. **Use `returntx: true` to preview** — Add `true` as the third parameter to `makeoffer` to see the transaction without posting it
+4. **`returntx: true` is not a dry run on `makeoffer`** — With `true` as the third parameter, `makeoffer` returns `signstatus` and `hex` but still broadcasts the transaction that commits the offered funds. Only `takeoffer` with `returntx` true broadcasts nothing (it returns `fee` and `tx`)
 5. **Verify before taking** — Always inspect offer details with `getoffers` before committing funds
 
 ---

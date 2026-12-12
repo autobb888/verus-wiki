@@ -88,6 +88,8 @@ curl -s -u $RPC_USER:$RPC_PASS http://127.0.0.1:18843 \
 
 All contentmultimap values are hex-encoded:
 
+A value that is not hex is not stored: inside an array (`["Alice"]`) it is dropped silently and `updateidentity` still succeeds; as a lone string it fails with "Invalid JSON ID parameter".
+
 ```bash
 # String to hex
 echo -n '"My Agent Description"' | xxd -p | tr -d '\n'
