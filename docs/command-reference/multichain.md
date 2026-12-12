@@ -457,7 +457,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 | Error | Cause | Solution |
 |-------|-------|---------|
 | `Source currency cannot be converted to destination` | No conversion path exists | Use `getcurrencyconverters` to find valid pairs; use `via` for reserve↔reserve |
-| `Currency not found` | Invalid currency name | Check spelling with `getcurrency` |
+| `If source currency is specified, it must be valid.` | Invalid source currency name (error -8) | Check spelling with `getcurrency` |
 
 **Related Commands**
 - [sendcurrency](#sendcurrency) — execute the conversion
@@ -842,7 +842,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 - Only returns **fractional** currencies (baskets with reserves)
 - Simple tokens like `yourapp` won't appear (they have no reserves)
 - The advanced JSON form with `slippage` filters converters that can satisfy the trade within tolerance
-- The array-of-objects form of `fromcurrency` (`[{"currency":"name","targetprice":n}]`) is not verified against v1.3.0: the audit's attempt to run it did not return. Test it on a node you can afford to restart before relying on it; a plain currency name for `fromcurrency` was verified
+- The array-of-objects form of `fromcurrency` (`[{"currency":"name","targetprice":n}]`) works when `slippage` is given: `{"convertto":"USD","fromcurrency":[{"currency":"VRSCTEST"}],"amount":10,"slippage":0.01}` returned the VRSC-USD converter on v1.3.0. The earlier hang was the call without `slippage` (see the warning above), not the array form
 
 **Tested On**
 - VRSCTEST v1.3.0, block height about 1356324 (simple form with one and two currencies, advanced form with a single `fromcurrency`)
@@ -875,22 +875,41 @@ Array of objects, each containing `height`, `blocktime`, `currencystate`, and op
 **Basic Usage**
 ```bash
 ./verus -testnet getcurrencystate yourapp
-## Actual Output (tested on VRSCTEST)
+## Actual Output (tested on VRSCTEST, with a token as the example currency)
 [
   {
-    "height": 926963,
-    "blocktime": 1770448221,
+    "height": 1356696,
+    "blocktime": 1797033207,
     "currencystate": {
       "flags": 48,
       "version": 1,
       "currencyid": "i...",
-      "launchcurrencies": [],
+      "launchcurrencies": [
+        {
+          "currencyid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+          "weight": 0.00000000,
+          "reserves": 1.00000000,
+          "priceinreserve": 1.00000000
+        }
+      ],
       "initialsupply": 0.00000000,
-      "emitted": 10.00000000,
-      "supply": 210.00000000,
+      "emitted": 0.00000000,
+      "supply": 100000000.00000000,
+      "currencies": {
+        "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": {
+          "reservein": 0.00000000,
+          "primarycurrencyin": 0.00000000,
+          "reserveout": 0.00000000,
+          "lastconversionprice": 1.00000000,
+          "viaconversionprice": 0.00000000,
+          "fees": 0.00000000,
+          "conversionfees": 0.00000000,
+          "priorweights": 0.00000000
+        }
+      },
       "primarycurrencyfees": 0.00000000,
       "primarycurrencyconversionfees": 0.00000000,
-      "primarycurrencyout": 10.00000000,
+      "primarycurrencyout": 0.00000000,
       "preconvertedout": 0.00000000
     }
   }
@@ -906,13 +925,14 @@ Array of objects, each containing `height`, `blocktime`, `currencystate`, and op
 **Range with Step (for charting)**
 ```bash
 ./verus -testnet getcurrencystate "VRSC-USD" "926900,926963,10"
-## Returns state every 10 blocks from 926900 to 926963
+## Returns state every 10 blocks from 926900 to 926963 (heights 926900, 926910, ... 926960, then the end height 926963)
 ```
 
 **With Market Data**
 ```bash
 ./verus -testnet getcurrencystate "VRSC-USD" "" "VRSCTEST"
-## Returns conversion volume data denominated in VRSCTEST
+## Each entry gains a `conversiondata` object (volume denominated in VRSCTEST) only if conversions happened in that interval;
+## on the v1.3.0 audit run (DeFi disabled) the entries came back without it
 ```
 
 **RPC (curl)**
@@ -931,7 +951,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 **Common Errors**
 | Error | Cause | Solution |
 |-------|-------|---------|
-| `Currency not found` | Invalid name/ID | Verify currency exists with `getcurrency` |
+| `Invalid currency specified` | Invalid name/ID (error -8) | Verify currency exists with `getcurrency` |
 | Empty array `[]` | Height before currency existed | Use height >= currency's `startblock` |
 
 **Related Commands**
@@ -944,11 +964,11 @@ curl --user rpcuser:rpcpassword --data-binary \
 - The `flags` field indicates currency state: launched, prelaunch, refunding, etc.
 - Using a range with step is efficient for building historical charts
 - For `"m,n"` without a step, the daemon picks a power-of-ten step so that about 100 states at most are returned; a range with too many entries, or a market-data range longer than `-maximumimportrange`, is rejected (source: `src/rpc/pbaasrpc.cpp:13192`, `:13237`, `:13246`)
-- The examples in this section were not re-run in the v1.3.0 audit (the daemon stopped answering during the run); the arguments are checked against the help text and source
+- Re-run on VRSCTEST v1.3.0 with existing currencies in place of the placeholder `yourapp` (a token for the basic example, the `VRSC-USD` basket for the height, range and market-data examples)
 
 **Tested On**
-- VRSCTEST block height: 926963
-- Verus version: 1.2.14-2
+- VRSCTEST block height: 1356700
+- Verus version: 1.3.0
 
 ---
 
@@ -986,8 +1006,7 @@ Trust modes:
 **Get All Trust Ratings**
 ```bash
 ./verus -testnet getcurrencytrust '[]'
-## Returns an object with `setratings` (an empty object when no ratings are set) and `currencytrustmode`
-## (source only; not re-run in the v1.3.0 audit)
+## Returns {"setratings": {}, "currencytrustmode": 0} when no ratings are set
 ```
 
 **Query Specific Currency**
@@ -1010,7 +1029,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 **Common Errors**
 | Error | Cause | Solution |
 |-------|-------|---------|
-| Error -1 followed by the help text | No argument was given | Pass `'[]'` or an array of currency ids |
+| Error -1 followed by the help text | No argument was given (confirmed on v1.3.0) | Pass `'[]'` or an array of currency ids |
 | `setratings` is `{}` | No trust ratings configured | This is normal — default is trust mode 0 (no filtering) |
 
 **Related Commands**
@@ -1023,8 +1042,8 @@ curl --user rpcuser:rpcpassword --data-binary \
 - Useful for wallets that want to filter spam tokens
 
 **Tested On**
-- VRSCTEST block height: 926963
-- Verus version: 1.2.14-2
+- VRSCTEST block height: 1356700
+- Verus version: 1.3.0
 
 ---
 
@@ -1056,26 +1075,31 @@ Array of export objects containing height, txid, export info (source/destination
 **Get Exports for yourapp**
 ```bash
 ./verus -testnet getexports yourapp
-## Actual Output (tested on VRSCTEST, truncated)
+## Actual Output (tested on VRSCTEST, truncated; first export only)
 [
   {
-    "height": <block-height>,
-    "txid": "62b74cbb9d2ed4050c1d59d09f69bda23cc0ca8de67343b8c1e6b17c961cd657",
+    "height": 131,
+    "txid": "5a98c3f2d73243a8221a07690e07f5722a4e517b7600fbb2d4bcff4422a9711e",
     "txoutnum": 4,
     "exportinfo": {
       "version": 1,
       "flags": 65,
       "sourceheightstart": 0,
-      "sourceheightend": <block-height>,
+      "sourceheightend": 130,
       "sourcesystemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
       "destinationsystemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
       "destinationcurrencyid": "i...",
+      "numinputs": 0,
       "totalamounts": {
         "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 100.00000000
       },
       "totalfees": {
         "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 100.00000000
-      }
+      },
+      "hashtransfers": "0000000000000000000000000000000000000000000000000000000000000000",
+      "totalburned": {},
+      "rewardaddress": "",
+      "firstinput": -1
     },
     "transfers": []
   },
@@ -1086,7 +1110,7 @@ Array of export objects containing height, txid, export info (source/destination
 **Get Exports in Height Range**
 ```bash
 ./verus -testnet getexports VRSCTEST 926950 926963
-## Returns exports to VRSCTEST within that block range
+## Returns exports to VRSCTEST within that block range (an empty array `[]` when there are none, as in this range)
 ```
 
 **RPC (curl)**
@@ -1106,7 +1130,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 | Error | Cause | Solution |
 |-------|-------|---------|
 | Empty array `[]` | No exports in the specified range | Broaden height range or check currency name |
-| `Currency not found` | Invalid chain name | Verify with `getcurrency` |
+| `Invalid chain name or chain ID` | Invalid chain name (error -8) | Verify with `getcurrency` |
 
 **Related Commands**
 - [getimports](#getimports) — get incoming imports
@@ -1119,8 +1143,8 @@ curl --user rpcuser:rpcpassword --data-binary \
 - Exports are batched — multiple transfers may be aggregated into a single export
 
 **Tested On**
-- VRSCTEST block height: 926963
-- Verus version: 1.2.14-2
+- VRSCTEST block height: 1356700
+- Verus version: 1.3.0
 
 ---
 
@@ -1162,7 +1186,12 @@ Array of import objects containing import height, txid, import details (source s
       "sourcesystemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
       "sourceheight": 1,
       "importcurrencyid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
-      "numoutputs": 0
+      "valuein": {},
+      "tokensout": {},
+      "numoutputs": 0,
+      "hashtransfers": "0000000000000000000000000000000000000000000000000000000000000000",
+      "exporttxid": "0000000000000000000000000000000000000000000000000000000000000000",
+      "exporttxout": 4
     },
     "importnotarization": {
       "version": 2,
@@ -1170,8 +1199,17 @@ Array of import objects containing import height, txid, import details (source s
       "launchcleared": true,
       "launchconfirmed": true,
       "launchcomplete": true,
+      "samechain": true,
+      "proposer": {
+        "undefined": "",
+        "type": 0
+      },
+      "currencyid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+      "notarizationheight": 237,
+      "currencystate": { ... },
       ...
-    }
+    },
+    "transfers": []
   },
   ...
 ]
@@ -1180,6 +1218,7 @@ Array of import objects containing import height, txid, import details (source s
 **Get Recent Imports**
 ```bash
 ./verus -testnet getimports VRSCTEST 926900 926963
+## Prints nothing when no imports fall in the range (no `[]`)
 ```
 
 **RPC (curl)**
@@ -1198,8 +1237,9 @@ curl --user rpcuser:rpcpassword --data-binary \
 **Common Errors**
 | Error | Cause | Solution |
 |-------|-------|---------|
-| Empty response | No imports in range, or currency has no imports | Broaden height range |
-| `Currency not found` | Invalid chain name | Verify with `getcurrency` |
+| Empty response | No imports in range, or currency has no imports (the daemon prints nothing, not `[]`) | Broaden height range |
+| Error -1 followed by the usage text | No chain name was given | Pass the chain name, for example `VRSCTEST` |
+| `Invalid chain name or chain ID` | Invalid chain name (error -8) | Verify with `getcurrency` |
 
 **Related Commands**
 - [getexports](#getexports) — get outgoing exports
@@ -1209,11 +1249,11 @@ curl --user rpcuser:rpcpassword --data-binary \
 **Notes**
 - The first import for VRSCTEST (height 238) is the chain's genesis/definition import
 - Import notarizations contain launch state flags (`launchcleared`, `launchconfirmed`, `launchcomplete`)
-- Can return very large result sets without height filtering on long-running chains
+- Can return very large result sets without height filtering on long-running chains (`getimports VRSCTEST` with no range returned more than 600 imports, about 17 MB, on the v1.3.0 audit node)
 
 **Tested On**
-- VRSCTEST block height: 926963
-- Verus version: 1.2.14-2
+- VRSCTEST block height: 1356700
+- Verus version: 1.3.0
 
 ---
 
@@ -1243,6 +1283,7 @@ verus getinitialcurrencystate "name"
   "initialsupply": 0.0,
   "emitted": 0.0,
   "supply": 0.0,
+  "currencies": {},
   "primarycurrencyfees": 0.0,
   "primarycurrencyconversionfees": 0.0,
   "primarycurrencyout": 0.0,
@@ -1255,22 +1296,40 @@ verus getinitialcurrencystate "name"
 **Get Initial State for yourapp**
 ```bash
 ./verus -testnet getinitialcurrencystate yourapp
-## Actual Output (tested on VRSCTEST)
+## Actual Output (tested on VRSCTEST, with a token as the example currency)
 {
   "flags": 26,
   "version": 1,
   "currencyid": "i...",
-  "launchcurrencies": [],
+  "launchcurrencies": [
+    {
+      "currencyid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+      "weight": 0.00000000,
+      "reserves": 1.00000000,
+      "priceinreserve": 1.00000000
+    }
+  ],
   "initialsupply": 0.00000000,
-  "emitted": 0.00000000,
-  "supply": 0.00000000,
+  "emitted": 100000000.00000000,
+  "supply": 100000000.00000000,
+  "currencies": {
+    "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": {
+      "reservein": 0.00000000,
+      "primarycurrencyin": 0.00000000,
+      "reserveout": 0.00000000,
+      "lastconversionprice": 1.00000000,
+      "viaconversionprice": 0.00000000,
+      "fees": 100.00000000,
+      "conversionfees": 0.00000000,
+      "priorweights": 0.00000000
+    }
+  },
   "primarycurrencyfees": 0.00000000,
   "primarycurrencyconversionfees": 0.00000000,
-  "primarycurrencyout": 0.00000000,
+  "primarycurrencyout": 100000000.00000000,
   "preconvertedout": 0.00000000
 }
-## flags 26 = prelaunch state flags
-## supply 0 = no pre-conversions (tokens were pre-allocated, not pre-converted)
+## initialsupply and preconvertedout are 0 (nothing was pre-converted); supply and emitted hold the pre-allocated amount
 ```
 
 **RPC (curl)**
@@ -1288,7 +1347,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 **Common Errors**
 | Error | Cause | Solution |
 |-------|-------|---------|
-| `Currency not found` | Invalid name/ID | Verify with `getcurrency` |
+| `Invalid chain name or chain ID` | Invalid name/ID (error -8) | Verify with `getcurrency` |
 
 **Related Commands**
 - [getcurrencystate](#getcurrencystate) — current state (compare with initial)
@@ -1296,14 +1355,14 @@ curl --user rpcuser:rpcpassword --data-binary \
 - [getcurrency](#getcurrency) — currency definition
 
 **Notes**
-- For simple tokens without pre-conversion, all values will be 0 (supply comes from preallocations)
+- For simple tokens without pre-conversion, `initialsupply` and `preconvertedout` are 0; `supply`, `emitted` and `primarycurrencyout` hold the pre-allocated amount
 - For fractional currencies, `launchcurrencies` will show reserve contributions
 - The `flags` field encodes the launch state at the time of the snapshot
 - Compare with current `getcurrencystate` to see how the currency has evolved since launch
 
 **Tested On**
-- VRSCTEST block height: 926963
-- Verus version: 1.2.14-2
+- VRSCTEST block height: 1356700
+- Verus version: 1.3.0
 
 ---
 
@@ -1354,6 +1413,7 @@ error message: Invalid chain name or chain ID
 | Error | Cause |
 |-------|-------|
 | `Invalid chain name or chain ID` | The specified system does not exist or is not a valid import source |
+| `getlastimportfrom retrieves the last import from an external, not local system` | The system named is the local chain itself (for example `VRSCTEST` on testnet) |
 
 **Related Commands**
 
@@ -1369,7 +1429,7 @@ error message: Invalid chain name or chain ID
 
 **Tested On**
 
-- **VRSCTEST** v1.2.14-2, block height 926990
+- **VRSCTEST** v1.3.0, block height 1356700
 
 ---
 
@@ -1407,7 +1467,7 @@ verus getlaunchinfo "currencyid"
 }
 ```
 
-The help text lists `txid`, `voutnum` and `transactionproof` instead of the `notarization…` and `export…` fields above; the field names here are the ones the v1.3.0 source builds (`src/rpc/pbaasrpc.cpp:5225-5241`). `exporttransfers` is only present when the launch export contains transfers. Source only: not re-run in the v1.3.0 audit.
+The help text lists `txid`, `voutnum` and `transactionproof` instead of the `notarization…` and `export…` fields above; the field names here are the ones the v1.3.0 source builds (`src/rpc/pbaasrpc.cpp:5225-5241`). `exporttransfers` is only present when the launch export contains transfers. The success result could not be produced on the v1.3.0 audit testnet: every currency tried (a token, the `VRSC-USD` basket, other baskets, `Bridge.vETH`) answered `No valid export found`, and `VRSCTEST` and `vETH` answered `Valid notarization not found`. The field list above is therefore from source only.
 
 **Examples**
 
@@ -1422,7 +1482,9 @@ The help text lists `txid`, `voutnum` and `transactionproof` instead of the `not
 **Get Launch Info for a PBaaS Chain or Fractional Currency**
 ```bash
 ./verus -testnet getlaunchinfo VRSC-USD
-## Would return the full launch notarization for the VRSC-USD fractional basket
+## Actual Output (tested on VRSCTEST):
+## Error: "No valid export found"
+## The VRSC-USD basket gave the same error on the v1.3.0 audit node, so this form is not a guaranteed way to read a basket's launch
 ```
 
 **RPC (curl)**
@@ -1451,12 +1513,12 @@ curl --user rpcuser:rpcpassword --data-binary \
 
 **Notes**
 - Simple tokens (like `yourapp`) that launch without pre-conversions may return "No valid export found"
-- This command is primarily useful for PBaaS chains and fractional currencies with launch phases
+- It is meant for PBaaS chains and fractional currencies with launch phases, but on the v1.3.0 audit testnet it returned an error for every currency tried, baskets included
 - The `transactionproof` can be used for cross-chain verification of the launch
 
 **Tested On**
-- VRSCTEST block height: 926963
-- Verus version: 1.2.14-2
+- VRSCTEST block height: 1356700
+- Verus version: 1.3.0
 
 ---
 
@@ -1508,6 +1570,7 @@ verus -testnet getnotarizationdata "VRSCTEST"
     {
       "index": 0,
       "txid": "0000000000000000000000000000000000000000000000000000000000000000",
+      "blockhash": "0000000000000000000000000000000000000000000000000000000000000000",
       "vout": -1,
       "notarization": {
         "version": 2,
@@ -1517,31 +1580,42 @@ verus -testnet getnotarizationdata "VRSCTEST"
           "type": 4
         },
         "currencyid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
-        "notarizationheight": 926990,
+        "notarizationheight": 1356699,
         "currencystate": {
           "flags": 16,
           "version": 1,
           "currencyid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+          "launchcurrencies": [],
           "initialsupply": 0.00000000,
           "emitted": 0.00000000,
-          "supply": 0.00000000
+          "supply": 0.00000000,
+          "primarycurrencyfees": 0.00000000,
+          "primarycurrencyconversionfees": 0.00000000,
+          "primarycurrencyout": 0.00000000,
+          "preconvertedout": 0.00000000
         },
+        "prevnotarizationtxid": "0000000000000000000000000000000000000000000000000000000000000000",
+        "prevnotarizationout": 4294967295,
+        "prevheight": 0,
+        "hashprevcrossnotarization": "0000000000000000000000000000000000000000000000000000000000000000",
+        "currencystates": [],
         "proofroots": [
           {
             "version": 1,
             "type": 1,
             "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
-            "height": 926990,
-            "stateroot": "b55b3de4f19296085120a0b167f04bd1e2483bc65208ac0545b872fd449521e2",
-            "blockhash": "000000018e6991fb0d5b595b7b7b8e4cb7f04a0b8b6704ecd0f063221d534bb1",
-            "power": "000000000000007cdf67b5b86988e351000000000000000000070a048434c248"
+            "height": 1356699,
+            "stateroot": "b75a055a166ce9420293c230a60f5e78abb2a4392bd9d5b5b1e824656983e760",
+            "blockhash": "e3bf7618353d9a0861f83cbbbe2013ccd8945cd2e4c5baaf93c2048b396a6254",
+            "power": "00000000000000ae60ca18c161f03d640000000000000000000be566ac788632"
           }
-        ]
+        ],
+        "nodes": []
       }
     }
   ],
   "forks": [[0]],
-  "lastconfirmedheight": 926990,
+  "lastconfirmedheight": 1356699,
   "lastconfirmed": 0,
   "bestchain": 0
 }
@@ -1567,7 +1641,7 @@ verus -testnet getnotarizationdata "VRSCTEST"
 
 **Tested On**
 
-- **VRSCTEST** v1.2.14-2, block height 926990
+- **VRSCTEST** v1.3.0, block height 1356700
 
 ---
 
@@ -1616,7 +1690,7 @@ Takes an array of challenge request objects. Two types are supported:
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `evidence` | array | Array of CNotaryEvidence objects containing proofs for requested challenges |
+| (array) | array | One object per challenge request, in request order: the proof for that request, or `{"error": "..."}` if it could not be built. The help text shows `{"evidence": [...]}` instead, but the v1.3.0 source returns a plain array (`src/rpc/pbaasrpc.cpp:6052-6057`) |
 
 **Examples**
 
@@ -1624,11 +1698,22 @@ Takes an array of challenge request objects. Two types are supported:
 verus -testnet getnotarizationproofs '[{"type":"iCwxpRL6h3YeCRtGjgQSsqoKdZCuM4Dxaf","evidence":{},"proveheight":100,"atheight":200}]'
 ```
 
+**Result (the empty `evidence` object in this example is not valid, so the request is answered with an error entry):**
+
+```json
+[
+  {
+    "error": "Challenge request must include valid JSON CNotaryEvidence object to start from"
+  }
+]
+```
+
 **Common Errors**
 
 | Error | Cause |
 |-------|-------|
 | Parse error | Invalid JSON challenge request format |
+| `Challenge request must include valid JSON CNotaryEvidence object to start from` | Returned as an `error` entry in the result array when `evidence` is missing or not a valid CNotaryEvidence object |
 | Cannot have both `confirmnotarization` and `confirmroot` | Mutually exclusive fields |
 
 **Related Commands**
@@ -1645,7 +1730,7 @@ verus -testnet getnotarizationproofs '[{"type":"iCwxpRL6h3YeCRtGjgQSsqoKdZCuM4Dx
 
 **Tested On**
 
-- **VRSCTEST** v1.2.14-2, block height 926990
+- **VRSCTEST** v1.3.0, block height 1356700
 - ⚠️ Not directly tested — requires active cross-chain notarization disputes
 
 ---
@@ -1667,7 +1752,7 @@ verus getpendingtransfers "chainname"
 | chainname | string | ✅ | Name or i-address of the chain. The help text says omitting it returns the current chain, but the v1.3.0 source requires exactly one argument (`src/rpc/pbaasrpc.cpp:3265`) |
 
 **Result**
-Array of pending transfer objects, or empty if no transfers are pending.
+Array of pending transfer objects. When no transfers are pending the daemon prints nothing (no `[]`).
 
 **Examples**
 
@@ -1699,7 +1784,8 @@ curl --user rpcuser:rpcpassword --data-binary \
 **Common Errors**
 | Error | Cause | Solution |
 |-------|-------|---------|
-| `Currency not found` | Invalid chain name | Verify with `getcurrency` |
+| `Invalid chain name or chain ID` | Invalid chain name (error -8) | Verify with `getcurrency` |
+| Error -1 followed by the usage text | No chain name was given (confirmed on v1.3.0) | Pass the chain name, for example `VRSCTEST` |
 
 **Related Commands**
 - [getexports](#getexports) — see completed exports
@@ -1712,8 +1798,8 @@ curl --user rpcuser:rpcpassword --data-binary \
 - Transfers appear here briefly between `sendcurrency` and the next block that processes them
 
 **Tested On**
-- VRSCTEST block height: 926963
-- Verus version: 1.2.14-2
+- VRSCTEST block height: 1356700
+- Verus version: 1.3.0
 
 ---
 
@@ -1750,10 +1836,10 @@ verus getreservedeposits "currencyname" (returnutxos)
 ./verus -testnet getreservedeposits VRSC-USD
 ## Actual Output (tested on VRSCTEST)
 {
-  "iFawzbS99RqGs7J2TNxME1TmmayBGuRkA2": 1075715.34495600,
-  "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 189101.88975281
+  "iFawzbS99RqGs7J2TNxME1TmmayBGuRkA2": 1104793.12760921,
+  "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 185029.57653116
 }
-## Shows ~1.07M USD and ~189K VRSCTEST backing the VRSC-USD basket
+## Shows ~1.10M USD and ~185K VRSCTEST backing the VRSC-USD basket
 ```
 
 **Get Deposits for VRSCTEST (no reserves)**
@@ -1767,7 +1853,27 @@ verus getreservedeposits "currencyname" (returnutxos)
 **With UTXO Details**
 ```bash
 ./verus -testnet getreservedeposits VRSC-USD true
-## Returns individual UTXOs that hold the reserve deposits
+## Returns individual UTXOs that hold the reserve deposits, plus the same totals as above
+{
+  "utxos": [
+    {
+      "txid": "ce862161df337759b2566e2061db91ec00610d653a7b6c96d78c39980b416907",
+      "voutnum": 5,
+      "values": {
+        "iFawzbS99RqGs7J2TNxME1TmmayBGuRkA2": 1104793.12760921
+      }
+    },
+    {
+      "txid": "7b8c622bc9978db6c747b0463c3929e0c3fafd5f684ccd68dd5a2f29746f8a81",
+      "voutnum": 4,
+      "values": {
+        "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 185029.57653116
+      }
+    }
+  ],
+  "iFawzbS99RqGs7J2TNxME1TmmayBGuRkA2": 1104793.12760921,
+  "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 185029.57653116
+}
 ```
 
 **RPC (curl)**
@@ -1787,7 +1893,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 | Error | Cause | Solution |
 |-------|-------|---------|
 | Empty `{}` | Currency has no reserves (native chain or simple token) | Only fractional currencies have reserve deposits |
-| `Currency not found` | Invalid name/ID | Verify with `getcurrency` |
+| `Invalid currency or currency not found <name>` | Invalid name/ID (error -8) | Verify with `getcurrency` |
 
 **Related Commands**
 - [getcurrencystate](#getcurrencystate) — includes reserve amounts in currency state
@@ -1801,8 +1907,8 @@ curl --user rpcuser:rpcpassword --data-binary \
 - The i-addresses in the result map to the reserve currency IDs (use `getcurrency` to resolve names)
 
 **Tested On**
-- VRSCTEST block height: 926963
-- Verus version: 1.2.14-2
+- VRSCTEST block height: 1356700
+- Verus version: 1.3.0
 
 ---
 
@@ -1822,7 +1928,7 @@ getsaplingtree "n"
 
 | # | Name | Type | Required | Description |
 |---|------|------|----------|-------------|
-| 1 | `n` | string/int | No | Height or inclusive range. Formats: `"n"`, `"m,n"` (range), `"m,n,o"` (range with step). If omitted, returns latest state. |
+| 1 | `n` | string/int | No | Documented as a height or inclusive range: `"n"`, `"m,n"` (range), `"m,n,o"` (range with step). **In v1.3.0 the value is ignored and the latest state is always returned** (see Notes). If omitted, returns latest state. |
 
 **Result**
 
@@ -1833,7 +1939,7 @@ Array of objects:
 | `network` | string | Currency ID of the network |
 | `height` | int | Block height |
 | `hash` | string | Block hash at this height |
-| `time` | int | Block timestamp |
+| `time` | int | Timestamp of the chain tip (the source writes the tip's time into every entry, `src/rpc/pbaasrpc.cpp:13505`) |
 | `tree` | string | Hex-encoded Sapling commitment tree state |
 
 **Examples**
@@ -1841,19 +1947,19 @@ Array of objects:
 **Get Sapling tree at specific height**
 
 ```bash
-verus -testnet getsaplingtree "926990"
+verus -testnet getsaplingtree "1356000"
 ```
 
-**Result:**
+**Result** (this is the state at the chain tip, not at height 1356000: see Notes):
 
 ```json
 [
   {
     "network": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
-    "height": 926990,
-    "hash": "000000018e6991fb0d5b595b7b7b8e4cb7f04a0b8b6704ecd0f063221d534bb1",
-    "time": 1770449419,
-    "tree": "0125e011918cd61ca18258b0bb583c7819db8b1baa9526dac97f0150224165d71b000901c9708ac265b695f0fb23c0fbf45d67231c7997e1c4f196b9f57e6ddad704b30a01a3b3a2f9f7e5138d69dbd99622ebb113f456d918e939d373abde9143a8c73f3501affbd0b08eab4485c9ff5700471153e8ca3dd729f2a2e764ee2f9df7a69cdf4f0000019423f71049e07cc2f720456034a962ff85b85c82e6251beb3aa4583daace38020001b891214ff69d3a6004d52ecbcb145a968d375d79834061d3586baaaf76faaf4a01d8b8e6065b6356e94a872598f8c7fed4cbf0dba06c0ee5943836b827a63f0139"
+    "height": 1356700,
+    "hash": "daa058c8181f21cc3b1e277b20a4ff5e16f95f605559615b00f0c628b3aca417",
+    "time": 1797033287,
+    "tree": "01d6589c2464143ceca111a46a6a2cc8840b913dd7bca63d8f0bf5ce4408d19e200100cc0b6c62a895a2207dc33fcf69231dd5ae55acf7803a2339be3952ac76ef3e0b000001257f4faa31bb2f7b707d2c2eb91cefa2a1425ce45dbe0144a02f675f850fe51b00000000011a5983c521f07d286b0dc3ce8190aa6cb9a1565b398790c8be61379bc822901300014822606ea8e22098b23fae0a8a558e61b2113dd932fabb5ddac2cdbf347850200196716b02beb946a204fddd6fce5aae4c8a3f8359d4c9dd7a675fd30784c61902"
   }
 ]
 ```
@@ -1861,7 +1967,8 @@ verus -testnet getsaplingtree "926990"
 **Get Sapling tree for a range with step**
 
 ```bash
-verus -testnet getsaplingtree "926980,926990,5"
+verus -testnet getsaplingtree "1355990,1356000,5"
+## Returns the same single tip entry as above, not three entries
 ```
 
 **Common Errors**
@@ -1879,11 +1986,11 @@ verus -testnet getsaplingtree "926980,926990,5"
 
 - Essential for light wallet (SPV) synchronization of Sapling shielded transactions.
 - The `tree` field contains the serialized Sapling note commitment tree, which light wallets need to validate and construct shielded transactions.
-- Range queries with step are useful for building periodic checkpoints.
+- **The height and range argument has no effect in v1.3.0.** A numeric string such as `"1356000"` or `"1355990,1356000,5"` parses to a number other than -1, and the source only splits the argument into a range when it parses to -1 (`src/rpc/pbaasrpc.cpp:13445-13446`), so the range stays at the chain tip. Both calls above returned only the latest entry.
 
 **Tested On**
 
-- **VRSCTEST** v1.2.14-2, block height 926990
+- **VRSCTEST** v1.3.0, block height 1356700
 
 ---
 
@@ -1914,7 +2021,7 @@ verus listcurrencies ({"query"}) (startblock) (endblock)
 | converter | array | Only return fractional converters of listed currencies, e.g. `["VRSCTEST"]` |
 
 **Result**
-Array of currency objects, each containing `currencydefinition`, `bestheight`, `besttxid`, and `bestcurrencystate`.
+Array of currency objects, each containing `currencydefinition`, `bestheight`, `besttxid`, `besttxout` and `bestcurrencystate`.
 
 **Examples**
 
@@ -1933,7 +2040,9 @@ Array of currency objects, each containing `currencydefinition`, `bestheight`, `
     "initialsupply": 2000000.00000000,
     ...
   },
-  "bestheight": 924671,
+  "bestheight": 1168571,
+  "besttxid": "7b8c622bc9978db6c747b0463c3929e0c3fafd5f684ccd68dd5a2f29746f8a81",
+  "besttxout": 4,
   "bestcurrencystate": { ... }
 }
 ```
@@ -1984,8 +2093,8 @@ curl --user rpcuser:rpcpassword --data-binary \
 - `systemtype: "local"` returns currencies running on this chain; `"imported"` returns those from other systems
 
 **Tested On**
-- VRSCTEST block height: 926963
-- Verus version: 1.2.14-2
+- VRSCTEST block height: 1356700
+- Verus version: 1.3.0
 
 ---
 

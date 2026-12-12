@@ -243,6 +243,8 @@ listopenoffers (unexpired) (expired)
 
 Returns all open offers belonging to this wallet, both unexpired and expired (based on filters).
 
+Each entry is an object with `expires` (block height), `txid`, `offer` and `for`. `offer` and `for` each describe one side of the swap: `type`, `spendableoutput`, `reqSigs`, `addresses`, `nativeout`, plus `commitmenthash` (a currency offer) or `identityprimary` (an identity) holding the details. Checked on VRSCTEST v1.3.0.
+
 **Examples**
 
 **List all wallet offers**
