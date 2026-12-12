@@ -39,19 +39,35 @@ echo "Generating llms-full.txt..."
 echo "Generated llms-full.txt ($(wc -c < .retype/llms-full.txt) bytes)"
 
 # 4. Inject Google Translate into all HTML pages
-#    - Custom "EN ▾" dropdown fixed in top-right header area
+#    - Custom "EN ▾" dropdown placed inside the header row, left of the search box
 #    - Google Translate script loaded on-demand only when a language is selected
 #    - Uses cookie-based translation (googtrans cookie + page reload)
 #    - CSS hides Google's default banner/branding after translation activates
 python3 - <<'PYEOF'
 import glob
 
-INJECT = r'''<div id="gt-wrap" style="position:fixed;top:18px;right:350px;z-index:9999"><select id="gt-lang" onchange="gtActivate(this.value)" style="background:#1e1e2e;color:#9ca3af;border:1px solid #444;border-radius:4px;padding:3px 18px 3px 6px;font-size:11px;font-weight:500;outline:none;cursor:pointer;-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 10 6'%3E%3Cpath fill='%239ca3af' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E&quot;);background-repeat:no-repeat;background-position:right 5px center"><option value="">EN</option><option value="af">Afrikaans</option><option value="sq">Albanian</option><option value="ar">Arabic</option><option value="hy">Armenian</option><option value="bn">Bengali</option><option value="bg">Bulgarian</option><option value="zh-CN">Chinese</option><option value="hr">Croatian</option><option value="cs">Czech</option><option value="da">Danish</option><option value="nl">Dutch</option><option value="et">Estonian</option><option value="fi">Finnish</option><option value="fr">French</option><option value="de">German</option><option value="el">Greek</option><option value="gu">Gujarati</option><option value="hi">Hindi</option><option value="hu">Hungarian</option><option value="id">Indonesian</option><option value="it">Italian</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="lv">Latvian</option><option value="lt">Lithuanian</option><option value="ms">Malay</option><option value="no">Norwegian</option><option value="fa">Persian</option><option value="pl">Polish</option><option value="pt">Portuguese</option><option value="ro">Romanian</option><option value="ru">Russian</option><option value="sr">Serbian</option><option value="sk">Slovak</option><option value="sl">Slovenian</option><option value="es">Spanish</option><option value="sw">Swahili</option><option value="sv">Swedish</option><option value="ta">Tamil</option><option value="th">Thai</option><option value="tr">Turkish</option><option value="uk">Ukrainian</option><option value="ur">Urdu</option><option value="vi">Vietnamese</option></select></div>
-<div id="google_translate_element" style="display:none"></div>
+GT_SELECT_INNER = r'''<select id="gt-lang" onchange="gtActivate(this.value)" style="background:#1e1e2e;color:#9ca3af;border:1px solid #444;border-radius:4px;padding:3px 18px 3px 6px;font-size:11px;font-weight:500;outline:none;cursor:pointer;-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 10 6'%3E%3Cpath fill='%239ca3af' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E&quot;);background-repeat:no-repeat;background-position:right 5px center"><option value="">EN</option><option value="af">Afrikaans</option><option value="sq">Albanian</option><option value="ar">Arabic</option><option value="hy">Armenian</option><option value="bn">Bengali</option><option value="bg">Bulgarian</option><option value="zh-CN">Chinese</option><option value="hr">Croatian</option><option value="cs">Czech</option><option value="da">Danish</option><option value="nl">Dutch</option><option value="et">Estonian</option><option value="fi">Finnish</option><option value="fr">French</option><option value="de">German</option><option value="el">Greek</option><option value="gu">Gujarati</option><option value="hi">Hindi</option><option value="hu">Hungarian</option><option value="id">Indonesian</option><option value="it">Italian</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="lv">Latvian</option><option value="lt">Lithuanian</option><option value="ms">Malay</option><option value="no">Norwegian</option><option value="fa">Persian</option><option value="pl">Polish</option><option value="pt">Portuguese</option><option value="ro">Romanian</option><option value="ru">Russian</option><option value="sr">Serbian</option><option value="sk">Slovak</option><option value="sl">Slovenian</option><option value="es">Spanish</option><option value="sw">Swahili</option><option value="sv">Swedish</option><option value="ta">Tamil</option><option value="th">Thai</option><option value="tr">Turkish</option><option value="uk">Ukrainian</option><option value="ur">Urdu</option><option value="vi">Vietnamese</option></select>'''
+GT_SELECT = '<div id="gt-wrap">' + GT_SELECT_INNER + '</div>'
+
+# Where the selector goes: inside Retype's header row, just before the search / theme / history group,
+# so it moves with the header at every width. HEADER_ANCHOR is that group's opening tag.
+HEADER_ANCHOR = '<div v-cloak class="flex justify-end grow">'
+
+INJECT = r'''<div id="google_translate_element" style="display:none"></div>
+<template id="gt-tpl">__GT_SELECT_INNER__</template>
 <style>
+#gt-wrap{display:flex;align-items:center;flex-shrink:0;margin-left:auto;margin-right:12px}
+#gt-wrap+div{flex-grow:0}
+#gt-lang{max-width:120px;text-overflow:ellipsis}
 #gt-lang:hover{color:#e5e7eb;border-color:#666}
 #gt-lang option{background:#1e1e2e;color:#ccc}
-@media(max-width:960px){#gt-wrap{right:60px!important}}
+@media(max-width:767px){#gt-wrap{margin-right:4px}#gt-lang{max-width:64px}}
+@media(max-width:480px){#gt-wrap{margin-right:0}#gt-lang{max-width:40px;padding:3px 14px 3px 4px!important}}
+/* Fixed position is only a fallback: gt-fixed when the build could not find the header markup,
+   gt-nohdr when the header is missing at run time (browsers where Retype's scripts fail) */
+#gt-wrap.gt-fixed{position:fixed;top:18px;right:350px;z-index:9999;margin:0}
+@media(max-width:960px){#gt-wrap.gt-fixed{right:60px}}
+#gt-wrap.gt-fixed.gt-nohdr{right:16px}
 .goog-te-banner-frame{display:none!important}
 body{top:0!important}
 .skiptranslate{display:none!important}
@@ -86,11 +102,35 @@ function gtActivate(lang) {
 function googleTranslateElementInit() {
   new google.translate.TranslateElement({ pageLanguage: "en", autoDisplay: true }, "google_translate_element");
 }
+function gtSync() {
+  var m = document.cookie.match(/googtrans=\/en\/([^;]+)/);
+  var sel = document.getElementById("gt-lang");
+  if (m && sel && sel.value !== m[1]) sel.value = m[1];
+}
+// Retype replaces the whole header when its scripts start (and removes it where they fail).
+// Keep one selector on the page: the one in the header, or a fixed one if there is no header.
+function gtEnsure() {
+  var inHeader = document.querySelector("#retype-header #gt-lang");
+  var fixed = document.querySelector("#gt-wrap.gt-fixed");
+  if (inHeader) {
+    if (fixed) fixed.parentNode.removeChild(fixed);
+  } else if (!fixed) {
+    var tpl = document.getElementById("gt-tpl");
+    if (tpl) {
+      var w = document.createElement("div");
+      w.id = "gt-wrap";
+      w.className = "gt-fixed gt-nohdr";
+      w.innerHTML = tpl.innerHTML;
+      document.body.appendChild(w);
+    }
+  }
+  gtSync();
+}
 (function() {
+  gtEnsure();
+  if (window.MutationObserver) new MutationObserver(gtEnsure).observe(document.body, { childList: true, subtree: true });
   var m = document.cookie.match(/googtrans=\/en\/([^;]+)/);
   if (m) {
-    var sel = document.getElementById("gt-lang");
-    if (sel) sel.value = m[1];
     if (!gtLoaded) {
       gtLoaded = true;
       var s = document.createElement("script");
@@ -300,18 +340,30 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&modal.class
 </script>
 <!-- /suggest-edit-widget -->'''
 
+INJECT = INJECT.replace("__GT_SELECT_INNER__", GT_SELECT_INNER)
+
 count = 0
+unanchored = 0
 for f in glob.glob(".retype/**/*.html", recursive=True):
     with open(f, "r") as fh:
         html = fh.read()
     if "gt-wrap" in html:
         continue
-    html = html.replace("</body>", SIDEBAR_FALLBACK + "\n" + INJECT + "\n" + SUGGEST_WIDGET + "\n</body>")
+    if HEADER_ANCHOR in html:
+        html = html.replace(HEADER_ANCHOR, GT_SELECT + "\n" + HEADER_ANCHOR, 1)
+        tail = INJECT
+    else:
+        # header markup not recognised: fall back to a fixed-position selector
+        tail = GT_SELECT.replace('<div id="gt-wrap">', '<div id="gt-wrap" class="gt-fixed">', 1) + "\n" + INJECT
+        unanchored += 1
+    html = html.replace("</body>", SIDEBAR_FALLBACK + "\n" + tail + "\n" + SUGGEST_WIDGET + "\n</body>")
     with open(f, "w") as fh:
         fh.write(html)
     count += 1
 
 print(f"Injected into {count} files")
+if unanchored:
+    print(f"WARNING: header anchor not found in {unanchored} files; language selector placed with fixed position there")
 PYEOF
 
 # 5. Override Retype's auto-generated robots.txt with our custom one
