@@ -40,7 +40,7 @@ Only R-addresses can be primary addresses. A VerusID (`alice@` or its i-address)
 Register the identity with multiple primary addresses and set `minimumsignatures` to 2:
 
 ```bash
-./verus registernamecommitment "TeamWallet" "RControllerAddress"
+./verus registernamecommitment "TeamWallet" "RControllerAddress" "" "" "RFundingAddress"
 
 # Wait for confirmation, then:
 ./verus registeridentity '{
@@ -64,8 +64,10 @@ Register the identity with multiple primary addresses and set `minimumsignatures
     "revocationauthority": "TeamWallet@",
     "recoveryauthority": "RecoveryID@"
   }
-}'
+}' false 0 "RFundingAddress"
 ```
+
+The last argument of both commands is `sourceoffunds`. If you leave it out, the daemon may pay the fee from any address or identity in the wallet. The two `""` skip the optional referral and parent; `false 0` means broadcast, with the default registration fee. The control address of the commitment does not have to be one of the signer addresses.
 
 Key fields:
 - `primaryaddresses` — All 3 signer addresses
@@ -89,16 +91,18 @@ When spending from a multisig VerusID, the transaction needs signatures from the
 ./verus sendcurrency "TeamWallet@" '[{"address":"RecipientAddress","amount":25}]'
 ```
 
-If Signer 1's wallet holds only one of the required keys, the daemon will produce a **partially signed transaction**. The process depends on how many keys are in the local wallet:
+What happens next depends on how many of the keys are in the local wallet:
 
-- **If 2+ required keys are in the same wallet**: The transaction completes automatically
-- **If keys are on separate machines**: Use `signrawtransaction` to collect signatures
+- **If enough of the required keys are in the same wallet**: The transaction is signed and sent in one step, like any other `sendcurrency` (checked on testnet with a 2-of-3 identity)
+- **If keys are on separate machines**: Build a raw transaction and collect signatures with `signrawtransaction`, as below
 
 ### Multi-Machine Signing
 
 ```bash
-# Signer 1: Create raw transaction
-./verus createrawtransaction '[...]' '{...}'
+# Signer 1: Create raw transaction (inputs are unspent outputs of the identity,
+# from getaddressutxos; outputs are address: amount, with the change sent back
+# to the identity's i-address and the difference left as the fee)
+./verus createrawtransaction '[{"txid":"utxo-txid","vout":1}]' '{"RecipientAddress":25,"iTeamWalletAddress":74.9999}'
 
 # Signer 1: Sign (partial)
 ./verus signrawtransaction "raw-tx-hex"
@@ -111,6 +115,8 @@ If Signer 1's wallet holds only one of the required keys, the daemon will produc
 # Either signer: Broadcast
 ./verus sendrawtransaction "fully-signed-hex"
 ```
+
+`signrawtransaction` returns `hex` and `complete`. In a wallet that holds enough of the keys it returns `complete: true` after one call. The two-machine sequence above (`complete: false` after the first signer) follows the standard `signrawtransaction` behaviour and has not been run across separate wallets for this guide.
 
 ## Changing Multisig Configuration
 
@@ -125,8 +131,10 @@ You can update the signers or threshold by updating the identity:
     "R3cccc..."
   ],
   "minimumsignatures": 2
-}'
+}' false false 0 "RFundingAddress"
 ```
+
+Authorities you leave out are kept; any `contentmultimap` on the identity is replaced (emptied, if you pass none).
 
 > ⚠️ If `TeamWallet` is a **subID** (e.g., `TeamWallet.MyPlatform@`), you **must** include the `"parent"` field in the update. See [Manage SubIDs](manage-subids.md).
 
