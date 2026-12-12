@@ -81,7 +81,7 @@ Check your balance:
 or some number. You need ~100 VRSCTEST for a root VerusID (same cost as mainnet). Get free VRSCTEST from the Discord faucet.
 
 **How to get testnet coins:**
-- Ask in the Verus Discord `#testnet` channel
+- Ask in the Verus Discord `#testnet` channel (community-reported, as of December 2026)
 - Mine briefly: `./verus -testnet setgenerate true 1` (then stop with `setgenerate false` after getting some coins)
 
 ## Step 4: Pick a Name
@@ -310,14 +310,16 @@ Now anyone can send coins to your ID instead of a long address:
 ./verus -testnet sendcurrency "*" '[{"address":"alice@","amount":1}]'
 ```
 
-Check balance:
+Check the identity's balance (the coins sent to `alice@`):
 ```bash
-./verus -testnet getbalance
+./verus -testnet getcurrencybalance "alice@"
 ```
+
+The result lists each currency the identity holds, as `{"VRSCTEST": <amount>}`.
 
 ## Using a Referral (Save on Mainnet)
 
-On mainnet, a root VerusID costs ~100 VRSC (80 VRSC with a referral: 20 of it goes to your referrer, and up to two more referrers further back in the chain also receive 20 each). Other options: free IDs from the Valu community program, cheap IDs on PBaaS chains (pennies), or subIDs under an existing namespace (fractions of a cent). Example with referral:
+On mainnet, a root VerusID costs ~100 VRSC (80 VRSC with a referral: 20 of it goes to your referrer, and up to two more referrers further back in the chain also receive 20 each). Other options (community-reported, as of December 2026): free IDs from the Valu community program, cheap IDs on PBaaS chains (pennies), or subIDs under an existing namespace (fractions of a cent). Example with referral:
 
 ```bash
 ./verus registernamecommitment "alice" "YOUR_ADDRESS" "existingfriend@"

@@ -172,7 +172,7 @@ Common port mismatches:
 ./verus getunconfirmedbalance
 ```
 
-A root VerusID on mainnet costs ~100 VRSC (or 80 VRSC with a referral). Cheaper alternatives exist: free IDs from the Valu community program, cheap IDs on PBaaS chains (pennies), or subIDs under an existing namespace (fractions of a cent). Transaction fees are ~0.0001 VRSC. Make sure you have enough for both the operation and the fee.
+A root VerusID on mainnet costs ~100 VRSC (or 80 VRSC with a referral). Cheaper alternatives exist (community-reported, as of December 2026): free IDs from the Valu community program, cheap IDs on PBaaS chains (pennies), or subIDs under an existing namespace (fractions of a cent). Transaction fees are ~0.0001 VRSC. Make sure you have enough for both the operation and the fee.
 
 **Which funds are used:** `registernamecommitment`, `registeridentity`, `updateidentity`, `revokeidentity`, `recoveridentity` and `setidentitytimelock` take an optional last argument, `sourceoffunds`. If you leave it out, the daemon may pay from any address or identity in the wallet. To pay from one address only, pass it, for example `registernamecommitment "name" "R_ADDR" "" "" "R_ADDR"` (the two `""` skip the optional referral and parent).
 
@@ -218,7 +218,7 @@ A root VerusID on mainnet costs ~100 VRSC (or 80 VRSC with a referral). Cheaper 
 ./verus getidentity "desiredname@"
 
 # If it exists, choose a different name
-# Names are first-come-first-served and permanent
+# A name that is already registered cannot be registered again
 ```
 
 ---

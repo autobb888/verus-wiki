@@ -14,7 +14,7 @@ Think of it as **a domain name + a bank account + a passport**, all in one:
 - **Bank account:** Can hold and send funds
 - **Passport:** Cryptographically proves who you are
 
-The critical difference from traditional accounts: **no company controls it**. Once registered, your VerusID exists on the blockchain. No one can ban, freeze, or delete it — not even the Verus developers.
+The critical difference from traditional accounts: **no company controls it**. Once registered, your VerusID exists on the blockchain. Nobody except the identity's own revocation authority can freeze or revoke it — not even the Verus developers.
 
 ```
 Traditional Account:
@@ -202,12 +202,14 @@ This two-step process ensures no one can see your desired name and race to regis
 | Network | Top-level ID Cost | Notes |
 |---------|-------------------|-------|
 | Mainnet root ID (VRSC) | 100 VRSC | 80 VRSC with referral (referrer gets 20 VRSC) |
-| Testnet (VRSCTEST) | 100 VRSCTEST | Free testnet coins available from faucet |
+| Testnet (VRSCTEST) | 100 VRSCTEST | Free testnet coins from a community faucet |
 | PBaaS / basket chains | Varies | Some chains charge pennies for IDs |
 | SubIDs | Set by namespace owner | Can be fractions of a cent |
 | Valu community program | Free | Free root IDs on mainnet via the Verus Discord `#valu` channel (`/getid` command) |
 
-For SubIDs, the cost is set by the parent currency's `idregistrationfees` parameter. Verus uses 8 decimal places (satoshi values), so fees can potentially go very low. The 0.0001 VRSC standard transaction fee always applies on top.
+For SubIDs, the cost is set by the parent currency's `idregistrationfees` parameter. Verus uses 8 decimal places (satoshi values), so fees can potentially go very low. The 0.0001 VRSC standard transaction fee applies on top.
+
+The faucet, PBaaS pricing, SubID pricing and Valu programme figures in this table are community-reported as of December 2026; they are not checked against the daemon.
 
 ### Referral System
 
@@ -215,7 +217,7 @@ When registering a root identity, you can specify a **referral identity**. This 
 
 **How it works:**
 
-The registration fee (e.g., 100 VRSC) is divided into **(levels + 2) equal parts**, where "levels" is the `idreferrallevels` setting on the currency (min 0, max 5, **default 3**):
+The registration fee (e.g., 100 VRSC) is divided into **(levels + 2) equal parts**, where "levels" is the `idreferrallevels` setting on the currency (max 5, **default 3**):
 
 | `idreferrallevels` | Parts | Each part | Registrant discount | Registrant pays |
 |---|---|---|---|---|
@@ -266,7 +268,7 @@ verus registernamecommitment "newname" "controladdress" "referralidentity" "" "s
 
 The third parameter (`referralidentity`) accepts a friendly name like `referrer@` or an i-address. The fifth, `sourceoffunds`, pins the fee to one address or identity: if you leave it out, the daemon may pay from any address or identity in the wallet (the same holds for `registeridentity`, `updateidentity`, `revokeidentity`, `recoveridentity` and `setidentitytimelock`).
 
-To enable referrals on your own currency, add `"options": 8` (IDREFERRALS flag) to `definecurrency` and set `idreferrallevels` (0-5).
+To enable referrals on your own currency, add `"options": 8` (IDREFERRALS flag) to `definecurrency` and set `idreferrallevels` (up to 5).
 
 *(Source: [docs.verus.io — Defining Parameters](https://docs.verus.io/currencies/launch-currency.html#defining-parameters))*
 

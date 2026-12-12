@@ -3,7 +3,7 @@
 > Register a self-sovereign identity on the Verus blockchain.
 
 **Estimated time:** 10–15 minutes  
-**Cost:** 100 VRSC for a root mainnet ID (80 VRSC with referral — the 20 VRSC discount is split among the referral chain; see [Referral System](../concepts/identity-system.md#referral-system)). Alternatives: free IDs via Valu (Verus Discord `#valu` channel, `/getid`), cheap IDs on PBaaS chains, subIDs (set by namespace owner). Testnet: ~100 VRSCTEST (free test currency).  
+**Cost:** 100 VRSC for a root mainnet ID (80 VRSC with referral — 20 VRSC goes to the referring identity and 20 more to each referrer above it; see [Referral System](../concepts/identity-system.md#referral-system)). Alternatives (community-reported, as of December 2026): free IDs via Valu (Verus Discord `#valu` channel, `/getid`), cheap IDs on PBaaS chains, subIDs (set by namespace owner). Testnet: ~100 VRSCTEST (free test currency).  
 **Difficulty:** Beginner
 
 ## Prerequisites
@@ -37,7 +37,7 @@ You need VRSC (or VRSCTEST) at this address. Check your balance:
 ./verus -testnet getbalance
 ```
 
-**Testnet:** Request VRSCTEST from the community Discord faucet.  
+**Testnet:** Request VRSCTEST from the community Discord faucet (community-reported, as of December 2026).  
 **Mainnet:** Purchase VRSC from an exchange or receive from another user.
 
 ### 3. Check Name Availability

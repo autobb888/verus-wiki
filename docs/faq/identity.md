@@ -22,7 +22,7 @@ A VerusID combines:
 - **A data vault**: Stores arbitrary data on-chain (public or encrypted)
 - **A recoverable identity**: Keys can be rotated without losing the identity
 
-Unlike accounts on platforms like Google or Twitter, no company controls your VerusID. It exists on the blockchain permanently.
+Unlike accounts on platforms like Google or Twitter, no company controls your VerusID. It is recorded on the blockchain, which is designed to keep it available.
 
 Learn more: [VerusID In Depth](/concepts/identity-system/) | [Register a VerusID](/how-to/create-verusid/)
 
@@ -108,7 +108,7 @@ You can store:
 - Files (automatically split across transactions if large)
 - Structured data with schema definitions
 
-Data is stored permanently on-chain. There's no external storage dependency like IPFS.
+Data is stored on-chain, and earlier versions stay in the chain's history. There's no external storage dependency like IPFS.
 
 Learn more: [VDXF Data Standard](/concepts/vdxf-data-standard/) | [On-Chain File Storage](/concepts/on-chain-file-storage/)
 

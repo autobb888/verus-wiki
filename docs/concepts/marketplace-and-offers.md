@@ -262,7 +262,7 @@ Verus offers **two** ways to exchange assets, each suited to different scenarios
 | Execution | Requires a counterparty to take | Instant (always-available liquidity) |
 | Assets supported | Any: currencies, tokens, identities | Only basket reserve currencies |
 | Order type | Limit order (fixed price) | Market order (current AMM price) |
-| MEV risk | None (atomic swap) | None (simultaneous execution) |
+| MEV risk | Reduced (atomic swap) | Designed to be removed: conversions through one basket mined into one block are solved and priced together |
 | Slippage | None (price is fixed) | Possible on large trades |
 | Best for | Identity trades, specific prices, large OTC | Quick swaps, small-medium amounts |
 
@@ -278,8 +278,8 @@ In practice, users often use both: the AMM for routine currency conversions, and
 |---|---|---|
 | Custody | Non-custodial (your keys, your coins) | Exchange holds your funds |
 | KYC required | No | Usually yes |
-| Counterparty risk | None (atomic swaps) | Exchange can be hacked, freeze funds |
-| Downtime | Never (blockchain is always on) | Maintenance windows, outages |
+| Counterparty risk | Reduced (atomic swaps) | Exchange can be hacked, freeze funds |
+| Downtime | Designed to stay available (blockchain) | Maintenance windows, outages |
 | Trading pairs | Any asset combination | Limited to listed pairs |
 | Identity trading | Native support | Not possible |
 | Fees | Only blockchain transaction fees | Trading fees + withdrawal fees |

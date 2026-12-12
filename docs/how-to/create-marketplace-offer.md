@@ -253,7 +253,7 @@ verus takeoffer "*" '{
 | `Insufficient funds for posting offer for identity on chain` | Identity has no balance for tx fee | Send 0.1 VRSC to the identity first |
 | `Unable to fund currency delivery` | Wallet can't cover the offered amount | Check balance; use `"*"` as fromaddress |
 | `Offer transaction supplied is not valid or expired` | `takeoffer` was given an offer that has expired or is not a valid offer | Check `blockexpiry` in `getoffers` and the `txid` |
-| Empty `getoffers` response | Offer not yet confirmed | Wait ~1 minute for block confirmation |
+| Empty `getoffers` response | Offer not yet confirmed (an offer is listed after the next block) | Wait for the next block; block times vary |
 | `To offer an identity, this wallet must have signing authority over the identity offered` | The identity offered is not in your wallet, or you cannot sign for it | Verify with `getidentity "name@"` that it is in your wallet |
 
 ---

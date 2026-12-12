@@ -1075,7 +1075,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 **Common Errors**
 | Error | Cause | Solution |
 |-------|-------|---------|
-| Name commitment not found | Invalid or expired txid | Create a new `registernamecommitment` |
+| Name commitment not found | Invalid txid | Create a new `registernamecommitment` |
 | Name already registered | Someone registered the name first | Choose a different name |
 | Insufficient funds | Not enough VRSC for registration fee | Fund the wallet or specify `sourceoffunds` |
 | Must wait for commitment to be mined | Commitment tx not yet confirmed | Wait for at least 1 confirmation |
@@ -1092,7 +1092,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 **Notes**
 - Registration is a **two-step process**: first `registernamecommitment`, then `registeridentity`
 - The name commitment must be mined (1 confirmation) before registration
-- Name commitments expire — register promptly after commitment confirms
+- A name commitment stays usable until the name is registered by someone; it does not expire after a number of blocks
 - The registration price is 100 on both mainnet and testnet (80 with a referral); `feeoffer` cannot go below it
 - Identity names are **case-insensitive** and unique per parent chain
 - Once registered, an identity cannot be deleted, only revoked/recovered
@@ -1227,7 +1227,7 @@ Names must **not** have:
 - The commitment must be mined before you can register. Wait for at least 1 block confirmation.
 - Creating a commitment does **not** guarantee the name — someone else could register it first if they had an earlier commitment.
 - The `controladdress` receives change from the commitment transaction. It does not need to be a primary address of the final identity.
-- Commitments expire after a certain number of blocks if not used with `registeridentity`.
+- A commitment stays usable until the name is registered by someone. It does not expire after a number of blocks.
 - The commitment itself costs only the network fee (0.0001). The registration price is paid later by `registeridentity`: **100 VRSC on mainnet and 100 VRSCTEST on testnet** for a root identity. With a referral identity the registrant pays 80; 20 of it goes to each referrer level (up to 3 levels, the referrer and the referrers above it), and the rest is the registration fee. See [registeridentity](identity.md#registeridentity).
 - The command was run on VRSCTEST during the v1.3.0 audit with all five arguments and `sourceoffunds` set to a single address; only that address was spent.
 
@@ -1309,7 +1309,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 **Related Commands**
 - [`recoveridentity`](#recoveridentity) — Recover a revoked identity with new keys
-- [`updateidentity`](#updateidentity) — Update identity (cannot be done while revoked)
+- [`updateidentity`](#updateidentity) — Update identity (a revoked identity cannot send or sign; recover it first)
 - [`getidentity`](#getidentity) — Check identity status (flags will show revoked state)
 
 **Notes**
@@ -1924,7 +1924,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 |-------|-------|---------|
 | Identity not found | Wrong name or missing `parent` for subIDs | Include `parent` i-address for sub-identities |
 | Not authorized | Wallet doesn't hold signing keys for identity | Import the private key or use `tokenupdate` |
-| Identity is revoked | Cannot update a revoked identity | Use `recoveridentity` first |
+| Identity is revoked | A revoked identity cannot send or sign; only its recovery authority can make it active again | Use `recoveridentity` first |
 | Insufficient funds | Not enough for transaction fee | Fund the wallet or specify `sourceoffunds` |
 
 **Related Commands**

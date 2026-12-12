@@ -48,7 +48,7 @@ verus -testnet updateidentity '{
 
 > ⚠️ **Important**: Once you assign rev/recovery to another identity, only that identity can revoke or recover yours. Only the current revocation authority can change the revocation authority, and only the current recovery authority can change the recovery authority. Make sure you trust whoever controls that identity.
 
-Wait for the transaction to confirm (1 block, ~60 seconds).
+Wait for the transaction to confirm (1 block; block times vary).
 
 ## Step 2: Verify the Setup
 
@@ -99,7 +99,7 @@ verus -testnet getidentity alice.yourapp@
 The identity is now **disabled**:
 - Cannot sign messages
 - Cannot spend funds
-- Cannot update itself
+- Only its recovery authority can make it active again
 - Still exists on-chain and holds its funds safely
 
 > A revoked identity that was timelocked also loses the lock: after the revoke `getidentity` shows `flags: 32768` and `timelock: 0`.
@@ -200,7 +200,7 @@ Set revocation to yourself (quick response) and recovery to a trusted third part
 | Only recovery authority can change recovery authority | Same protection for recovery |
 | Funds are frozen, not lost | A revoked identity still holds all assets |
 | Recovery can change everything | New keys, new rev/recovery authorities — full reset |
-| One confirmation needed | Both revoke and recover take effect after 1 block (~60 seconds) |
+| One confirmation needed | Both revoke and recover take effect in the next block (block times vary) |
 
 ## Commands Reference
 

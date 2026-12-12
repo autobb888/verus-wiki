@@ -9,7 +9,7 @@
 - **Free coins** — VRSCTEST has no value; experiment freely
 - **Same features** — Testnet runs identical code to mainnet (DeFi is currently disabled; see [Currency and DEX](#currency-and-dex))
 - **Safe mistakes** — Lose keys, break things, learn without cost
-- **Fast iteration** — Same block time, but you can get coins instantly from faucet
+- **Fast iteration** — Same block time, but you can get coins from a community faucet
 
 ---
 
@@ -23,11 +23,13 @@ curl -s https://api.github.com/repos/VerusCoin/VerusCoin/releases/latest \
   | grep "browser_download_url.*Linux.*x86_64" \
   | head -1 | cut -d '"' -f 4 | xargs wget -O /tmp/verus-cli.tgz
 
-# Extract
-mkdir -p ~/verus-cli
-tar -xzf /tmp/verus-cli.tgz -C ~/verus-cli --strip-components=1
+# Extract. The release .tgz is a wrapper holding the real tarball
+# (Verus-CLI-Linux-vX.Y.Z-x86_64.tar.gz, which contains a verus-cli/ folder) plus its signature file
+mkdir -p ~/verus-cli /tmp/verus-dl
+tar -xzf /tmp/verus-cli.tgz -C /tmp/verus-dl
+tar -xzf /tmp/verus-dl/Verus-CLI-Linux-*-x86_64.tar.gz -C ~/verus-cli --strip-components=1
 
-# ZK parameters are auto-downloaded on first daemon start (~1.7GB)
+# ZK parameters are auto-downloaded on first daemon start (about 1.7GB, approximate, as of December 2026)
 # To pre-download manually (optional):
 cd ~/verus-cli && ./fetch-params
 ```
@@ -37,7 +39,7 @@ cd ~/verus-cli && ./fetch-params
 > **No manual configuration needed.** The daemon automatically creates `~/.komodo/vrsctest/` and a `vrsctest.conf` with random RPC credentials on first launch.
 
 ```bash
-# First time — use -bootstrap for fast sync (under 3 hours vs ~3 days)
+# First time — use -bootstrap for fast sync (about 3 hours vs about 3 days; approximate, community-reported, as of December 2026)
 ./verusd -testnet -bootstrap
 ```
 
@@ -61,7 +63,7 @@ watch -n 10 './verus -testnet getblockchaininfo 2>/dev/null | grep -E "blocks|he
 cat ~/.komodo/vrsctest/vrsctest.conf | grep -E "rpcuser|rpcpassword|rpcport"
 ```
 
-> 💡 **Optional:** Add custom settings (like `addnode=195.248.234.41`) to the auto-generated conf, then restart.
+> 💡 **Optional:** Add custom settings (like `addnode=<node-ip>`) to the auto-generated conf, then restart.
 
 ---
 
@@ -69,7 +71,7 @@ cat ~/.komodo/vrsctest/vrsctest.conf | grep -E "rpcuser|rpcpassword|rpcport"
 
 ### Discord Faucet
 
-Request VRSCTEST in the Verus Discord `#testnet-faucet` channel.
+Request VRSCTEST in the Verus Discord `#testnet-faucet` channel (community-run, as of December 2026).
 
 ### From Another Wallet
 
@@ -107,12 +109,12 @@ If you have testnet coins elsewhere:
 | P2P port | 18842 | 27485 |
 | Currency | VRSCTEST | VRSC |
 | ID suffix | `name.VRSCTEST@` | `name@` |
-| ID cost | ~100 VRSCTEST (free test coins) | ~100 VRSC root ID (80 with referral; as low as ~20 net with a full referral chain you own; free via Valu; pennies on PBaaS chains) |
+| ID cost | ~100 VRSCTEST (free test coins) | ~100 VRSC root ID (80 with referral; as low as ~20 net with a full referral chain you own; free via Valu; pennies on PBaaS chains; community-reported, as of December 2026) |
 | Parent i-address | `iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq` | `i5w5MuNik5NtLcYmNzcvaoixooEebB6MGV` |
 | Coin value | None (free) | Real value |
-| Chain data size | ~5–10 GB | ~15–25 GB |
-| Sync time (with `-bootstrap`) | Under 3 hours | Under 3 hours |
-| Sync time (without bootstrap) | 2–6 hours | ~3 days |
+| Chain data size (approximate, as of December 2026) | ~5–10 GB | ~15–25 GB |
+| Sync time (with `-bootstrap`, approximate) | Under 3 hours | Under 3 hours |
+| Sync time (without bootstrap, approximate) | 2–6 hours | ~3 days |
 
 ### Code Differences
 
@@ -200,7 +202,7 @@ PARENT_CURRENCY = "i5w5MuNik5NtLcYmNzcvaoixooEebB6MGV"  # VRSC
 
 ```
 1. Start testnet daemon
-2. Get VRSCTEST from faucet
+2. Get VRSCTEST from the community faucet
 3. Register test identity
 4. Build and test your integration
 5. Break things freely
