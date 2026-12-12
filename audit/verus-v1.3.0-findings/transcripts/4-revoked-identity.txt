@@ -1,0 +1,70 @@
+# 4. A revoked identity: send error and updates
+
+Test identity: wikiaudit3@ (VRSCTEST), holding about 0.15 VRSCTEST. Revocation authority wikiaudit@, recovery authority wikiaudit2@.
+
+## Revoke
+$ verus -testnet revokeidentity wikiaudit3@ false false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+011d4553ec87d9833d1375d0f60731046915868f19a0687f0ec357975079c1ca
+[2026-12-12 02:39:13 UTC, VRSCTEST, exit 0, audit call E002417]
+Confirmed in block 1356863. getidentity: status revoked, flags 32768, timelock 0, revocationauthority iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ, recoveryauthority i6dSwHKEaoQPo8oX2pmKKanetUu5hrR8bn
+
+## sendcurrency from the revoked identity
+$ verus -testnet sendcurrency wikiaudit3@ '[{"address": "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu", "amount": 0.02}]'
+opid-04ae1109-f203-42e9-8f0b-69c505fe8c63
+[2026-12-12 02:40:34 UTC, VRSCTEST, exit 0, audit call E002457]
+$ verus -testnet z_getoperationstatus '["opid-04ae1109-f203-42e9-8f0b-69c505fe8c63"]'
+[
+  {
+    "id": "opid-04ae1109-f203-42e9-8f0b-69c505fe8c63",
+    "status": "failed",
+    "creation_time": 1797043233,
+    "error": {
+      "code": -6,
+      "message": "Could not find enough UTXOs without shielding requirements to spend."
+    },
+    "method": "sendcurrency",
+    "params": [
+      {
+        "address": "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu",
+        "amount": 0.02
+      }
+    ]
+  }
+]
+[2026-12-12 02:40:37 UTC, VRSCTEST, exit 0, audit call E002464]
+$ verus -testnet getcurrencybalance wikiaudit3@
+{
+}
+[2026-12-12 02:40:39 UTC, VRSCTEST, exit 0, audit call E002469]
+(the identity still holds its coins while revoked)
+
+## updateidentity on the revoked identity (no change)
+$ verus -testnet updateidentity '{"name": "wikiaudit3"}' false false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+c823200a19fe44cdd9cd0700a235cc2149d31e62c3aee7c7d7dc4e45113aa54e
+[2026-12-12 02:40:44 UTC, VRSCTEST, exit 0, audit call E002476]
+Confirmed in block 1356865. getidentity: status revoked, flags 32768, timelock 0, revocationauthority iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ, recoveryauthority i6dSwHKEaoQPo8oX2pmKKanetUu5hrR8bn
+
+## sendcurrency from the same identity after recovery
+$ verus -testnet sendcurrency wikiaudit3@ '[{"address": "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu", "amount": 0.02}]'
+opid-7557e026-361f-4b75-8704-6b5114d46e03
+[2026-12-12 02:45:00 UTC, VRSCTEST, exit 0, audit call E002630]
+$ verus -testnet z_getoperationstatus '["opid-7557e026-361f-4b75-8704-6b5114d46e03"]'
+[
+  {
+    "id": "opid-7557e026-361f-4b75-8704-6b5114d46e03",
+    "status": "success",
+    "creation_time": 1797043500,
+    "result": {
+      "txid": "d8f504fa25bae54e3630fc171eeb160de3e05e4a9638158d1930a1f342356c04"
+    },
+    "execution_secs": 1.631964945,
+    "method": "sendcurrency",
+    "params": [
+      {
+        "address": "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu",
+        "amount": 0.02
+      }
+    ]
+  }
+]
+[2026-12-12 02:45:06 UTC, VRSCTEST, exit 0, audit call E002635]

@@ -1,0 +1,11 @@
+# 2.3 An i-address in primaryaddresses is silently dropped (returntx true, nothing sent)
+$ verus -testnet updateidentity '{"name": "wikiaudit3", "primaryaddresses": ["RTmL4eskC4oj4DTp5b7fE3XQdyHmTMURPy", "i6dSwHKEaoQPo8oX2pmKKanetUu5hrR8bn"], "minimumsignatures": 1}' true false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+0400008085202f8901aadc68814ca995fa707e8455b38262565ae902478b3d0e0f0fdfb38bef43f02b00000000fd32014d2f01010103012102cec9ec5e31b631a84c7e68e855b57bafeea8533f891e9b3bce10f097b00110564082312c79b3f00bd7a736a596e22723121bba7efa848433d71bf5e7ef312bc8c36822b6ce426a7b5bfbf1e6e286ab9582a50a6f6a5d3611b762f052f7
+… (1064 more characters not shown)
+[2026-12-12 02:36:24 UTC, VRSCTEST, exit 0, audit call E002366]
+decoderawtransaction of that hex -> identity primaryaddresses: ['RTmL4eskC4oj4DTp5b7fE3XQdyHmTMURPy'], minimumsignatures: 1
+$ verus -testnet updateidentity '{"name": "wikiaudit3", "primaryaddresses": ["RTmL4eskC4oj4DTp5b7fE3XQdyHmTMURPy", "i6dSwHKEaoQPo8oX2pmKKanetUu5hrR8bn"], "minimumsignatures": 2}' true false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+error code: -8
+error message:
+Invalid JSON ID parameter
+[2026-12-12 02:36:25 UTC, VRSCTEST, exit 8, audit call E002368]

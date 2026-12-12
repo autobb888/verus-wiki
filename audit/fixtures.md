@@ -52,3 +52,17 @@ Auditors do not spend in pass A. Funding source for every spend in pass B: `RGpU
 - `wikiaudit3@`: active, primary address `RTmL4eskC4oj4DTp5b7fE3XQdyHmTMURPy`, revocation `wikiaudit@`, recovery `wikiaudit2@`, no lock. It was revoked at block 1356782, updated while revoked at 1356783 (no change) and recovered at 1356784. It now holds about 0.15 VRSCTEST.
 - The currency-for-currency offer of this test (`16adcfc2…cfaa`, 1 VRSCTEST for 1 USD) was taken from R3. R3 holds about 12.0 VRSCTEST and no USD; the funding address holds about 325.7 VRSCTEST and 1000 USD.
 - The standing offer `dd2774a0…d79a` and the locked 0.5 VRSCTEST are unchanged.
+
+## State after the re-check for the core developers (2026-12-12, 03:03 UTC, block 1356889)
+
+Every item in `audit/verus-v1.3.0-findings/` was run again on the test identities. End state, read just before the last step:
+
+- `wikiaudit@`: active, own authorities, 270 VRSCTEST. Its current content map holds one value under a key made for the re-check (`iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp`); the history has nine more updates (removal actions 3, 1, 2 and 4).
+- `wikiaudit2@`: unchanged, balance 0.
+- `wikiaudit3@`: active, primary address `RTmL4eskC4oj4DTp5b7fE3XQdyHmTMURPy`, revocation `wikiaudit@`, recovery `wikiaudit2@`, about 0.13 VRSCTEST. It was revoked and recovered twice more (blocks 1356863 to 1356869) and then given an absolute lock until block 1356895; after that height it can send again with no further step.
+- `wikiauditnosrc@`: active; the delay lock of this run was released (timelock 1356888, passed) and a send of 0.02 VRSCTEST from it succeeded at height 1356889.
+- Funding address: about 326.24 VRSCTEST and 999.5 USD. R2: about 47.98 VRSCTEST. R3: about 11.50 VRSCTEST and 0.5 USD.
+- Offers: `b7b308d6…6c41` (0.01 VRSCTEST for USD) was left to expire at block 1356883; `17ffeb0d…3954` (0.5 VRSCTEST for 0.5 USD, made from R3) was taken from the funding address. A further 0.02 VRSCTEST of the funding address is locked in the commitment output of this run's `makeoffer` `returntx` test (tx `caef493d…f021`), next to the 0.5 from the first test. The standing offer `dd2774a0…d79a` is unchanged.
+- One more unused name commitment exists (`wikirecheck3456`, made with the funding address as source). A new empty address `RUx6sJxEzuSAVsxyUmjyHxCREqiVkBN1dm` was created by the `getnewaddress` check and added to `sandbox.json`.
+- **Last step: the freeze call of item 1.1 was run once, at 03:03:57 UTC, and the node froze again.** At the time of writing the VRSCTEST daemon is still running and frozen (no RPC, one thread at 100% CPU). It has not been stopped or restarted by the audit; that is the owner's call. Nothing above can be re-read from the node until it is restarted.
+

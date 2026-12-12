@@ -1,0 +1,201 @@
+# 3. Help text that does not match the code: rows re-run live
+
+## 3.1 getcurrencyconverters: the array form in the help example
+$ verus -testnet getcurrencyconverters '["VRSCTEST","USD"]'
+error code: -32602
+error message:
+Invalid first currency
+[2026-12-12 02:37:07 UTC, VRSCTEST, exit 90, audit call E002376]
+$ verus -testnet getcurrencyconverters VRSCTEST USD
+[
+  {
+    "i4QdaEnkSxkAK4FRhRJcq7V7WgRN2XhzMD": {
+      "version": 1,
+      "options": 33,
+      "name": "VRSC-USD",
+      "currencyid": "i4QdaEnkSxkAK4FRhRJcq7V7WgRN2XhzMD",
+      "parent": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+      "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+      "notariza
+… (26569 more characters not shown)
+[2026-12-12 02:37:07 UTC, VRSCTEST, exit 0, audit call E002377]
+
+## 3.2 registernamecommitment for a name that already exists
+$ verus -testnet registernamecommitment wikiaudit RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu '' '' RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+error code: -8
+error message:
+Identity already exists.
+[2026-12-12 02:37:08 UTC, VRSCTEST, exit 8, audit call E002378]
+
+## 3.3 decodescript result fields
+$ verus -testnet decodescript 76a91452b393e653ce0f399a7b8359faccc851b8b9735288ac
+{
+  "type": "pubkeyhash",
+  "spendableoutput": true,
+  "reqSigs": 1,
+  "addresses": [
+    "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu"
+  ],
+  "p2sh": "bMjVse3pcZyu8UBkPMJyJX6opyfgtbZ4rm"
+}
+[2026-12-12 02:37:08 UTC, VRSCTEST, exit 0, audit call E002379]
+
+## 3.4 getmininginfo field names
+$ verus -testnet getmininginfo
+{
+  "blocks": 1356860,
+  "currentblocksize": 0,
+  "currentblocktx": 0,
+  "averageblockfees": 0.45053628,
+  "difficulty": 18127659.04948132,
+  "stakingsupply": 6031938.00665354,
+  "errors": "",
+  "genproclimit": 0,
+  "localhashps": 0,
+  "networkhashps": 3994917,
+  "pooledtx": 0,
+  "testnet": true,
+  "chain": "main",
+  "generate": false,
+  "staking": false,
+  "numthreads": 0,
+  "mergemining": 0
+}
+[2026-12-12 02:37:09 UTC, VRSCTEST, exit 0, audit call E002380]
+
+## 3.5 getimports and getpendingtransfers with no argument
+$ verus -testnet getimports
+error code: -1
+error message:
+getimports "chainname" (startheight) (endheight)
+
+Returns all imports into a specific currency, optionally that were imported between a specific block range.
+
+Arguments
+1. "chainname"                     (string, optional) name of
+… (471 more characters not shown)
+[2026-12-12 02:37:09 UTC, VRSCTEST, exit 1, audit call E002381]
+$ verus -testnet getpendingtransfers
+error code: -1
+error message:
+getpendingtransfers "chainname"
+
+Returns all pending transfers for a particular chain that have not yet been aggregated into an export
+
+Arguments
+1. "chainname"                     (string, optional) name of the chain to look for.
+… (306 more characters not shown)
+[2026-12-12 02:37:09 UTC, VRSCTEST, exit 1, audit call E002382]
+
+## 3.6 getlaunchinfo result fields (mainnet, read-only)
+$ verus getlaunchinfo vARRR
+{
+  "currencydefinition": {
+    "version": 1,
+    "options": 268,
+    "name": "vARRR",
+    "currencyid": "iExBJfZYK7KREDpuhj6PzZBzqMAKaFg7d2",
+    "parent": "i5w5MuNik5NtLcYmNzcvaoixooEebB6MGV",
+    "systemid": "iExBJfZYK7KREDpuhj6PzZBzqMAKaFg7d2",
+    "notarizationprotocol": 1,
+    "proofprotocol":
+… (17291 more characters not shown)
+[2026-12-12 02:37:10 UTC, VRSC mainnet, exit 0, audit call E002383]
+Top-level keys returned: currencydefinition, exportproof, exporttxid, exportvoutnum, launchnotarization, notarizationproof, notarizationtxid, notarizationvoutnum, notarynotarization
+
+## 3.7 getnewaddress with a non-empty account string
+$ verus -testnet getnewaddress recheck-label
+RUx6sJxEzuSAVsxyUmjyHxCREqiVkBN1dm
+[2026-12-12 02:37:11 UTC, VRSCTEST, exit 0, audit call E002384]
+
+## 3.8 help for the wallet passphrase commands on an unencrypted wallet
+$ verus -testnet help walletpassphrase
+help: unknown command: walletpassphrase
+[2026-12-12 02:37:11 UTC, VRSCTEST, exit 0, audit call E002385]
+
+## 3.9 getcurrencytrust with no argument
+$ verus -testnet getcurrencytrust
+error code: -1
+error message:
+getcurrencytrust '["currencyid",...]'
+
+
+
+Arguments
+"["currencyid",...]"                                       (strarray, optional) if specified, only returns rating values for specified currencies, otherwise all
+
+Result:
+{
+  "setr
+… (509 more characters not shown)
+[2026-12-12 02:37:11 UTC, VRSCTEST, exit 1, audit call E002386]
+$ verus -testnet getcurrencytrust '[]'
+{
+  "setratings": {
+  },
+  "currencytrustmode": 0
+}
+[2026-12-12 02:37:12 UTC, VRSCTEST, exit 0, audit call E002387]
+
+## 3.10 signdata: "mmrhash" from the usage block is ignored
+$ verus -testnet signdata '{"address": "wikiaudit@", "mmrdata": [{"message": "one"}, {"message": "two"}], "mmrhash": "keccak256"}'
+{
+  "mmrdescriptor": {
+    "version": 1,
+    "objecthashtype": 5,
+    "mmrhashtype": 1,
+    "mmrroot": {
+      "version": 1,
+      "flags": 0,
+      "objectdata": "b1283f54b9284ad91fa03aa61d69d18fc7e9bcfc49eea595495d3af226e71ff7"
+    },
+    "mmrhashes": {
+      "version": 1,
+      "flags": 0,
+      "objectdata": "41d826d3c6cbbc3a96992670d2f604e959fd1a8c0141020af94d7a2ed24d2dcbf17f53e8b6690388143134d88b3946e97cc0024248cfe5df77d700b753448022e52efb027ccb03bcdfc897ee568e128274e41bd18f0000"
+    },
+  
+… (1297 more characters not shown)
+[2026-12-12 02:37:12 UTC, VRSCTEST, exit 0, audit call E002388]
+$ verus -testnet signdata '{"address": "wikiaudit@", "mmrdata": [{"message": "one"}, {"message": "two"}], "mmrhashtype": "keccak256"}'
+{
+  "mmrdescriptor": {
+    "version": 1,
+    "objecthashtype": 5,
+    "mmrhashtype": 3,
+    "mmrroot": {
+      "version": 1,
+      "flags": 0,
+      "objectdata": "8cd5c64cce5736e98d4aa4aa21128df379eb6821a7e4893b1f156a63aacbb631"
+    },
+    "mmrhashes": {
+      "version": 1,
+      "flags": 0,
+      "objectdata": "41d826d3c6cbbc3a96992670d2f604e959fd1a8c014102af87662cfc847a6b4331dffc98478c89cb136ee7b35ea233e72db2d8d92ada90552d464b26300467873f68784f70ef406afd72e78c9e46ae254dbcbcd58e7cbb"
+    },
+  
+… (1299 more characters not shown)
+[2026-12-12 02:37:13 UTC, VRSCTEST, exit 0, audit call E002389]
+mmrhashtype reported: with "mmrhash" -> blake2b; with "mmrhashtype" -> keccak256
+
+## 3.20 getnotarizationproofs result shape
+$ verus -testnet getnotarizationproofs '[{"type": "iCwxpRL6h3YeCRtGjgQSsqoKdZCuM4Dxaf", "evidence": {}, "proveheight": 100, "atheight": 200}]'
+[
+  {
+    "error": "Challenge request must include valid JSON CNotaryEvidence object to start from"
+  }
+]
+[2026-12-12 02:37:13 UTC, VRSCTEST, exit 0, audit call E002390]
+
+## 3.21 getidentitycontent: keepdeleted needs a valid vdxfkey
+$ verus -testnet getidentitycontent wikiaudit@ 0 0 false 0 '' true
+error code: -8
+error message:
+vdxfkey parameter must be a valid i-address: ""
+[2026-12-12 02:37:13 UTC, VRSCTEST, exit 8, audit call E002391]
+
+## 3.19 makeoffer result keys
+See 2.2-makeoffer-expiryheight.txt: a sent offer returned the keys ['oprettxid', 'postingfee', 'txid']; with returntx true (2.5-makeoffer-returntx.txt) the keys are signstatus and hex.
+
+## 3.11 takeoffer result keys
+See 2.5-makeoffer-returntx.txt: with returntx true the keys were ['fee', 'tx']; when sent, ['fee', 'txid']. The help names "hextx".

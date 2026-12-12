@@ -1,0 +1,23 @@
+# 2.2 makeoffer silently ignores an expiryheight at or below the default
+
+## expiryheight 1000 (far in the past), chain height 1356862
+$ verus -testnet makeoffer RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu '{"changeaddress": "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu", "expiryheight": 1000, "offer": {"currency": "VRSCTEST", "amount": 0.01}, "for": {"address": "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu", "currency": "USD", "amount": 0.01}}'
+{
+  "txid": "b7b308d61fd4037127d65de9ee8d794f8b3e1686714cac7f13bff3fa2a096c41",
+  "postingfee": 0.00010000,
+  "oprettxid": "bc0f56a9e2dbd91e298b098b96a335cc7059fad91070a95b37bda71c9efb758a"
+}
+[2026-12-12 02:39:47 UTC, VRSCTEST, exit 0, audit call E002433]
+
+## expiryheight 1357062 (tip + 200), chain height 1356862
+$ verus -testnet makeoffer RTmL4eskC4oj4DTp5b7fE3XQdyHmTMURPy '{"changeaddress": "RTmL4eskC4oj4DTp5b7fE3XQdyHmTMURPy", "expiryheight": 1357062, "offer": {"currency": "VRSCTEST", "amount": 0.5}, "for": {"address": "RTmL4eskC4oj4DTp5b7fE3XQdyHmTMURPy", "currency": "USD", "amount": 0.5}}'
+{
+  "txid": "17ffeb0d87ef3f109676547bceaf144f77c15eb8a7c855e8d1cc09a653e03954",
+  "postingfee": 0.00010000,
+  "oprettxid": "43616a546e66b2deba1b5351e67922ab0506ccc65f89d4e05ba3e50fa9226b1c"
+}
+[2026-12-12 02:39:49 UTC, VRSCTEST, exit 0, audit call E002435]
+
+## After the next block (height 1356863)
+getoffers USD true false -> the entry for b7b308d61fd40371… has "blockexpiry": 1356883
+getoffers USD true false -> the entry for 17ffeb0d87ef3f10… has "blockexpiry": 1357062

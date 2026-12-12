@@ -1,0 +1,22 @@
+# 4. setidentitytimelock "unlockatblock" on an identity that is not delay-locked: an absolute lock
+Chain height: 1356870
+
+## A height inside the transaction expiry window is refused
+$ verus -testnet setidentitytimelock wikiaudit3@ '{"unlockatblock": 1356875}' false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+error code: -8
+error message:
+Identity update would be refused by consensus: check the lock state and unlock height (an unlock height must be above the transaction's expiry height of 1356891 and no earlier than the current lock allows), the revocation state, and the version
+[2026-12-12 02:45:07 UTC, VRSCTEST, exit 8, audit call E002637]
+
+## A height of tip + 25 (1356895) is accepted
+$ verus -testnet setidentitytimelock wikiaudit3@ '{"unlockatblock": 1356895}' false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+20f1ecc01ba9c6ec59785e23dfcb74e912a226b8970ace8234b5029017290ba9
+[2026-12-12 02:45:10 UTC, VRSCTEST, exit 0, audit call E002640]
+Confirmed in block 1356871. getidentity: status active, flags 0, timelock 1356895, revocationauthority iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ, recoveryauthority i6dSwHKEaoQPo8oX2pmKKanetUu5hrR8bn
+
+## sendcurrency while locked
+$ verus -testnet sendcurrency wikiaudit3@ '[{"address": "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu", "amount": 0.02}]'
+error code: -8
+error message:
+Cannot send currency from a locked identity
+[2026-12-12 02:45:32 UTC, VRSCTEST, exit 8, audit call E002647]

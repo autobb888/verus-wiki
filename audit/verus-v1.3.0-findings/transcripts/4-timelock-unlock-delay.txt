@@ -1,0 +1,55 @@
+# 4. An unlock request waits the delay plus the transaction expiry window
+
+Test identity: wikiauditnosrc@ (VRSCTEST, 2-of-3 multisig, all keys in the test wallet), holding about 1 VRSCTEST.
+
+## Lock with a delay of 3 blocks
+$ verus -testnet setidentitytimelock wikiauditnosrc@ '{"setunlockdelay": 3}' false 0 RY2rfsz8k2uBkcVGtESAH6Mwzgxb3Fp3yb
+94ed843b031361e722d9887f264318c5a90c46ddab95be1f1a31f729bae8e648
+[2026-12-12 02:39:15 UTC, VRSCTEST, exit 0, audit call E002419]
+Confirmed in block 1356863. getidentity: flags 2, timelock 3
+
+## sendcurrency while delay-locked (chain height 1356863)
+$ verus -testnet sendcurrency wikiauditnosrc@ '[{"address": "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu", "amount": 0.02}]'
+error code: -8
+error message:
+Cannot send currency from a locked identity
+[2026-12-12 02:40:37 UTC, VRSCTEST, exit 8, audit call E002462]
+
+## Unlock request: unlockatblock = current height (1356863)
+$ verus -testnet setidentitytimelock wikiauditnosrc@ '{"unlockatblock": 1356863}' false 0 RY2rfsz8k2uBkcVGtESAH6Mwzgxb3Fp3yb
+7133a45ff2a38ee000bc7c8f2bd5eac4f67a1346cf3dfcaa98b2f7721d218d5e
+[2026-12-12 02:40:41 UTC, VRSCTEST, exit 0, audit call E002472]
+Confirmed in block 1356865. getidentity: flags 0, timelock 1356888
+unlockatblock passed: 1356863. timelock now: 1356888 (= 25 blocks after the height passed in).
+
+## sendcurrency before the timelock height (chain height 1356865)
+$ verus -testnet sendcurrency wikiauditnosrc@ '[{"address": "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu", "amount": 0.02}]'
+error code: -8
+error message:
+Cannot send currency from a locked identity
+[2026-12-12 02:41:15 UTC, VRSCTEST, exit 8, audit call E002502]
+
+## sendcurrency after the timelock height has passed (chain height 1356889)
+$ verus -testnet sendcurrency wikiauditnosrc@ '[{"address": "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu", "amount": 0.02}]'
+opid-3fe12567-95e1-41df-ad7f-d4ad2b014d3e
+[2026-12-12 03:02:56 UTC, VRSCTEST, exit 0, audit call E002733]
+$ verus -testnet z_getoperationstatus '["opid-3fe12567-95e1-41df-ad7f-d4ad2b014d3e"]'
+[
+  {
+    "id": "opid-3fe12567-95e1-41df-ad7f-d4ad2b014d3e",
+    "status": "success",
+    "creation_time": 1797044576,
+    "result": {
+      "txid": "a6f610313156e08f1fcdb5469188eef8da6b2a6e09555b83e80f7c2244e4a051"
+    },
+    "execution_secs": 1.571729411,
+    "method": "sendcurrency",
+    "params": [
+      {
+        "address": "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu",
+        "amount": 0.02
+      }
+    ]
+  }
+]
+[2026-12-12 03:03:03 UTC, VRSCTEST, exit 0, audit call E002736]

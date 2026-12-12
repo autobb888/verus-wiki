@@ -1,0 +1,35 @@
+# 4. Open question: maximum supply in README.md against the reward schedule
+
+README.md (tag v1.3.0) line 25: "- Max Supply: 83,540,184 VRSC"
+
+getblocksubsidy on a VRSC mainnet v1.3.0 node ("miner" value), sampled on both sides of every change:
+  getblocksubsidy        0 -> {'miner': 0.0}   [E002550]
+  getblocksubsidy        1 -> {'miner': 0.09612192}   [E002551]
+  getblocksubsidy        2 -> {'miner': 0.07619047}   [E002553]
+  getblocksubsidy      100 -> {'miner': 3.8095238}   [E002554]
+  getblocksubsidy     5040 -> {'miner': 192.0}   [E002555]
+  getblocksubsidy    10079 -> {'miner': 383.96190476}   [E002556]
+  getblocksubsidy    10080 -> {'miner': 384.0}   [E002557]
+  getblocksubsidy    53279 -> {'miner': 384.0}   [E002558]
+  getblocksubsidy    53280 -> {'miner': 192.0}   [E002559]
+  getblocksubsidy    96479 -> {'miner': 192.0}   [E002560]
+  getblocksubsidy    96480 -> {'miner': 96.0}   [E002561]
+  getblocksubsidy   139679 -> {'miner': 96.0}   [E002563]
+  getblocksubsidy   139680 -> {'miner': 48.0}   [E002565]
+  getblocksubsidy   182879 -> {'miner': 48.0}   [E002566]
+  getblocksubsidy   182880 -> {'miner': 24.0}   [E002567]
+  getblocksubsidy  1277999 -> {'miner': 24.0}   [E002568]
+  getblocksubsidy  1278000 -> {'miner': 12.0}   [E002569]
+  getblocksubsidy  2329919 -> {'miner': 12.0}   [E002570]
+  getblocksubsidy  2329920 -> {'miner': 6.0}   [E002571]
+  getblocksubsidy  3381839 -> {'miner': 6.0}   [E002572]
+  getblocksubsidy  3381840 -> {'miner': 3.0}   [E002573]
+  getblocksubsidy  4433759 -> {'miner': 3.0}   [E002574]
+  getblocksubsidy  4433760 -> {'miner': 1.5}   [E002575]
+  getblocksubsidy  5485679 -> {'miner': 1.5}   [E002576]
+  getblocksubsidy  5485680 -> {'miner': 0.75}   [E002577]
+  getblocksubsidy  6537599 -> {'miner': 0.75}   [E002578]
+  getblocksubsidy  6537600 -> {'miner': 0.375}   [E002579]
+
+Sum of the schedule above: the ramp over blocks 1 to 10,079 (about 1935168), 384 down to 24 over the next eras, then 12 from block 1,278,000 halving every 1,051,920 blocks: about 84,568,128 VRSC.
+README.md says 83,540,184. Difference: about 1,027,944 VRSC.

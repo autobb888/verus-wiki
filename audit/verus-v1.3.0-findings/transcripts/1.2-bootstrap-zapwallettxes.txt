@@ -1,0 +1,19 @@
+# 1.2 -bootstrap sets a misspelled option, so its wallet clean-up never runs
+
+Not run again in the re-check (it means deleting the chain data and downloading the bootstrap archive). What follows is read from the same node's debug.log on 2026-12-12 02:41:21 UTC; the log goes back to 2026-12-08 and covers both -bootstrap starts of 2026-12-11.
+$ grep -c -i "zapping all transactions\|zapwallettxes" debug.log
+0
+$ grep "Rescanning last\|mapWallet.size()" debug.log      (wallet lines of every start in the log)
+2026-12-09 09:43:16 Rescanning last 8 blocks (from block 1353047)...
+2026-12-09 09:43:16 mapWallet.size() = 2017
+2026-12-10 09:42:54 Rescanning last 4 blocks (from block 1354451)...
+2026-12-10 09:42:55 mapWallet.size() = 2017
+2026-12-11 09:42:53 mapWallet.size() = 2031
+2026-12-11 21:01:32 Rescanning last 609 blocks (from block 1348116)...
+2026-12-11 21:01:33 mapWallet.size() = 2039
+2026-12-11 23:18:03 mapWallet.size() = 2039
+2026-12-11 23:32:45 Rescanning last 7935 blocks (from block 1348725)...
+2026-12-11 23:32:51 mapWallet.size() = 2039
+Source (tag v1.3.0):
+  src/init.cpp:1699      OverrideSetArg("-zappwallettxes","2");
+  src/init.cpp:1020      if (GetBoolArg("-zapwallettxes", false)) {

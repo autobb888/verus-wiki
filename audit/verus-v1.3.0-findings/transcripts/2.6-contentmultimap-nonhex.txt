@@ -1,0 +1,16 @@
+# 2.6 A non-hex string inside a contentmultimap array is dropped without an error (returntx true)
+$ verus -testnet updateidentity '{"name": "wikiaudit", "contentmultimap": {"iDy1hqQUpNoQUCesinzADwqKnCM3hfVc8f": "abcd"}}' true false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+0400008085202f8901a7c3d783277f6bf8b61ce637e71b224977c85e969a9c8d26c7484f29632d585d00000000694c67010101012102cec9ec5e31b631a84c7e68e855b57bafeea8533f891e9b3bce10f097b00110564097c388edabab69d893bc2fa0657332e97ca697ded4f5c67ee636d2259691f0f4093aad4e5e72fc95862d662550587cdf3f2e51f6eabeef8334f4432227517a
+… (704 more characters not shown)
+[2026-12-12 02:36:26 UTC, VRSCTEST, exit 0, audit call E002369]
+decoderawtransaction of that hex -> contentmultimap: {"iDy1hqQUpNoQUCesinzADwqKnCM3hfVc8f": ["abcd"]}
+$ verus -testnet updateidentity '{"name": "wikiaudit", "contentmultimap": {"iDy1hqQUpNoQUCesinzADwqKnCM3hfVc8f": ["Alice"]}}' true false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+0400008085202f8901a7c3d783277f6bf8b61ce637e71b224977c85e969a9c8d26c7484f29632d585d00000000694c67010101012102cec9ec5e31b631a84c7e68e855b57bafeea8533f891e9b3bce10f097b0011056409335172c1f83258bfbb7448950d2a7d5c1e66e6b6e50aba70d290799fcfe62d04c4c64379410fab2680ecdec040b1e962d8b102c577584bd4e1e342426c86c
+… (656 more characters not shown)
+[2026-12-12 02:36:27 UTC, VRSCTEST, exit 0, audit call E002371]
+decoderawtransaction of that hex -> contentmultimap: {}
+$ verus -testnet updateidentity '{"name": "wikiaudit", "contentmultimap": {"iDy1hqQUpNoQUCesinzADwqKnCM3hfVc8f": "Alice"}}' true false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+error code: -8
+error message:
+Invalid JSON ID parameter
+[2026-12-12 02:36:28 UTC, VRSCTEST, exit 8, audit call E002373]

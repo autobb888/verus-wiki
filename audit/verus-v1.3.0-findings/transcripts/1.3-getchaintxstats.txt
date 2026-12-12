@@ -1,0 +1,23 @@
+# 1.3 The CLI cannot pass a number to getchaintxstats
+$ verus -testnet getchaintxstats
+{
+  "time": 1797042939,
+  "txcount": 3858385,
+  "window_final_block_hash": "00000003785b067137cad3d1bb8acd19521f284c1168b3852d02c116c93d3f65",
+  "window_block_count": 43200,
+  "window_tx_count": 66768,
+  "window_interval": 2676062,
+  "txrate": 0.02495009457927358
+}
+[2026-12-12 02:36:22 UTC, VRSCTEST, exit 0, audit call E002359]
+$ verus -testnet getchaintxstats 2016
+error code: -1
+error message:
+JSON value is not an integer as expected
+[2026-12-12 02:36:22 UTC, VRSCTEST, exit 1, audit call E002360]
+
+The same call as a raw JSON-RPC request with a JSON number (curl inside the node's container, credentials left out):
+$ curl --user <rpcuser>:<rpcpassword> --data-binary '{"jsonrpc":"1.0","id":"recheck","method":"getchaintxstats","params":[2016]}' -H 'content-type: text/plain;' http://127.0.0.1:18843/
+{"result":{"time":1797043207,"txcount":3858400,"window_final_block_hash":"79fd2a9a9fe7b8ab8e24f2d2367267cc5f3dc61778066cf4d87989daaa802f3e","window_block_count":2016,"window_tx_count":3754,"window_interval":125931,"txrate":0.02980997530393628},"error":null,"id":"recheck"}
+
+[2026-12-12 02:40:53 UTC, VRSCTEST, direct RPC, not through the audit wrapper]

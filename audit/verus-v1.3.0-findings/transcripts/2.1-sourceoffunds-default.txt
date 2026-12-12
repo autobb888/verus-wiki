@@ -1,0 +1,14 @@
+# 2.1 Identity commands pay from the whole wallet when sourceoffunds is left out
+
+The one deliberate call was made on 2026-12-11 23:36 UTC and is not repeated (it spends from whatever the wallet selects):
+
+$ verus -testnet registernamecommitment wikiauditnosrc RCoJ5ucKmVA8TEj41aNwbnxjtRt8mRasQt
+(audit call E001241; the control address was new and held nothing)
+
+Re-check: the transaction it produced, read back from the chain.
+$ verus -testnet getrawtransaction bcac35538b803ddc1e0334613b6d18c6183a53cab6477f55f39a69f8a7ee1df2 1      (summary)
+confirmations: 189, block height: 1356679
+input 0: value 0.01125, from an R-address that is not the control address and was not named in the command (address withheld: it belongs to the node owner's wallet)
+output 0: value 0.0, to RCoJ5ucKmVA8TEj41aNwbnxjtRt8mRasQt (cryptocondition)
+output 1: value 0.01115, to RCoJ5ucKmVA8TEj41aNwbnxjtRt8mRasQt (pubkeyhash)
+[2026-12-12 02:41:43 UTC, VRSCTEST]

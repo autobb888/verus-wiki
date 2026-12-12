@@ -1,0 +1,34 @@
+# 2.7 recoveridentity without the authority fields resets revocation and recovery to the identity itself
+
+Test identity: wikiaudit3@ (i-address i89W2w2MPMKyiqHtPGDFSN7GKERxcHQkz9). Before: revocation authority wikiaudit@ (iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ), recovery authority wikiaudit2@ (i6dSwHKEaoQPo8oX2pmKKanetUu5hrR8bn). It was revoked just before this (see 4-revoked-identity.txt).
+
+## Recover with the minimal JSON
+$ verus -testnet recoveridentity '{"name": "wikiaudit3", "primaryaddresses": ["RTmL4eskC4oj4DTp5b7fE3XQdyHmTMURPy"]}' false false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+89a2e0d3d3484640484940eb0a1c9f70f614b691c7da2725bd1527d8d370f8cb
+[2026-12-12 02:41:18 UTC, VRSCTEST, exit 0, audit call E002507]
+Confirmed in block 1356866. getidentity: status active, flags 0, timelock 0, revocationauthority i89W2w2MPMKyiqHtPGDFSN7GKERxcHQkz9, recoveryauthority i89W2w2MPMKyiqHtPGDFSN7GKERxcHQkz9
+
+## A second revoke now fails
+$ verus -testnet revokeidentity wikiaudit3@ false false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+error code: -8
+error message:
+Identity's recovery authority is itself; revoking would make it irrecoverable
+[2026-12-12 02:41:30 UTC, VRSCTEST, exit 8, audit call E002512]
+
+## Put the authorities back with updateidentity
+$ verus -testnet updateidentity '{"name": "wikiaudit3", "revocationauthority": "wikiaudit@", "recoveryauthority": "wikiaudit2@"}' false false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+8675696793c80bf47d9363c6dbe03d82efd5b18ba2a54cd802e93989a9140048
+[2026-12-12 02:41:32 UTC, VRSCTEST, exit 0, audit call E002514]
+Confirmed in block 1356867. getidentity: status active, flags 0, timelock 0, revocationauthority iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ, recoveryauthority i6dSwHKEaoQPo8oX2pmKKanetUu5hrR8bn
+
+## Revoke again
+$ verus -testnet revokeidentity wikiaudit3@ false false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+b0fd757da44e0e4ec26b1c313b177ace81ab74dbb132748255c2e71c135f00dc
+[2026-12-12 02:41:48 UTC, VRSCTEST, exit 0, audit call E002530]
+Confirmed in block 1356868. getidentity: status revoked, flags 32768, timelock 0, revocationauthority iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ, recoveryauthority i6dSwHKEaoQPo8oX2pmKKanetUu5hrR8bn
+
+## Recover with both authorities named
+$ verus -testnet recoveridentity '{"name": "wikiaudit3", "primaryaddresses": ["RTmL4eskC4oj4DTp5b7fE3XQdyHmTMURPy"], "minimumsignatures": 1, "revocationauthority": "wikiaudit@", "recoveryauthority": "wikiaudit2@"}' false false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+419fbd8aefc8791723ff205547006109cee221a30af6ed5960069824070b9c11
+[2026-12-12 02:42:02 UTC, VRSCTEST, exit 0, audit call E002543]
+Confirmed in block 1356869. getidentity: status active, flags 0, timelock 0, revocationauthority iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ, recoveryauthority i6dSwHKEaoQPo8oX2pmKKanetUu5hrR8bn

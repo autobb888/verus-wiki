@@ -1,0 +1,27 @@
+# 1.4 definecurrency succeeds while DeFi is disabled; the reason is only in debug.log
+$ verus -testnet definecurrency '{"name": "wikiaudit", "options": 32, "proofprotocol": 2, "idregistrationfees": 0.01, "idreferrallevels": 0, "preallocations": [{"wikiaudit@": 1000}]}'
+{
+  "tx": {
+    "txid": "dab91020c7a3a9001befa4dc68cbb8c681c00935725fc333ac5de24502b7db7e",
+    "overwintered": true,
+    "version": 4,
+    "versiongroupid": "892f2085",
+    "locktime": 0,
+    "expiryheight": 1356880,
+    "vin": [
+      {
+        "txid": "5d582d63294f48c7268d9c9a965ec87749221be737e61cb6f86b7f2783d7c3a7",
+        "vout": 0,
+        "scriptSig": {
+          "asm": "010101012102cec9ec5e31b631a84c7e68e855b57bafeea8533f891e9b3bce10f097b0011056406930758f1c56328ce76f6dd405742328e605998e00cc56eb741585d211b7049854794d0f8599f21c4d0d88354e0f720ac48ecaca057870a3dff8ef4d91bfcd0c",
+        
+… (62682 more characters not shown)
+[2026-12-12 02:37:06 UTC, VRSCTEST, exit 0, audit call E002374]
+$ verus -testnet sendrawtransaction 0400008085202f8902a7c3d783277f6bf8b61ce637e71b224977c85e969a…   (the "hex" value returned above, in full)
+error code: -26
+error message:
+16: bad-txns-failed-precheck
+[2026-12-12 02:37:07 UTC, VRSCTEST, exit 26, audit call E002375]
+
+$ grep "DeFi functions temporarily disabled" debug.log | tail -1
+2026-12-12 02:37:06 ERROR: All DeFi functions temporarily disabled for security alert by notification oracle. Import rejected.

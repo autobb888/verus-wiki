@@ -1,0 +1,26 @@
+# 1.6 A freshly bootstrapped node followed a side chain from its only peer, then shut down on the 99-block reorg limit
+
+Observed once, on 2026-12-11, and not repeated. The lines below are read from the same node's debug.log on 2026-12-12 02:41:21 UTC (addresses of peers removed).
+$ grep -c "reorganization has been detected" debug.log
+400
+First occurrence and the lines just before it:
+2026-12-11 21:14:27 TLS: connection to <ip> has been established (tlsv = TLSv1.3 0x0304 / ssl = OpenSSL 1.1.1w  11 Sep 2023 0x1010117f ). Using cipher: TLS_AES_256_GCM_SHA384
+2026-12-11 21:14:27 UpdateTip: new best=99ad4c09cd9a1385c723319d2286dac148a3d1527eea7d739ccf2d314678265d  height=1355878  log2_work=51.572321  log2_stake=71.445837  tx=3856242  date=2026-12-11 21:13:47 progress=1.000001  cache=4.5
+2026-12-11 21:14:27 ProcessMessages: advertizing address <ip>
+2026-12-11 21:14:27 receive version message: /MagicBean:2.0.73/: version 170010, blocks=1356535, us=<ip>, peer=9
+2026-12-11 21:14:27 Added time data, samples 3, offset -26 (+0 minutes)
+2026-12-11 21:14:27 AdvertizeLocal: advertizing address <ip>
+2026-12-11 21:14:30 *** A block chain reorganization has been detected that would roll back 108 blocks! This is larger than the maximum of 99 blocks, and so the node is shutting down for your safety.
+
+Peers that connected between the bootstrap load and the shutdown ("receive version message" lines, 2026-12-11 21:00 to 21:15):
+2026-12-11 21:02:42 receive version message: /MagicBean:2.0.73/: version 170010, blocks=1355840, us=<ip>, peer=3
+2026-12-11 21:14:27 receive version message: /MagicBean:2.0.73/: version 170010, blocks=1356535, us=<ip>, peer=9
+
+Tip lines around the shutdown:
+2026-12-11 21:14:13 UpdateTip: new best=cdfce4a5d0d26fc14cf9453eea9cb52e2e07f93dbfc952d9c3df4fede4bc707a  height=1355877  log2_work=51.572321  log2_stake=71.445837  tx=3856240  date=2026-12-11 21:13:33 progress=1.000001  cache=4.5
+2026-12-11 21:14:27 UpdateTip: new best=99ad4c09cd9a1385c723319d2286dac148a3d1527eea7d739ccf2d314678265d  height=1355878  log2_work=51.572321  log2_stake=71.445837  tx=3856242  date=2026-12-11 21:13:47 progress=1.000001  cache=4.5
+
+Leaving initial block download:
+2026-12-11 21:12:21 Leaving InitialBlockDownload (latching to false)
+2026-12-11 23:23:19 Leaving InitialBlockDownload (latching to false)
+2026-12-11 23:32:59 Leaving InitialBlockDownload (latching to false)

@@ -1,0 +1,54 @@
+# 1.1 getcurrencyconverters with "amount" and no "slippage": re-run
+
+One run, on the VRSCTEST node, as the last step of the re-check. Commands were sent with the node's own CLI inside its container (RPC user and password left out below).
+## Before
+getinfo: VRSCversion 1.3.0, version 2000753, blocks 1356889, longestchain 1356889, connections 2
+[2026-12-12 03:03:49 UTC] baseline
+    getblockcount (20 s client timeout): 1356889   [0 s]
+    last UpdateTip in debug.log: 2026-12-12 03:02:37 UpdateTip: new best=00000009…  height=1356889
+    busiest threads of verusd: verus-httpworke 0.5% CPU (cpu time 10:33.85); verusd 0.0% CPU (cpu time 8:09.97); verus-scriptch 0.0% CPU (cpu time 0:00.01)
+
+## Control: the same call with "slippage"
+$ verus -testnet getcurrencyconverters '{"convertto": "USD", "fromcurrency": [{"currency": "VRSCTEST"}], "amount": 10, "slippage": 0.01}'
+-> exit 0 after 3.0 s; returned normally (a list of 5 entries)
+   first 300 characters: '[\n  {\n    "i4QdaEnkSxkAK4FRhRJcq7V7WgRN2XhzMD": {\n      "version": 1,\n      "options": 33,\n      "name": "VRSC-USD",\n      "currencyid": "i4QdaEnkSxkAK4FRhRJcq7V7WgRN2XhzMD",\n      "parent": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",\n      "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",\n      "notariza'
+[2026-12-12 03:03:54 UTC] after the control call
+    getblockcount (20 s client timeout): 1356889   [0 s]
+    last UpdateTip in debug.log: 2026-12-12 03:02:37 UpdateTip: new best=00000009…  height=1356889
+    busiest threads of verusd: verus-net 0.5% CPU (cpu time 0:08.90); verusd 0.0% CPU (cpu time 8:09.97); verus-scriptch 0.0% CPU (cpu time 0:00.01)
+
+## The call under test: no "slippage"
+[2026-12-12 03:03:57 UTC] $ verus -testnet -rpcclienttimeout=900 getcurrencyconverters '{"convertto": "USD", "fromcurrency": [{"currency": "VRSCTEST"}], "amount": 10}'
+[2026-12-12 03:04:12 UTC] 15 s after the call
+    getblockcount (20 s client timeout): 1356889   [0 s]
+    last UpdateTip in debug.log: 2026-12-12 03:02:37 UpdateTip: new best=00000009…  height=1356889
+    busiest threads of verusd: verus-httpworke 99.9% CPU (cpu time 11:20.05); verusd 0.0% CPU (cpu time 8:09.97); verus-scriptch 0.0% CPU (cpu time 0:00.01)
+[2026-12-12 03:05:17 UTC] 1 minute after
+    getblockcount (20 s client timeout): error: couldn't connect to server: timeout reached (code 0) (make sure server is running and you are connecting to the c   [20 s]
+    last UpdateTip in debug.log: 2026-12-12 03:02:37 UpdateTip: new best=00000009…  height=1356889
+    busiest threads of verusd: verus-httpworke 99.5% CPU (cpu time 12:25.47); verusd 0.0% CPU (cpu time 8:09.97); verus-scriptch 0.0% CPU (cpu time 0:00.01)
+[2026-12-12 03:09:22 UTC] 5 minutes after
+    getblockcount (20 s client timeout): error: couldn't connect to server: timeout reached (code 0) (make sure server is running and you are connecting to the c   [25 s]
+    last UpdateTip in debug.log: 2026-12-12 03:02:37 UpdateTip: new best=00000009…  height=1356889
+    busiest threads of verusd: verus-httpworke 99.9% CPU (cpu time 16:30.94); verus-net 0.5% CPU (cpu time 0:09.10); verusd 0.0% CPU (cpu time 8:09.97)
+[2026-12-12 03:14:17 UTC] 10 minutes after
+    getblockcount (20 s client timeout): error: couldn't connect to server: timeout reached (code 0) (make sure server is running and you are connecting to the c   [20 s]
+    last UpdateTip in debug.log: 2026-12-12 03:02:37 UpdateTip: new best=00000009…  height=1356889
+    busiest threads of verusd: verus-httpworke 99.5% CPU (cpu time 21:25.09); verusd 0.0% CPU (cpu time 8:09.97); verus-scriptch 0.0% CPU (cpu time 0:00.01)
+[2026-12-12 03:19:08 UTC] just before the client timeout (15 minutes)
+    getblockcount (20 s client timeout): error: couldn't connect to server: timeout reached (code 0) (make sure server is running and you are connecting to the c   [20 s]
+    last UpdateTip in debug.log: 2026-12-12 03:02:37 UpdateTip: new best=00000009…  height=1356889
+    busiest threads of verusd: verus-httpworke 99.9% CPU (cpu time 26:15.29); verus-wallet 0.5% CPU (cpu time 0:23.43); verusd 0.0% CPU (cpu time 8:09.97)
+
+[2026-12-12 03:19:10 UTC] The call ended after 901 s: exit 1; output (first 600 characters): "error: couldn't connect to server: timeout reached (code 0)\n(make sure server is running and you are connecting to the correct RPC port)"
+[2026-12-12 03:19:30 UTC] after the call ended
+    getblockcount (20 s client timeout): error: couldn't connect to server: timeout reached (code 0) (make sure server is running and you are connecting to the c   [20 s]
+    last UpdateTip in debug.log: 2026-12-12 03:02:37 UpdateTip: new best=00000009…  height=1356889
+    busiest threads of verusd: verus-httpworke 99.5% CPU (cpu time 26:38.44); verusd 0.0% CPU (cpu time 8:09.97); verus-scriptch 0.0% CPU (cpu time 0:00.01)
+
+RESULT: frozen again.
+- The call did not return within the 900 s client timeout.
+- One getblockcount was answered 15 s after the call. From 1 minute after the call onward no RPC call was answered (five attempts over 15 minutes, each given 20 s).
+- One verus-httpworker thread stayed at about 100% CPU throughout: its CPU time went from 11:20 to 26:38 in the 15 minutes 18 seconds between the first and the last probe.
+- No block was connected after the call: the last UpdateTip is at 03:02:37 (height 1356889), 80 s before it. (This test network also has natural gaps of several minutes, so this line on its own proves little; the node's height against the network's will show after a restart.)
+- The node was left in this state. It was not stopped or restarted as part of this run.

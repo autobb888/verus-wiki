@@ -1,0 +1,37 @@
+# 1.7 getsaplingtree ignores its height argument
+Chain height when run: 1356859
+$ verus -testnet getsaplingtree
+[
+  {
+    "network": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "height": 1356859,
+    "hash": "00000003785b067137cad3d1bb8acd19521f284c1168b3852d02c116c93d3f65",
+    "time": 1797042939,
+    "tree": "015592556f90e0fb929e9b6262602a9fe3654a5b47a39f363a8eda573f1c580409000b01e21ecbf8192991ec58534be58490048927368f9f53d596792edbf43aa42b176301de2e40825e4182ac852e1375ddb97082e7bcc0e4d2c83f9d4e71775671baf03601257f4faa31bb2f7b707d2c2eb91cefa2a1425ce45dbe0144a02f675f850fe51b00000000011a5983c521f07d286b0dc3c
+… (182 more characters not shown)
+[2026-12-12 02:36:23 UTC, VRSCTEST, exit 0, audit call E002362]
+$ verus -testnet getsaplingtree 1000000
+[
+  {
+    "network": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "height": 1356859,
+    "hash": "00000003785b067137cad3d1bb8acd19521f284c1168b3852d02c116c93d3f65",
+    "time": 1797042939,
+    "tree": "015592556f90e0fb929e9b6262602a9fe3654a5b47a39f363a8eda573f1c580409000b01e21ecbf8192991ec58534be58490048927368f9f53d596792edbf43aa42b176301de2e40825e4182ac852e1375ddb97082e7bcc0e4d2c83f9d4e71775671baf03601257f4faa31bb2f7b707d2c2eb91cefa2a1425ce45dbe0144a02f675f850fe51b00000000011a5983c521f07d286b0dc3c
+… (182 more characters not shown)
+[2026-12-12 02:36:23 UTC, VRSCTEST, exit 0, audit call E002363]
+$ verus -testnet getsaplingtree 1000000,1000010,5
+[
+  {
+    "network": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "height": 1356859,
+    "hash": "00000003785b067137cad3d1bb8acd19521f284c1168b3852d02c116c93d3f65",
+    "time": 1797042939,
+    "tree": "015592556f90e0fb929e9b6262602a9fe3654a5b47a39f363a8eda573f1c580409000b01e21ecbf8192991ec58534be58490048927368f9f53d596792edbf43aa42b176301de2e40825e4182ac852e1375ddb97082e7bcc0e4d2c83f9d4e71775671baf03601257f4faa31bb2f7b707d2c2eb91cefa2a1425ce45dbe0144a02f675f850fe51b00000000011a5983c521f07d286b0dc3c
+… (182 more characters not shown)
+[2026-12-12 02:36:24 UTC, VRSCTEST, exit 0, audit call E002364]
+$ verus -testnet getsaplingtree -1
+error code: -8
+error message:
+Invalid block range for currency state
+[2026-12-12 02:36:24 UTC, VRSCTEST, exit 8, audit call E002365]

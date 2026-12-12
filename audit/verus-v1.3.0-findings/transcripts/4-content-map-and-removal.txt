@@ -1,0 +1,488 @@
+# 4. updateidentity and the content map: replacement on every update, and the removal forms
+
+Test identity: wikiaudit@ (VRSCTEST). Two fresh keys are used so that earlier test data does not get in the way.
+$ verus -testnet getvdxfid wikirecheck.a13192
+{
+  "vdxfid": "iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp",
+  "indexid": "xFBpnzLmMiwX92YFzHg5ttdPGLaEiCHuax",
+  "hash160result": "f460fb378c6a0c7db60c5446f9523768fc107f4b",
+  "qualifiedname": {
+    "namespace": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "name": "wikirecheck.a13192"
+  }
+}
+[2026-12-12 02:39:10 UTC, VRSCTEST, exit 0, audit call E002410]
+$ verus -testnet getvdxfid wikirecheck.b13192
+{
+  "vdxfid": "iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd",
+  "indexid": "xNagYA33L3BhDcd226djUgDkKgZjaiGuH3",
+  "hash160result": "86be49ba317755b0ec01a906c7d1449b569f9a9c",
+  "qualifiedname": {
+    "namespace": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "name": "wikirecheck.b13192"
+  }
+}
+[2026-12-12 02:39:11 UTC, VRSCTEST, exit 0, audit call E002413]
+$ verus -testnet signdata '{"address": "wikiaudit@", "messagehex": "7365636f6e642076616c7565", "hashtype": "blake2b"}'
+{
+  "signaturedata": {
+    "version": 1,
+    "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "hashtype": 1,
+    "signaturehash": "f7f87126c62007a045620898e707314e75e3fddbc276ab4c58e9abfb9fd1ac51",
+    "identityid": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "signaturetype": 1,
+    "signature": "AgE9tBQAAUEf43r1jJ0Sq6NUEKowVajAl2g54g+m527TnCBjQx2NsNkMXJnhGtagBPNfXgl1ZEMxFbGQZF/zQrDQCFuxP1Iyng=="
+  },
+  "system": "VRSCTEST",
+  "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+  "hashtype": "b
+… (391 more characters not shown)
+[2026-12-12 02:39:11 UTC, VRSCTEST, exit 0, audit call E002416]
+KA = iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp
+KB = iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd
+valuehash for 7365636f6e642076616c7565 (the "hash" field above) = f7f87126c62007a045620898e707314e75e3fddbc276ab4c58e9abfb9fd1ac51
+
+## Step 1: write one value under KA and one under KB
+$ verus -testnet updateidentity '{"name": "wikiaudit", "contentmultimap": {"iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp": ["66697273742076616c7565"], "iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd": ["7365636f6e642076616c7565"]}}' false false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+4808c8868c2f9b56fba51684eeaa1966d4d13f645690fd24cdddf5242abc2b34
+[2026-12-12 02:39:17 UTC, VRSCTEST, exit 0, audit call E002422]
+Confirmed in block 1356863.
+
+## Step 2: update with {"name": ...} only
+$ verus -testnet updateidentity '{"name": "wikiaudit"}' false false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+9982402bfb6cf89e67f2f2f221dc2b107329fc7634cbbbd5e7d76a55f5794d5c
+[2026-12-12 02:40:37 UTC, VRSCTEST, exit 0, audit call E002463]
+Confirmed in block 1356865.
+$ verus -testnet getidentitycontent wikiaudit@ 0 0 false 0 iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp
+{
+  "fullyqualifiedname": "wikiaudit.VRSCTEST@",
+  "status": "active",
+  "canspendfor": true,
+  "cansignfor": true,
+  "blockheight": 1356865,
+  "fromheight": 0,
+  "toheight": 1356866,
+  "txid": "9982402bfb6cf89e67f2f2f221dc2b107329fc7634cbbbd5e7d76a55f5794d5c",
+  "vout": 0,
+  "identity": {
+    "version": 3,
+    "flags": 0,
+    "primaryaddresses": [
+      "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu"
+    ],
+    "minimumsignatures": 1,
+    "name": "wikiaudit",
+    "identityaddress": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "parent": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "contentmap": {
+    },
+    "contentmultimap": {
+      "iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp": [
+        "66697273742076616c7565"
+      ],
+      "iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd": [
+        "7365636f6e642076616c7565"
+      ]
+    },
+    "revocationauthority": "iFLRqx76KiQZvTo
+… (108 more characters not shown)
+[2026-12-12 02:41:10 UTC, VRSCTEST, exit 0, audit call E002495]
+-> values under iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp: ["66697273742076616c7565"]
+getidentity after step 2: "contentmultimap": {}
+
+## Step 3: write the same value under KB a second time
+$ verus -testnet updateidentity '{"name": "wikiaudit", "contentmultimap": {"iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd": ["7365636f6e642076616c7565"]}}' false false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+e9cafe413bea77723c59f8c491bc7d4e002802ff3385a79202eba06746c0282e
+[2026-12-12 02:41:13 UTC, VRSCTEST, exit 0, audit call E002498]
+Confirmed in block 1356866.
+$ verus -testnet getidentitycontent wikiaudit@ 0 0 false 0 iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd
+{
+  "fullyqualifiedname": "wikiaudit.VRSCTEST@",
+  "status": "active",
+  "canspendfor": true,
+  "cansignfor": true,
+  "blockheight": 1356866,
+  "fromheight": 0,
+  "toheight": 1356867,
+  "txid": "e9cafe413bea77723c59f8c491bc7d4e002802ff3385a79202eba06746c0282e",
+  "vout": 0,
+  "identity": {
+    "version": 3,
+    "flags": 0,
+    "primaryaddresses": [
+      "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu"
+    ],
+    "minimumsignatures": 1,
+    "name": "wikiaudit",
+    "identityaddress": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "parent": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "contentmap": {
+    },
+    "contentmultimap": {
+      "iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp": [
+        "66697273742076616c7565"
+      ],
+      "iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd": [
+        "7365636f6e642076616c7565",
+        "7365636f6e642076616c7565"
+      ]
+    },
+    "re
+… (144 more characters not shown)
+[2026-12-12 02:41:34 UTC, VRSCTEST, exit 0, audit call E002520]
+-> values under iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd: ["7365636f6e642076616c7565", "7365636f6e642076616c7565"]
+
+## Step 4: removal action 3 (remove all values of a key) for KA
+$ verus -testnet updateidentity '{"name": "wikiaudit", "contentmultimap": {"i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY": [{"i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY": {"version": 1, "action": 3, "entrykey": "iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp"}}]}}' false false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+b94702878911b413b42aac1ac0318e8b5d5014887f65d7a55932ce45d35796d0
+[2026-12-12 02:41:37 UTC, VRSCTEST, exit 0, audit call E002523]
+Confirmed in block 1356867.
+$ verus -testnet getidentitycontent wikiaudit@ 0 0 false 0 iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp
+{
+  "fullyqualifiedname": "wikiaudit.VRSCTEST@",
+  "status": "active",
+  "canspendfor": true,
+  "cansignfor": true,
+  "blockheight": 1356867,
+  "fromheight": 0,
+  "toheight": 1356868,
+  "txid": "b94702878911b413b42aac1ac0318e8b5d5014887f65d7a55932ce45d35796d0",
+  "vout": 0,
+  "identity": {
+    "version": 3,
+    "flags": 0,
+    "primaryaddresses": [
+      "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu"
+    ],
+    "minimumsignatures": 1,
+    "name": "wikiaudit",
+    "identityaddress": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "parent": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "contentmap": {
+    },
+    "contentmultimap": {
+      "iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd": [
+        "7365636f6e642076616c7565"
+      ]
+    },
+    "revocationauthority": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "recoveryauthority": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+   
+… (20 more characters not shown)
+[2026-12-12 02:41:49 UTC, VRSCTEST, exit 0, audit call E002535]
+-> values under iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp: []
+$ verus -testnet getidentitycontent wikiaudit@ 0 0 false 0 iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp true
+{
+  "fullyqualifiedname": "wikiaudit.VRSCTEST@",
+  "status": "active",
+  "canspendfor": true,
+  "cansignfor": true,
+  "blockheight": 1356867,
+  "fromheight": 0,
+  "toheight": 1356868,
+  "txid": "b94702878911b413b42aac1ac0318e8b5d5014887f65d7a55932ce45d35796d0",
+  "vout": 0,
+  "identity": {
+    "version": 3,
+    "flags": 0,
+    "primaryaddresses": [
+      "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu"
+    ],
+    "minimumsignatures": 1,
+    "name": "wikiaudit",
+    "identityaddress": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "parent": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "contentmap": {
+    },
+    "contentmultimap": {
+      "iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp": [
+        "66697273742076616c7565"
+      ],
+      "iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd": [
+        "7365636f6e642076616c7565"
+      ]
+    },
+    "revocationauthority": "iFLRqx76KiQZvTo
+… (108 more characters not shown)
+[2026-12-12 02:41:50 UTC, VRSCTEST, exit 0, audit call E002536]
+-> values under iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp (keepdeleted true): ["66697273742076616c7565"]
+
+## Step 5: removal action 1 (remove one value) for KB with valuehash
+$ verus -testnet updateidentity '{"name": "wikiaudit", "contentmultimap": {"i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY": [{"i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY": {"version": 1, "action": 1, "entrykey": "iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd", "valuehash": "f7f87126c62007a045620898e707314e75e3fddbc276ab4c58e9abfb9fd1ac51"}}]}}' false false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+c0c74d91fbf471df2169d3bfa1cc169037d55ec87249859e662c2839ed710463
+[2026-12-12 02:41:52 UTC, VRSCTEST, exit 0, audit call E002538]
+Confirmed in block 1356868.
+$ verus -testnet getidentitycontent wikiaudit@ 0 0 false 0 iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd
+{
+  "fullyqualifiedname": "wikiaudit.VRSCTEST@",
+  "status": "active",
+  "canspendfor": true,
+  "cansignfor": true,
+  "blockheight": 1356868,
+  "fromheight": 0,
+  "toheight": 1356869,
+  "txid": "c0c74d91fbf471df2169d3bfa1cc169037d55ec87249859e662c2839ed710463",
+  "vout": 0,
+  "identity": {
+    "version": 3,
+    "flags": 0,
+    "primaryaddresses": [
+      "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu"
+    ],
+    "minimumsignatures": 1,
+    "name": "wikiaudit",
+    "identityaddress": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "parent": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "contentmap": {
+    },
+    "contentmultimap": {
+      "iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd": [
+        "7365636f6e642076616c7565"
+      ]
+    },
+    "revocationauthority": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "recoveryauthority": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+   
+… (20 more characters not shown)
+[2026-12-12 02:42:03 UTC, VRSCTEST, exit 0, audit call E002546]
+-> values under iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd: ["7365636f6e642076616c7565"]
+
+## Step 6: write the value under KB again, and a new value under KA
+$ verus -testnet updateidentity '{"name": "wikiaudit", "contentmultimap": {"iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd": ["7365636f6e642076616c7565"], "iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp": ["74686972642076616c7565"]}}' false false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+10e050f6c2eb02773b44440abfad149f3c5176442432f53fa9d215445cd87f0f
+[2026-12-12 02:42:06 UTC, VRSCTEST, exit 0, audit call E002548]
+Confirmed in block 1356869.
+$ verus -testnet getidentitycontent wikiaudit@ 0 0 false 0 iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd
+{
+  "fullyqualifiedname": "wikiaudit.VRSCTEST@",
+  "status": "active",
+  "canspendfor": true,
+  "cansignfor": true,
+  "blockheight": 1356869,
+  "fromheight": 0,
+  "toheight": 1356871,
+  "txid": "10e050f6c2eb02773b44440abfad149f3c5176442432f53fa9d215445cd87f0f",
+  "vout": 0,
+  "identity": {
+    "version": 3,
+    "flags": 0,
+    "primaryaddresses": [
+      "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu"
+    ],
+    "minimumsignatures": 1,
+    "name": "wikiaudit",
+    "identityaddress": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "parent": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "contentmap": {
+    },
+    "contentmultimap": {
+      "iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp": [
+        "74686972642076616c7565"
+      ],
+      "iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd": [
+        "7365636f6e642076616c7565",
+        "7365636f6e642076616c7565"
+      ]
+    },
+    "re
+… (144 more characters not shown)
+[2026-12-12 02:44:57 UTC, VRSCTEST, exit 0, audit call E002626]
+-> values under iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd: ["7365636f6e642076616c7565", "7365636f6e642076616c7565"]
+
+## Step 7: removal action 2 (remove all equal values) for KB with valuehash
+$ verus -testnet updateidentity '{"name": "wikiaudit", "contentmultimap": {"i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY": [{"i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY": {"version": 1, "action": 2, "entrykey": "iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd", "valuehash": "f7f87126c62007a045620898e707314e75e3fddbc276ab4c58e9abfb9fd1ac51"}}]}}' false false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+3b9df102eafaccd9ee93b32163f5950b1f785b3a7c309a7833c610a7583300b3
+[2026-12-12 02:44:59 UTC, VRSCTEST, exit 0, audit call E002629]
+Confirmed in block 1356871.
+$ verus -testnet getidentitycontent wikiaudit@ 0 0 false 0 iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd
+{
+  "fullyqualifiedname": "wikiaudit.VRSCTEST@",
+  "status": "active",
+  "canspendfor": true,
+  "cansignfor": true,
+  "blockheight": 1356871,
+  "fromheight": 0,
+  "toheight": 1356872,
+  "txid": "3b9df102eafaccd9ee93b32163f5950b1f785b3a7c309a7833c610a7583300b3",
+  "vout": 0,
+  "identity": {
+    "version": 3,
+    "flags": 0,
+    "primaryaddresses": [
+      "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu"
+    ],
+    "minimumsignatures": 1,
+    "name": "wikiaudit",
+    "identityaddress": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "parent": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "contentmap": {
+    },
+    "contentmultimap": {
+      "iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp": [
+        "74686972642076616c7565"
+      ]
+    },
+    "revocationauthority": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "recoveryauthority": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "
+… (18 more characters not shown)
+[2026-12-12 02:45:33 UTC, VRSCTEST, exit 0, audit call E002649]
+-> values under iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd: []
+$ verus -testnet getidentitycontent wikiaudit@ 0 0 false 0 iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp
+{
+  "fullyqualifiedname": "wikiaudit.VRSCTEST@",
+  "status": "active",
+  "canspendfor": true,
+  "cansignfor": true,
+  "blockheight": 1356871,
+  "fromheight": 0,
+  "toheight": 1356872,
+  "txid": "3b9df102eafaccd9ee93b32163f5950b1f785b3a7c309a7833c610a7583300b3",
+  "vout": 0,
+  "identity": {
+    "version": 3,
+    "flags": 0,
+    "primaryaddresses": [
+      "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu"
+    ],
+    "minimumsignatures": 1,
+    "name": "wikiaudit",
+    "identityaddress": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "parent": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "contentmap": {
+    },
+    "contentmultimap": {
+      "iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp": [
+        "74686972642076616c7565"
+      ]
+    },
+    "revocationauthority": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "recoveryauthority": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "
+… (18 more characters not shown)
+[2026-12-12 02:45:33 UTC, VRSCTEST, exit 0, audit call E002650]
+-> values under iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp: ["74686972642076616c7565"]
+
+## Step 8: removal action 4 (clear everything)
+$ verus -testnet updateidentity '{"name": "wikiaudit", "contentmultimap": {"i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY": [{"i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY": {"version": 1, "action": 4}}]}}' false false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+6df815786ec20e521935cc132e0a23c636be07e51fcb3b21b47bdb7fcc613c42
+[2026-12-12 02:45:36 UTC, VRSCTEST, exit 0, audit call E002652]
+Confirmed in block 1356872.
+$ verus -testnet getidentitycontent wikiaudit@ 0 0 false 0 iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp
+{
+  "fullyqualifiedname": "wikiaudit.VRSCTEST@",
+  "status": "active",
+  "canspendfor": true,
+  "cansignfor": true,
+  "blockheight": 1356872,
+  "fromheight": 0,
+  "toheight": 1356873,
+  "txid": "6df815786ec20e521935cc132e0a23c636be07e51fcb3b21b47bdb7fcc613c42",
+  "vout": 0,
+  "identity": {
+    "version": 3,
+    "flags": 0,
+    "primaryaddresses": [
+      "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu"
+    ],
+    "minimumsignatures": 1,
+    "name": "wikiaudit",
+    "identityaddress": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "parent": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "contentmap": {
+    },
+    "contentmultimap": {
+    },
+    "revocationauthority": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "recoveryauthority": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "timelock": 0
+  }
+}
+[2026-12-12 02:48:19 UTC, VRSCTEST, exit 0, audit call E002681]
+-> values under iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp: []
+
+## Step 9: write a value under KA after the clear
+$ verus -testnet updateidentity '{"name": "wikiaudit", "contentmultimap": {"iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp": ["666f757274682076616c7565"]}}' false false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+1456820f3cae21e9ad48190734fe5c3906b8f23e92c732d8cffa2a29acd908a2
+[2026-12-12 02:48:25 UTC, VRSCTEST, exit 0, audit call E002683]
+Confirmed in block 1356873.
+$ verus -testnet getidentitycontent wikiaudit@ 0 0 false 0 iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp
+{
+  "fullyqualifiedname": "wikiaudit.VRSCTEST@",
+  "status": "active",
+  "canspendfor": true,
+  "cansignfor": true,
+  "blockheight": 1356873,
+  "fromheight": 0,
+  "toheight": 1356875,
+  "txid": "1456820f3cae21e9ad48190734fe5c3906b8f23e92c732d8cffa2a29acd908a2",
+  "vout": 0,
+  "identity": {
+    "version": 3,
+    "flags": 0,
+    "primaryaddresses": [
+      "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu"
+    ],
+    "minimumsignatures": 1,
+    "name": "wikiaudit",
+    "identityaddress": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "parent": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "contentmap": {
+    },
+    "contentmultimap": {
+      "iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp": [
+        "666f757274682076616c7565"
+      ]
+    },
+    "revocationauthority": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "recoveryauthority": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+   
+… (20 more characters not shown)
+[2026-12-12 02:48:36 UTC, VRSCTEST, exit 0, audit call E002687]
+-> values under iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp: ["666f757274682076616c7565"]
+$ verus -testnet getidentitycontent wikiaudit@ 0 0 false 0 iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp true
+{
+  "fullyqualifiedname": "wikiaudit.VRSCTEST@",
+  "status": "active",
+  "canspendfor": true,
+  "cansignfor": true,
+  "blockheight": 1356873,
+  "fromheight": 0,
+  "toheight": 1356876,
+  "txid": "1456820f3cae21e9ad48190734fe5c3906b8f23e92c732d8cffa2a29acd908a2",
+  "vout": 0,
+  "identity": {
+    "version": 3,
+    "flags": 0,
+    "primaryaddresses": [
+      "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu"
+    ],
+    "minimumsignatures": 1,
+    "name": "wikiaudit",
+    "identityaddress": "iFLRqx76KiQZvToRcneN36CmZkHHTGXJvJ",
+    "parent": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "systemid": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "contentmap": {
+    },
+    "contentmultimap": {
+      "iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp": [
+        "66697273742076616c7565",
+        "74686972642076616c7565",
+        "666f757274682076616c7565"
+      ],
+      "iHka5MbxUiy2bSjzAQyaWHhDJ2Yif8tGNd": [
+        "7365636f6e6420
+… (214 more characters not shown)
+[2026-12-12 02:48:37 UTC, VRSCTEST, exit 0, audit call E002688]
+-> values under iAMiLBugWQirWrfE8c1vvW6rEgZDv5dztp (keepdeleted true): ["66697273742076616c7565", "74686972642076616c7565", "666f757274682076616c7565"]

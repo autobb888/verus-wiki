@@ -1,0 +1,35 @@
+# 2.5 makeoffer with returntx true still broadcasts a transaction (takeoffer does not)
+
+## takeoffer with returntx true: nothing is broadcast
+$ verus -testnet takeoffer RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu '{"txid": "17ffeb0d87ef3f109676547bceaf144f77c15eb8a7c855e8d1cc09a653e03954", "changeaddress": "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu", "deliver": {"currency": "USD", "amount": 0.5}, "accept": {"address": "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu", "currency": "VRSCTEST", "amount": 0.5}}' true
+{
+  "fee": 0.00010000,
+  "tx": "0400008085202f89035439e053a609ccd1e855c8a7b85ec1774f14afce7b547696103fef870debff1700000000694c670183010121033db16b6b11624c5a48d2b4bb5f43ad9d8a0d1e8ec39cf64196555f3b229a1527407d05eb7ee5c7ca386c6ee820fcabd4f1b2652dd6bae85e95c1a00a5711afb16147e8774e05e4376634bf3f3d9bcbbb
+… (1103 more characters not shown)
+[2026-12-12 02:40:43 UTC, VRSCTEST, exit 0, audit call E002473]
+Keys returned: ['fee', 'tx']. The returned transaction (3da1d8c598ad852e…) is in the mempool afterwards: False
+
+## takeoffer sent
+$ verus -testnet takeoffer RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu '{"txid": "17ffeb0d87ef3f109676547bceaf144f77c15eb8a7c855e8d1cc09a653e03954", "changeaddress": "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu", "deliver": {"currency": "USD", "amount": 0.5}, "accept": {"address": "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu", "currency": "VRSCTEST", "amount": 0.5}}'
+{
+  "fee": 0.00010000,
+  "txid": "82382c6bac5abbbc668c5a8e81a3e77979fc3eb667c41192f344aceab0db026b"
+}
+[2026-12-12 02:40:47 UTC, VRSCTEST, exit 0, audit call E002480]
+
+## makeoffer with returntx true
+$ verus -testnet makeoffer RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu '{"changeaddress": "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu", "offer": {"currency": "VRSCTEST", "amount": 0.02}, "for": {"address": "RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu", "currency": "USD", "amount": 0.02}}' true
+{
+  "signstatus": "complete",
+  "hex": "0400008085202f890121f0c1f94564b179af7dadf4404679f04c3fe351ca63b27a40c7b1ab3d49efca00000000694c67018301012102cec9ec5e31b631a84c7e68e855b57bafeea8533f891e9b3bce10f097b00110564095ca1f8e26b80d38b7f58a4c1bef9e98fd90f76129cb597af43166045aee122d13c6c7e45e253716e1398e
+… (273 more characters not shown)
+[2026-12-12 02:40:49 UTC, VRSCTEST, exit 0, audit call E002482]
+Keys returned: ['hex', 'signstatus']. The returned offer transaction spends output 0 of caef493dabb1c7407ab263ca51e33f4cf0794640f4ad7daf79b16445f9c1f021.
+getrawmempool right after the call contains caef493dabb1c7407ab263ca51e33f4cf0794640f4ad7daf79b16445f9c1f021: True
+$ verus -testnet getrawtransaction caef493dabb1c7407ab263ca51e33f4cf0794640f4ad7daf79b16445f9c1f021 1
+{
+  "hex":
+… (3699 more characters not shown)
+[2026-12-12 02:40:50 UTC, VRSCTEST, exit 0, audit call E002485]
+That transaction (unconfirmed) has outputs: [(0.02, ['RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu']), (0.0191, ['RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu'])]
+Two blocks later it has 2 confirmation(s); the offer itself was never posted.
