@@ -423,6 +423,8 @@ recoveridentity '{"name":"<id>","primaryaddresses":["<new R-address>"]}'
 A second `revokeidentity` then fails with "Identity's recovery authority is
 itself; revoking would make it irrecoverable" (E001776). `updateidentity`
 behaves differently: fields left out keep their current values (E001250).
+The same identity, revoked again later and recovered with both authorities
+named in the JSON, kept them (E002040).
 
 Why it matters: the reason for separate authorities is to survive a key
 compromise. A recovery that follows the short form silently removes that
@@ -532,6 +534,18 @@ so in the help text.
 - **`definecurrency` field `notarizationreward`** appears in older examples;
   no source file reads it (0 matches in `src`).
 
+- **An unlock request waits the delay plus the transaction expiry window.**
+  *Reproduced live:* an identity locked with `setunlockdelay` 3 was sent
+  `setidentitytimelock '{"unlockatblock": <current height>}'` at tip 1356733
+  (E001965). The number passed is not used: the identity then showed
+  `timelock: 1356757`, the unlock transaction's expiry height (next height
+  + 20) plus the delay (`CIdentity::Unlock`, `src/pbaas/identity.h:662-682`).
+  Sending was refused until that height had passed and worked after it
+  (E001969, E002120). The help text says the unlock "will still require
+  waiting for the specified unlock delay"; the extra 20 or so blocks are not
+  mentioned. On an identity that is not delay-locked the same field sets an
+  absolute lock and a height inside the expiry window is refused, with a clear
+  message (E001827 accepted at tip + 25).
 - **`-bootstrap` is not a one-time switch.** It removes the chain data and
   downloads the archive on every start that carries it
   (`src/init.cpp:1688-1710`). Left in a service definition with automatic
