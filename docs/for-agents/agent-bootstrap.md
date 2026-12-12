@@ -184,6 +184,7 @@ See [RPC API Overview](../developers/rpc-api-overview.md) for language-specific 
 
 ```bash
 # Option 1: systemd (if you have root)
+# (older versions of this guide added -fastload here; v1.3.0-1 removed that flag and ignores it)
 sudo tee /etc/systemd/system/verusd.service << EOF
 [Unit]
 Description=Verus Daemon

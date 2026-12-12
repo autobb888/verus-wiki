@@ -274,6 +274,16 @@ echo '{"name":"test","primaryaddresses":["Raddr"]}' | python3 -m json.tool
 
 ---
 
+## `-fastload` No Longer Does Anything
+
+**When:** Starting `verusd` v1.3.0-1 or later with `-fastload`, usually from an old script, systemd unit or Docker command.
+
+**What happens:** Nothing visible. The daemon starts and syncs normally, but the flag is ignored: v1.3.0-1 removed it. It is no longer listed in `verusd -help`, and the daemon does not report an unknown option. On v1.3.0 and earlier the flag traded up to 4 GB of RAM for a faster load.
+
+**Solution:** Remove `-fastload` from your start command and from `VRSC.conf` (`fastload=1`) if you set it there. Start with plain `./verusd` (or `./verusd -testnet`). Leaving the flag in place does no harm, but it has no effect.
+
+---
+
 ## See Also
 
 - [Sync Issues](./sync-issues.md) — Blockchain sync problems

@@ -8,3 +8,4 @@ audit/log/
 audit/.cache/
 __pycache__/
 audit/PAUSE
+audit/recheck/out/

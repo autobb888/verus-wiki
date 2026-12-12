@@ -4,6 +4,19 @@ The running list of everything this audit could not prove live because DeFi is
 switched off on the chain. When the notification oracle lifts the switch, work
 through this file top to bottom to complete the audit.
 
+## Before anything else: run the findings re-check
+
+Planned by the owner on 2026-12-12: once DeFi is live, run the re-check of the
+core-developer findings again, then work through the rest of this file.
+
+```bash
+audit/recheck/run_all.sh
+```
+
+See `audit/recheck/README.md`. Last runs: v1.3.0 and v1.3.0-1, both on
+2026-12-12 with DeFi disabled (`audit/verus-v1.3.0-findings/`). The 1.4 check
+there expects DeFi to be off, so its FAIL is the first sign that DeFi is back.
+
 ## How to tell DeFi is back
 
 Broadcast a currency definition from a sandbox identity (step 1 below). While
