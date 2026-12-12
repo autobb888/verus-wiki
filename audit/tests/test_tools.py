@@ -173,7 +173,7 @@ class LeakCheck(unittest.TestCase):
         self.assertTrue(self.leaks("curl -u x:s3cretpassw0rd"))
 
     def test_generated_credential_pattern_reported(self):
-        self.assertTrue(self.leaks("curl -s -u rpcuser:rpcpassword http://x"))
+        self.assertTrue(self.leaks("curl -s -u user1234567890:pass0123456789abcdef0123456789abcdef http://x"))
         self.assertEqual(self.leaks("curl -s -u rpcuser:rpcpassword http://x"), [])
 
 
