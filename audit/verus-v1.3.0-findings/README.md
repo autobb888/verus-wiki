@@ -21,8 +21,9 @@ Five items seem worth a developer's time before the rest.
 1. **1.1 A read-only RPC call freezes the node.** `getcurrencyconverters` with
    `amount` and no `slippage` never returns. Within a minute the node stops
    answering every other RPC call, and it connects no more blocks, with one
-   RPC worker thread at 100% CPU. It does not recover; the first time it also
-   ignored `SIGTERM`. Seen on 2026-12-11 and again in the re-check,
+   RPC worker thread at 100% CPU. It does not recover and it ignores
+   `SIGTERM`: both times the daemon had to be killed. In the second run it
+   stood still for 75 minutes while the network produced 61 blocks. Seen on 2026-12-11 and again in the re-check,
    as its last step; the same call with a `slippage` value returns in 3
    seconds. Any client with RPC access can do this with one call. The search
    loop in `GetNecessaryAmountForConversion` has no iteration limit and runs
@@ -92,7 +93,7 @@ froze the node again.
 
 | # | Item | Second check | Result | Transcript |
 |---|---|---|---|---|
-| 1.1 | `getcurrencyconverters` with `amount` and no `slippage` freezes the node | Run again, once, last | **Froze again**: no return in 15 minutes, RPC dead from the first minute, one thread at 100% CPU | [1.1-getcurrencyconverters-freeze.txt](transcripts/1.1-getcurrencyconverters-freeze.txt) |
+| 1.1 | `getcurrencyconverters` with `amount` and no `slippage` freezes the node | Run again, once, last | **Froze again**: no return, RPC dead from the first minute, one thread at 100% CPU, no block connected for 75 minutes, `SIGTERM` ignored | [1.1-getcurrencyconverters-freeze.txt](transcripts/1.1-getcurrencyconverters-freeze.txt) |
 | 1.2 | `-bootstrap` sets a misspelled option (`-zappwallettxes`), so its wallet clean-up never runs | Source re-read; log of both `-bootstrap` starts re-read | Same | [1.2-bootstrap-zapwallettxes.txt](transcripts/1.2-bootstrap-zapwallettxes.txt) |
 | 1.3 | The CLI cannot pass a number to `getchaintxstats` | Run again | Same | [1.3-getchaintxstats.txt](transcripts/1.3-getchaintxstats.txt) |
 | 1.4 | `definecurrency` succeeds while DeFi is disabled; the reason is only in `debug.log` | Run again | Same | [1.4-definecurrency-defi-disabled.txt](transcripts/1.4-definecurrency-defi-disabled.txt) |

@@ -70,10 +70,14 @@ the daemon.
 | 03:05:17 to 03:19:30 | `getblockcount` is not answered (five attempts, 20 s each). The same thread is at 99.5 to 99.9% CPU at every look; its CPU time grows from 11:20 to 26:38. |
 | 03:19:10 | The call ends with the client's timeout, not with an answer. |
 
-No block was connected after the call: the last `UpdateTip` is at 03:02:37.
-On its own that proves little, since this test network also has natural gaps
-of several minutes; the first run showed it over 76 minutes. The node was left
-frozen at the end of the run.
+No block was connected after the call: the last `UpdateTip` is at 03:02:37,
+height 1356889. The node stayed like that for 75 minutes, until it was
+restarted at 04:18:37, with the same thread still at 99.9% CPU (85 minutes of
+CPU time by then). `SIGTERM` was ignored again: the daemon did not exit within
+a 120 s grace period and was killed. After the restart it connected blocks
+1356890 to 1356960; 61 of them have a block time inside the freeze, so the
+network was producing blocks throughout and the node took none of them. The
+wallet and chain data were intact after the forced stop.
 
 One difference from the first run: an RPC call was still answered 15 seconds
 in. That fits the code. `LOCK(cs_main)` at `:7266` is taken once per converter
@@ -710,7 +714,7 @@ registered) were read again and are as described.
   1.6, 2.1) were confirmed from the node's log and from the chain. Every
   result matched the first pass. The commands and output are in
   [`transcripts/`](transcripts/). Item 1.1 was run last and froze the node
-  again.
+  again; the node was restarted 75 minutes later.
 
 Still source only, with the reason given in each item: 1.5, 2.4 and rows
 3.13 to 3.18.

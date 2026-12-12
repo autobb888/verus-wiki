@@ -50,5 +50,16 @@ RESULT: frozen again.
 - The call did not return within the 900 s client timeout.
 - One getblockcount was answered 15 s after the call. From 1 minute after the call onward no RPC call was answered (five attempts over 15 minutes, each given 20 s).
 - One verus-httpworker thread stayed at about 100% CPU throughout: its CPU time went from 11:20 to 26:38 in the 15 minutes 18 seconds between the first and the last probe.
-- No block was connected after the call: the last UpdateTip is at 03:02:37 (height 1356889), 80 s before it. (This test network also has natural gaps of several minutes, so this line on its own proves little; the node's height against the network's will show after a restart.)
-- The node was left in this state. It was not stopped or restarted as part of this run.
+- No block was connected after the call: the last UpdateTip is at 03:02:37 (height 1356889), 80 s before it.
+- The node was left in this state at the end of the run.
+
+## Afterwards: restart, 75 minutes later
+
+[2026-12-12 04:18:37 UTC] Still frozen: last UpdateTip unchanged (03:02:37, height 1356889); the same verus-httpworker thread at 99.9% CPU, CPU time 85:38.
+$ docker restart -t 120 <container>
+-> took 121 s: the daemon did not exit on SIGTERM within the 120 s grace period and was killed with SIGKILL.
+[04:20:50] daemon starts; "Loading block index..." until 04:26, "Rewinding blocks if needed..." until 04:29
+[04:29:46] getinfo: blocks 1356960, longestchain 1356960, connections 2, errors ""
+
+The network had moved on while the node stood still: blocks 1356890 to 1356960 were connected only after the restart. 61 of them carry a block time between 03:03:57 (the call) and 04:18:37 (the restart); block 1356890 has block time 03:03:42.
+The wallet and the test identities were intact after the forced stop (mapWallet.size() = 2125 at load; balances as before).
