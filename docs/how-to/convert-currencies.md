@@ -248,4 +248,4 @@ verus sendcurrency '*' '[{"address":"DEST","amount":N,"currency":"SRC","convertt
 
 ---
 
-*As of Verus v1.2.x.*
+*Checked against the Verus v1.3.0 help text and source. Conversions are paused network-wide as of December 2026, so the examples were not re-run.*

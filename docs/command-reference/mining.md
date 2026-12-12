@@ -11,7 +11,7 @@ icon: terminal
 
 ## getblocksubsidy
 
-> **Category:** Mining | **Version:** v1.2.14+
+> **Category:** Mining | **Version:** v1.3.0
 
 Returns block subsidy reward for a given block height, accounting for mining slow start and founders reward.
 
@@ -88,7 +88,7 @@ curl --user rpcuser:rpcpassword \
 
 ## getblocktemplate
 
-> **Category:** Mining | **Version:** v1.2.14+
+> **Category:** Mining | **Version:** v1.3.0
 
 Returns data needed to construct a block to work on. Supports BIP 0022 template and proposal modes.
 
@@ -213,7 +213,7 @@ curl --user rpcuser:rpcpassword \
 
 ## getlocalsolps
 
-> **Category:** Mining | **Version:** v1.2.14+
+> **Category:** Mining | **Version:** v1.3.0
 
 Returns the average local solutions per second since this node was started. Same info shown on the metrics screen.
 
@@ -274,7 +274,7 @@ curl --user rpcuser:rpcpassword \
 
 ## getminingdistribution
 
-> **Category:** Mining | **Version:** v1.2.14+
+> **Category:** Mining | **Version:** v1.3.0
 
 Retrieves the current mining reward distribution configuration.
 
@@ -340,7 +340,7 @@ curl --user rpcuser:rpcpassword \
 
 ## getmininginfo
 
-> **Category:** Mining | **Version:** v1.2.14+
+> **Category:** Mining | **Version:** v1.3.0
 
 Returns a JSON object containing mining-related information including block count, difficulty, staking supply, and generation status.
 
@@ -442,7 +442,7 @@ curl --user rpcuser:rpcpassword \
 
 ## getnetworkhashps
 
-> **Category:** Mining | **Version:** v1.2.14+
+> **Category:** Mining | **Version:** v1.3.0
 
 **DEPRECATED** — Use [`getnetworksolps`](#getnetworksolps) instead. Kept for backwards compatibility.
 
@@ -502,7 +502,7 @@ curl --user rpcuser:rpcpassword \
 
 ## getnetworksolps
 
-> **Category:** Mining | **Version:** v1.2.14+
+> **Category:** Mining | **Version:** v1.3.0
 
 Returns the estimated network solutions per second based on the last n blocks.
 
@@ -575,7 +575,7 @@ curl --user rpcuser:rpcpassword \
 
 ## prioritisetransaction
 
-> **Category:** Mining | **Version:** v1.2.14+
+> **Category:** Mining | **Version:** v1.3.0
 
 Accepts a transaction into mined blocks at a higher (or lower) priority. Adjusts the apparent priority and fee for block selection without changing the actual transaction.
 
@@ -632,14 +632,13 @@ curl --user rpcuser:rpcpassword \
 - The txid does not have to be in the mempool: the daemon stores the delta for any well-formed txid hash. Documented from help output and source (`src/rpc/mining.cpp:558-584`, `src/txmempool.cpp:1148`); not run on the shared daemon
 
 **Tested On**
-- VRSCTEST block height: 926961
-- Verus version: v1.2.14-2
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## setminingdistribution
 
-> **Category:** Mining | **Version:** v1.2.14+
+> **Category:** Mining | **Version:** v1.3.0
 
 Sets multiple mining output addresses with relative weights for distributing block rewards.
 
@@ -701,14 +700,13 @@ curl --user rpcuser:rpcpassword \
 - The command requires exactly one argument. An empty object `{}` is accepted but changes nothing (it does not clear an existing distribution); calling it with no argument returns the help text as an error
 
 **Tested On**
-- VRSCTEST block height: 926961
-- Verus version: v1.2.14-2
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## submitblock
 
-> **Category:** Mining | **Version:** v1.2.14+
+> **Category:** Mining | **Version:** v1.3.0
 
 Attempts to submit a new block to the network. See [BIP 0022](https://en.bitcoin.it/wiki/BIP_0022) for full specification.
 
@@ -779,14 +777,13 @@ curl --user rpcuser:rpcpassword \
 - Documented from help output; requires actual mined block data to test
 
 **Tested On**
-- VRSCTEST block height: 926961
-- Verus version: v1.2.14-2
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## submitmergedblock
 
-> **Category:** Mining (Multichain) | **Version:** v1.2.14+
+> **Category:** Mining (Multichain) | **Version:** v1.3.0
 
 Attempts to submit one or more new blocks to one or more networks. Supports Verus and PBaaS merge-mined chains. If the block hash meets targets of other chains added with `addmergedblock`, it will be submitted to those chains as well.
 
@@ -854,5 +851,4 @@ curl --user rpcuser:rpcpassword \
 - Documented from help output; requires actual mined block data to test
 
 **Tested On**
-- VRSCTEST block height: 926961
-- Verus version: v1.2.14-2
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.

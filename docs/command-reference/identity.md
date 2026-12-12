@@ -11,7 +11,7 @@ icon: terminal
 
 ## getidentitieswithaddress
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Returns all identities that contain a specified address in their primary addresses. Requires the daemon to be started with `-idindex=1`.
 
@@ -88,15 +88,14 @@ curl -s -u rpcuser:rpcpassword \
 - This is a "reverse lookup" — instead of looking up an identity by name, you find identities by one of their constituent addresses.
 
 **Tested On**
-- VRSCTEST block height: 926957
-- Verus version: 1.2.14-2
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (it needs a daemon started with `-idindex=1`); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 - **Note:** Testing returned error because daemon was not started with `-idindex=1`
 
 ---
 
 ## getidentitieswithrecovery
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Returns all identities where a specified identity is set as the recovery authority. Requires the daemon to be started with `-idindex=1`.
 
@@ -172,15 +171,14 @@ curl -s -u rpcuser:rpcpassword \
 - Recovery authority is the identity that can recover (regain control of) an identity if primary keys are compromised.
 
 **Tested On**
-- VRSCTEST block height: 926957
-- Verus version: 1.2.14-2
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (it needs a daemon started with `-idindex=1`); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 - **Note:** Testing returned error because daemon was not started with `-idindex=1`
 
 ---
 
 ## getidentitieswithrevocation
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Returns all identities where a specified identity is set as the revocation authority. Requires the daemon to be started with `-idindex=1`.
 
@@ -257,15 +255,14 @@ curl -s -u rpcuser:rpcpassword \
 - Revoking an identity prevents it from being used for signing or spending until it is recovered by the recovery authority.
 
 **Tested On**
-- VRSCTEST block height: 926957
-- Verus version: 1.2.14-2
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (it needs a daemon started with `-idindex=1`); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 - **Note:** Testing returned error because daemon was not started with `-idindex=1`
 
 ---
 
 ## getidentity
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Retrieves the full identity object for a given VerusID name or i-address, optionally at a specific block height and with transaction proof.
 
@@ -431,14 +428,13 @@ These are different identities! If alice only exists as a SubID under yourapp, t
 - `canspendfor` and `cansignfor` are wallet-relative — they indicate whether the *current wallet* has the keys.
 
 **Tested On**
-- VRSCTEST block height: 926957
-- Verus version: 1.2.14-2
+- **VRSCTEST v1.3.0** — run in the v1.3.0 audit (December 2026)
 
 ---
 
 ## getidentitycontent
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Retrieves the aggregated content stored on an identity across all its historical updates, combining contentmap and contentmultimap values within a specified block range.
 
@@ -551,14 +547,13 @@ curl -s -u rpcuser:rpcpassword \
 - `keepdeleted` is valuable for auditing — content that was removed in a later update can still be retrieved.
 
 **Tested On**
-- VRSCTEST block height: 926957
-- Verus version: 1.2.14-2
+- **VRSCTEST v1.3.0** — run in the v1.3.0 audit (December 2026)
 
 ---
 
 ## getidentityhistory
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Retrieves the complete history of an identity, returning the full identity object at each update point within a specified block range.
 
@@ -678,14 +673,13 @@ curl -s -u rpcuser:rpcpassword \
 - For identities with many updates, the response can be large. Use `heightstart`/`heightend` to limit scope.
 
 **Tested On**
-- VRSCTEST block height: 926957
-- Verus version: 1.2.14-2
+- **VRSCTEST v1.3.0** — run in the v1.3.0 audit (December 2026)
 
 ---
 
 ## getidentitytrust
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Retrieves identity trust/rating settings for the local node. These settings control which identities the node will sync data for, acting as a local allowlist/blocklist system.
 
@@ -760,14 +754,13 @@ curl -s -u rpcuser:rpcpassword \
 - When no ratings are set the command still returns the object: `setratings` is empty and `identitytrustmode` shows the current mode (it does not return empty output).
 
 **Tested On**
-- VRSCTEST block height: 926957
-- Verus version: 1.2.14-2
+- **VRSCTEST v1.3.0** — run in the v1.3.0 audit (December 2026)
 
 ---
 
 ## listidentities
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Lists all identities in the local wallet, with options to filter by spending, signing, or watch-only capability.
 
@@ -893,14 +886,13 @@ curl -s -u rpcuser:rpcpassword \
 - The `flags` field value of `1` indicates the identity has the `activecurrency` flag (can issue subIDs).
 
 **Tested On**
-- VRSCTEST block height: 926957
-- Verus version: 1.2.14-2
+- **VRSCTEST v1.3.0** — run in the v1.3.0 audit (December 2026)
 
 ---
 
 ## recoveridentity
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 ⚠️ **SENSITIVE** — Recover a revoked VerusID by providing a new identity definition with updated keys.
 
@@ -990,7 +982,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 ## registeridentity
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Register a new VerusID identity on-chain using a prior name commitment.
 
@@ -1114,7 +1106,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 ## registernamecommitment
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Registers a name commitment, which is the required first step for registering a new VerusID. The commitment hides the desired name in a hash to prevent front-running by miners, while ensuring fair name registration.
 
@@ -1240,14 +1232,13 @@ Names must **not** have:
 - The command was run on VRSCTEST during the v1.3.0 audit with all five arguments and `sourceoffunds` set to a single address; only that address was spent.
 
 **Tested On**
-- VRSCTEST block height: 926957
-- Verus version: 1.2.14-2
+- **VRSCTEST v1.3.0** — run in the v1.3.0 audit (December 2026)
 
 ---
 
 ## revokeidentity
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 ⚠️ **DESTRUCTIVE** — Revoke a VerusID, disabling it from signing, spending, or being used for authentication until recovered.
 
@@ -1340,7 +1331,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 ## setidentitytimelock
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Enable timelocking and unlocking of fund access for an on-chain VerusID. Provides time-delayed security against unauthorized spending.
 
@@ -1459,7 +1450,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 ## setidentitytrust
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Set trust ratings for VerusIDs and configure identity trust mode for wallet sync filtering.
 
@@ -1551,7 +1542,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 ## signdata
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Sign data with a VerusID or t-address using advanced options including VDXF keys, bound hashes, hash type selection, and MMR (Merkle Mountain Range) support.
 
@@ -1690,7 +1681,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 ## signfile
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Generate a SHA256D hash of a file and sign it with a VerusID or t-address.
 
@@ -1766,7 +1757,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 ## signmessage
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Sign a message with the private key of a t-address or the authorities present in this wallet for a VerusID.
 
@@ -1848,7 +1839,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 ## updateidentity
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Update an existing VerusID's properties on-chain (primary addresses, authorities, content, flags, etc.).
 
@@ -1961,7 +1952,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 ## verifyfile
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Verify a signed file against a VerusID or t-address.
 
@@ -2037,7 +2028,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 ## verifyhash
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Verify a signature against a pre-computed hash and a VerusID or t-address.
 
@@ -2107,7 +2098,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 ## verifymessage
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Verify a signed message against a VerusID or t-address.
 
@@ -2182,7 +2173,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 ## verifysignature
 
-> **Category:** Identity | **Version:** v1.2.x+
+> **Category:** Identity | **Version:** v1.3.0
 
 Verify a signature produced by `signdata`, supporting advanced features like VDXF keys, bound hashes, and hash type selection.
 

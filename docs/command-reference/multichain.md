@@ -5,7 +5,7 @@ icon: terminal
 
 # Multichain Commands
 
-> **Placeholder convention:** Examples in this reference use `yourapp` as an example token/currency name, `i...` to mark a placeholder i-address (substitute the real one from `getcurrency`), and `<block-height>` for a placeholder block number. Output blocks were captured on VRSCTEST; only these project-specific values have been genericized. Sections whose **Tested On** note still says v1.2.14-2 were not re-run against v1.3.0.
+> **Placeholder convention:** Examples in this reference use `yourapp` as an example token/currency name, `i...` to mark a placeholder i-address (substitute the real one from `getcurrency`), and `<block-height>` for a placeholder block number. Output blocks were captured on VRSCTEST; only these project-specific values have been genericized. Sections whose **Tested On** note says "not run in the v1.3.0 audit" show output captured on an earlier release.
 
 > **Status (as of v1.3.0, December 2026):** DeFi is disabled on the chain right now. A notification-oracle switch rejects every transaction that contains a cross-chain import or export. That covers defining any currency or token (including a plain centralized token), conversions, pre-conversions, minting and burning, and sending to another chain with `exportto`. `definecurrency` still builds the transaction, but broadcasting it fails with `bad-txns-failed-precheck`. Plain transfers (`sendcurrency` of the native coin to an address or identity) and all read-only commands on this page still work. Examples for the blocked features could not be re-run against v1.3.0; they are checked against the help text and source only, and they will be re-tested when DeFi is re-enabled.
 
@@ -13,7 +13,7 @@ icon: terminal
 
 ## addmergedblock
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 ⚠️ DOCUMENTED FROM HELP — Adds a fully prepared block and its header to the current merge mining queue.
 
@@ -76,14 +76,14 @@ curl --user rpcuser:rpcpassword --data-binary '{"jsonrpc":"1.0","id":"curltest",
 
 **Tested On**
 
-- **VRSCTEST** v1.2.14-2, block height 926990
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 - ⚠️ Not directly tested — requires active merge mining setup
 
 ---
 
 ## clearrawmempool
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 Clears this node's mempool and, depending on the argument, all or some of its internal caches.
 
@@ -157,14 +157,13 @@ verus -testnet clearrawmempool '["offermap"]'
 
 **Tested On**
 
-- **VRSCTEST** v1.2.14-2, block height 926990
 - Not run in the v1.3.0 audit (the wrapper keeps `clearrawmempool` on its never-run list: it would drop the owner's mempool). Checked against the help text and `src/rpc/blockchain.cpp:722-790`.
 
 ---
 
 ## definecurrency
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 Defines a new blockchain currency, either as an independent PBaaS blockchain or as a token on this blockchain. It also spends the identity the currency is named after and marks it as having an active currency.
 
@@ -312,14 +311,13 @@ curl --user rpcuser:rpcpassword --data-binary \
 - Options are additive bitfields: combine with OR (e.g., FRACTIONAL + TOKEN = 0x1 + 0x20 = 0x21 = 33)
 
 **Tested On**
-- VRSCTEST block height: 926963
-- Verus version: 1.2.14-2 (original examples). In the v1.3.0 audit (December 2026) only the result shape and the broadcast rejection were observed live; the field table is checked against the help text and source.
+- In the v1.3.0 audit (December 2026) only the result shape and the broadcast rejection were observed live; the field table is checked against the help text and source.
 
 ---
 
 ## estimateconversion
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 Estimates conversion from one currency to another, accounting for pending conversions, fees, and slippage.
 
@@ -478,7 +476,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 
 ## getbestproofroot
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 Determines and returns the index of the best (most recent, valid, qualified) proof root from a list of proof roots.
 
@@ -592,7 +590,7 @@ With an empty `proofroots` array there is no `bestindex` and no `lastconfirmedpr
 
 ## getcurrency
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 Returns the complete definition for any given currency or chain registered on the blockchain.
 
@@ -722,7 +720,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 
 ## getcurrencyconverters
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 Retrieves all fractional currencies that have the specified currencies as reserves, enabling conversion between them.
 
@@ -851,7 +849,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 
 ## getcurrencystate
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 Returns the currency state(s) on the blockchain for any specified currency at a given height or range, optionally with market/volume data.
 
@@ -974,7 +972,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 
 ## getcurrencytrust
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 Returns trust ratings for currencies in the wallet, controlling which currencies are synced/displayed.
 
@@ -1049,7 +1047,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 
 ## getexports
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 Returns export transfers to the specified currency/chain within an optional block height range.
 
@@ -1150,7 +1148,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 
 ## getimports
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 Returns all imports into a specific currency/chain, optionally filtered by block height range.
 
@@ -1259,7 +1257,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 
 ## getinitialcurrencystate
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 Returns the total amount of preconversions confirmed on the blockchain for a specified currency at launch time.
 
@@ -1368,7 +1366,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 
 ## getlastimportfrom
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 Returns the last import from a specific originating system.
 
@@ -1435,7 +1433,7 @@ error message: Invalid chain name or chain ID
 
 ## getlaunchinfo
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 Returns the launch notarization data and partial transaction proof for a currency's launch.
 
@@ -1524,7 +1522,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 
 ## getnotarizationdata
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 Returns the latest PBaaS notarization data for a specified currency.
 
@@ -1647,7 +1645,7 @@ verus -testnet getnotarizationdata "VRSCTEST"
 
 ## getnotarizationproofs
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 ⚠️ DOCUMENTED FROM HELP — Returns proofs for requested challenges to unconfirmed cross-chain notarizations.
 
@@ -1737,7 +1735,7 @@ verus -testnet getnotarizationproofs '[{"type":"iCwxpRL6h3YeCRtGjgQSsqoKdZCuM4Dx
 
 ## getpendingtransfers
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 Returns all pending transfers for a particular chain that have not yet been aggregated into an export.
 
@@ -1805,7 +1803,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 
 ## getreservedeposits
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 Returns all reserve deposits under control of the specified currency or chain, showing the backing reserves.
 
@@ -1914,7 +1912,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 
 ## getsaplingtree
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 Returns the entries for a light wallet Sapling tree state at a specified height or range.
 
@@ -1996,7 +1994,7 @@ verus -testnet getsaplingtree "1355990,1356000,5"
 
 ## listcurrencies
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 Returns definitions for all currencies registered on the blockchain, with optional filtering by launch state, system type, or converter status.
 
@@ -2100,7 +2098,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 
 ## refundfailedlaunch
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** not available in v1.3.0
 
 > **Not available in v1.3.0:** the v1.3.0 daemon has no `refundfailedlaunch` command (`help refundfailedlaunch` answers `unknown command: refundfailedlaunch`). The description and output below are from an earlier release and cannot be reproduced on v1.3.0. In v1.3.0 a launch that misses its minimum is refunded by the protocol itself; there is no separate command to call.
 
@@ -2161,13 +2159,13 @@ error message: Cannot refund the specified chain
 
 **Tested On**
 
-- **VRSCTEST** v1.2.14-2, block height 926990
+- **VRSCTEST v1.3.0** — the command is not available in v1.3.0; the section describes an earlier release
 
 ---
 
 ## sendcurrency
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 The most versatile command in Verus — sends, converts, bridges, mints, and burns currency in a single operation.
 
@@ -2344,14 +2342,13 @@ curl --user rpcuser:rpcpassword --data-binary \
 - Operation IDs can be tracked with `z_getoperationstatus`
 
 **Tested On**
-- VRSCTEST block height: 926963
-- Verus version: 1.2.14-2
+- **VRSCTEST v1.3.0** — plain sends run in the v1.3.0 audit (December 2026); conversion and cross-chain forms not run (DeFi is paused on the network)
 
 ---
 
 ## setcurrencytrust
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 Sets trust ratings for currencies, controlling which currencies the wallet will sync, display, and allow spending.
 
@@ -2427,14 +2424,13 @@ curl --user rpcuser:rpcpassword --data-binary \
 - These settings affect `listcurrencies` output and spending ability
 
 **Tested On**
-- VRSCTEST block height: 926963
-- Verus version: 1.2.14-2. Not run in the v1.3.0 audit (the wrapper keeps `setcurrencytrust` on its never-run list because it changes wallet-wide trust settings); checked against the help text and source.
+- Not run in the v1.3.0 audit (the wrapper keeps `setcurrencytrust` on its never-run list because it changes wallet-wide trust settings); checked against the help text and source.
 
 ---
 
 ## submitacceptednotarization
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 ⚠️ DOCUMENTED FROM HELP — Finishes an almost complete notarization transaction based on the notary chain and current wallet.
 
@@ -2486,14 +2482,14 @@ verus -testnet submitacceptednotarization "{earnednotarization}" "{notaryevidenc
 
 **Tested On**
 
-- **VRSCTEST** v1.2.14-2, block height 926990
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 - ⚠️ Not directly tested — requires active notary node setup
 
 ---
 
 ## submitchallenges
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 ⚠️ DOCUMENTED FROM HELP — Submits cryptographic challenges to existing, unconfirmed notarizations, proving the existence of an alternate chain.
 
@@ -2552,14 +2548,14 @@ verus -testnet submitchallenges '[{"notarizationref":{"txid":"hexvalue","voutnum
 
 **Tested On**
 
-- **VRSCTEST** v1.2.14-2, block height 926990
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 - ⚠️ Not directly tested — requires active cross-chain notarization disputes
 
 ---
 
 ## submitimports
 
-> **Category:** Multichain | **Version:** v1.2.x+
+> **Category:** Multichain | **Version:** v1.3.0
 
 ⚠️ DOCUMENTED FROM HELP — Accepts a set of exports from another system to post to the current network.
 
@@ -2626,5 +2622,5 @@ verus -testnet submitimports '{"sourcesystemid":"systemid","notarizationtxid":"t
 
 **Tested On**
 
-- **VRSCTEST** v1.2.14-2, block height 926990
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 - ⚠️ Not directly tested — requires active cross-chain bridge setup

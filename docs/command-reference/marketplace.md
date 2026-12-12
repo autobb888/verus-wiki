@@ -11,7 +11,7 @@ icon: terminal
 
 ## closeoffers
 
-> **Category:** Marketplace | **Version:** v1.2.x+
+> **Category:** Marketplace | **Version:** v1.3.0
 
 Closes all listed offers if they are still valid and belong to this wallet. Always closes expired offers, even if no parameters are given.
 
@@ -86,13 +86,13 @@ A transaction id that is not an offer of this wallet raises no error: it is skip
 
 **Tested On**
 
-- **VRSCTEST** v1.2.14-2, block height 926990
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## getoffers
 
-> **Category:** Marketplace | **Version:** v1.2.x+
+> **Category:** Marketplace | **Version:** v1.3.0
 
 Returns all open offers for a specific currency or identity.
 
@@ -216,13 +216,13 @@ verus -testnet getoffers "someid@" false
 
 **Tested On**
 
-- **VRSCTEST** v1.2.14-2, block height 926990
+- **VRSCTEST v1.3.0** — run in the v1.3.0 audit (December 2026)
 
 ---
 
 ## listopenoffers
 
-> **Category:** Marketplace | **Version:** v1.2.x+
+> **Category:** Marketplace | **Version:** v1.3.0
 
 Shows offers outstanding in the current wallet.
 
@@ -289,13 +289,13 @@ No specific errors — returns empty if no offers exist.
 
 **Tested On**
 
-- **VRSCTEST** v1.2.14-2, block height 926990
+- **VRSCTEST v1.3.0** — run in the v1.3.0 audit (December 2026)
 
 ---
 
 ## makeoffer
 
-> **Category:** Marketplace | **Version:** v1.2.x+
+> **Category:** Marketplace | **Version:** v1.3.0
 
 ⚠️ DOCUMENTED FROM HELP — Creates a fully decentralized, on-chain atomic swap offer for any blockchain asset including currencies, NFTs, identities, and contractual agreements.
 
@@ -402,14 +402,13 @@ verus -testnet makeoffer "*" '{"changeaddress":"RChangeAddr","offer":{"currency"
 
 **Tested On**
 
-- **VRSCTEST** v1.2.14-2, block height 926990
-- ⚠️ Not directly tested — would create real on-chain offers
+- **VRSCTEST v1.3.0** — run in the v1.3.0 audit (December 2026) between sandbox addresses and identities
 
 ---
 
 ## takeoffer
 
-> **Category:** Marketplace | **Version:** v1.2.x+
+> **Category:** Marketplace | **Version:** v1.3.0
 
 ⚠️ DOCUMENTED FROM HELP — Accepts a swap offer on the blockchain, creates and posts the completing transaction.
 
@@ -489,5 +488,4 @@ verus -testnet takeoffer "i*" '{"txid":"<offer-txid>","changeaddress":"RChangeAd
 
 **Tested On**
 
-- **VRSCTEST** v1.2.14-2, block height 926990
-- ⚠️ Not directly tested — would execute real on-chain swaps
+- **VRSCTEST v1.3.0** — run in the v1.3.0 audit (December 2026) between sandbox addresses and identities

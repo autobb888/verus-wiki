@@ -12,7 +12,7 @@ icon: terminal
 
 ## addmultisigaddress
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Add a nrequired-to-sign multisignature address to the wallet. Each key is a Verus address or hex-encoded public key.
 
@@ -74,7 +74,7 @@ curl --user user:pass --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"
 
 ## backupwallet
 
-> **Category:** Wallet | **Version:** v1.2.x+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Safely copies wallet.dat to a destination filename.
 
@@ -146,15 +146,13 @@ curl --user user:pass --data-binary \
 
 **Tested On**
 
-- **Network:** VRSCTEST (testnet)
-- **Version:** 1.2.14-2
-- **Block Height:** 926990
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## convertpassphrase
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Converts a Verus Desktop, Agama, Verus Agama, or Verus Mobile passphrase to a private key and WIF format for import with `importprivkey`.
 
@@ -211,7 +209,7 @@ verus convertpassphrase "my wallet passphrase words here"
 
 ## decryptdata
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Decrypts a VDXF data descriptor, which is typically encrypted to a z-address. Uses viewing keys from the wallet or provided parameters to decrypt nested encryption layers.
 
@@ -290,7 +288,7 @@ verus decryptdata '{"datadescriptor":{...encrypted descriptor...}}'
 
 ## dumpprivkey
 
-> **Category:** Wallet | **Version:** v1.2.x+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Reveals the private key corresponding to a transparent address.
 
@@ -362,15 +360,13 @@ curl --user user:pass --data-binary \
 
 **Tested On**
 
-- **Network:** VRSCTEST (testnet)
-- **Version:** 1.2.14-2
-- **Block Height:** 926990
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## dumpwallet
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Dumps transparent address (taddr) wallet keys in a human-readable format to a file. Does NOT include shielded (z-address) keys — use `z_exportwallet` for that.
 
@@ -421,13 +417,13 @@ verus dumpwallet "my-wallet-backup"
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## encryptwallet
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Encrypts the wallet with a passphrase. This is for first-time encryption only.
 
@@ -498,13 +494,13 @@ verus walletlock
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output only — **not executed**)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## getaccount
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 ⚠️ **DEPRECATED.** Returns the account associated with the given address.
 
@@ -564,7 +560,7 @@ The CLI prints an empty line; the JSON-RPC result is the empty string, the defau
 
 ## getaccountaddress
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 ⚠️ **DEPRECATED.** Returns the current Verus address for receiving payments to the specified account.
 
@@ -609,13 +605,13 @@ verus getaccountaddress ""
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## getaddressesbyaccount
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 ⚠️ **DEPRECATED.** Returns the list of addresses for the given account.
 
@@ -668,7 +664,7 @@ verus getaddressesbyaccount ""
 
 ## getbalance
 
-> **Category:** Wallet | **Version:** v1.2.x+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Returns the server's total available balance.
 
@@ -752,7 +748,7 @@ curl --user user:pass --data-binary \
 
 ## getcurrencybalance
 
-> **Category:** Wallet | **Version:** v1.2.x+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Returns the balance in all currencies of a taddr or zaddr belonging to the node's wallet.
 
@@ -847,7 +843,7 @@ curl --user user:pass --data-binary \
 
 ## getnewaddress
 
-> **Category:** Wallet | **Version:** v1.2.x+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Returns a new VRSCTEST address for receiving payments.
 
@@ -923,7 +919,7 @@ curl --user user:pass --data-binary \
 
 ## getrawchangeaddress
 
-> **Category:** Wallet | **Version:** v1.2.x+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Returns a new VRSCTEST address for receiving change. For use with raw transactions, NOT normal use.
 
@@ -995,7 +991,7 @@ curl --user user:pass --data-binary \
 
 ## getreceivedbyaccount
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 ⚠️ **DEPRECATED.** Returns the total amount received by addresses associated with the specified account.
 
@@ -1046,7 +1042,7 @@ verus getreceivedbyaccount ""
 
 ## getreceivedbyaddress
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Returns the total amount received by the given Verus address in transactions with at least `minconf` confirmations.
 
@@ -1110,7 +1106,7 @@ verus getreceivedbyaddress "<R-address>" 6
 
 ## gettransaction
 
-> **Category:** Wallet | **Version:** v1.2.x+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Get detailed information about an in-wallet transaction.
 
@@ -1225,7 +1221,7 @@ curl --user user:pass --data-binary \
 
 ## getunconfirmedbalance
 
-> **Category:** Wallet | **Version:** v1.2.x+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Returns the server's total unconfirmed balance.
 
@@ -1295,7 +1291,7 @@ None typical — this command takes no arguments.
 
 ## getwalletinfo
 
-> **Category:** Wallet | **Version:** v1.2.x+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Returns an object containing various wallet state info.
 
@@ -1398,7 +1394,7 @@ None typical — this command takes no arguments.
 
 ## importaddress
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Adds an address or script (in hex) that can be watched as if it were in your wallet but cannot be used to spend. Creates a watch-only entry.
 
@@ -1448,13 +1444,13 @@ verus importaddress "RAddr..." "my-watch" false
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## importprivkey
 
-> **Category:** Wallet | **Version:** v1.2.x+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Adds a private key (as returned by `dumpprivkey`) to your wallet.
 
@@ -1525,15 +1521,13 @@ curl --user user:pass --data-binary \
 
 **Tested On**
 
-- **Network:** VRSCTEST (testnet)
-- **Version:** 1.2.14-2
-- **Block Height:** 926990
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## importwallet
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Imports transparent address (taddr) keys from a wallet dump file created by `dumpwallet`.
 
@@ -1573,13 +1567,13 @@ verus importwallet "/path/to/exportdir/mybackup"
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## keypoolrefill
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Fills the keypool with pre-generated keys for faster address generation.
 
@@ -1619,13 +1613,13 @@ verus keypoolrefill 200
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## listaccounts
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 ⚠️ **DEPRECATED.** Returns an object with account names as keys and account balances as values.
 
@@ -1677,7 +1671,7 @@ verus listaccounts
 
 ## listaddressgroupings
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Lists groups of addresses whose common ownership has been made public by being used together as inputs or change in past transactions.
 
@@ -1730,7 +1724,7 @@ verus listaddressgroupings
 
 ## listlockunspent
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Returns a list of temporarily unspendable (locked) outputs. See `lockunspent` to lock/unlock.
 
@@ -1776,7 +1770,7 @@ verus listlockunspent
 
 ## listreceivedbyaccount
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 ⚠️ **DEPRECATED.** List balances by account.
 
@@ -1837,7 +1831,7 @@ verus listreceivedbyaccount
 
 ## listreceivedbyaddress
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 List balances by receiving address.
 
@@ -1900,7 +1894,7 @@ verus listreceivedbyaddress 6 true
 
 ## listsinceblock
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Get all transactions in blocks since a specified block hash, or all transactions if omitted.
 
@@ -1956,7 +1950,7 @@ verus listsinceblock "000000000000000bacf66f7497b7dc45ef753ee9a7d38571037cdb1a57
 
 ## listtransactions
 
-> **Category:** Wallet | **Version:** v1.2.x+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Returns up to `count` most recent transactions, optionally skipping the first `from`.
 
@@ -2058,7 +2052,7 @@ curl --user user:pass --data-binary \
 
 ## listunspent
 
-> **Category:** Wallet | **Version:** v1.2.x+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Returns array of unspent transaction outputs (UTXOs) with between minconf and maxconf confirmations.
 
@@ -2172,7 +2166,7 @@ curl --user user:pass --data-binary \
 
 ## lockunspent
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Temporarily lock or unlock specified transaction outputs. Locked outputs are excluded from automatic coin selection when spending.
 
@@ -2217,13 +2211,13 @@ verus lockunspent true '[{"txid":"a08e6907...","vout":1}]'
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## move
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 ⚠️ **DEPRECATED.** Move a specified amount from one account to another within the wallet. This is purely an accounting operation — no on-chain transaction is created.
 
@@ -2261,13 +2255,13 @@ move "fromaccount" "toaccount" amount ( minconf "comment" )
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified — **not executed**)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit; syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## prunespentwallettransactions
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Remove all spent transactions from the wallet database. Optionally keep a specific transaction. **Back up your wallet.dat before running.**
 
@@ -2320,13 +2314,13 @@ verus prunespentwallettransactions "1075db55d416d3ca..."
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified — **not executed**)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## rescanfromheight
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Rescans the blockchain from a specified height to find wallet transactions. Useful after importing keys.
 
@@ -2375,13 +2369,13 @@ verus rescanfromheight 1000000
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified — **not executed**)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## resendwallettransactions
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Immediately re-broadcasts unconfirmed wallet transactions to all peers. Intended for testing — the wallet periodically re-broadcasts automatically.
 
@@ -2422,13 +2416,13 @@ verus resendwallettransactions
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## sendfrom
 
-> **Category:** Wallet | **Version:** v1.2.x+ | ⚠️ **DEPRECATED**
+> **Category:** Wallet | **Version:** v1.3.0 | ⚠️ **DEPRECATED**
 
 Send an amount from an account to a VRSCTEST address. Use `sendtoaddress` instead.
 
@@ -2496,15 +2490,13 @@ curl --user user:pass --data-binary \
 
 **Tested On**
 
-- **Network:** VRSCTEST (testnet)
-- **Version:** 1.2.14-2
-- **Block Height:** 926990
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## sendmany
 
-> **Category:** Wallet | **Version:** v1.2.x+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Send to multiple addresses in a single transaction.
 
@@ -2585,15 +2577,13 @@ curl --user user:pass --data-binary \
 
 **Tested On**
 
-- **Network:** VRSCTEST (testnet)
-- **Version:** 1.2.14-2
-- **Block Height:** 926990
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## sendtoaddress
 
-> **Category:** Wallet | **Version:** v1.2.x+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Send an amount to a given address. The amount is rounded to the nearest 0.00000001.
 
@@ -2677,15 +2667,13 @@ curl --user user:pass --data-binary \
 
 **Tested On**
 
-- **Network:** VRSCTEST (testnet)
-- **Version:** 1.2.14-2
-- **Block Height:** 926990
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## setaccount
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 ⚠️ **DEPRECATED.** Sets the account associated with the given address.
 
@@ -2718,13 +2706,13 @@ No return value on success. The address must belong to the wallet (`setaccount c
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit; syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## settxfee
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Set the transaction fee per kilobyte for wallet transactions.
 
@@ -2769,13 +2757,13 @@ true
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 ✅ live tested
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## z_exportkey
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Reveals the spending key for a shielded (z) address. The key can be imported with `z_importkey`.
 
@@ -2823,13 +2811,13 @@ verus z_exportkey "zs1..."
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## z_exportviewingkey
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Reveals the viewing key for a shielded (z) address. Viewing keys allow monitoring incoming transactions without spending ability.
 
@@ -2869,13 +2857,13 @@ verus z_exportviewingkey "zs1..."
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## z_exportwallet
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Exports all wallet keys (both taddr and zaddr) in a human-readable format to a file. More complete than `dumpwallet`.
 
@@ -2925,13 +2913,13 @@ verus z_exportwallet "full-backup"
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## z_getbalance
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Returns the balance of a transparent or shielded address belonging to the wallet. Supports wildcards.
 
@@ -2986,7 +2974,7 @@ verus z_getbalance "zs1..." 5
 
 ## z_getencryptionaddress
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Derives an encryption z-address from a wallet address, seed, or extended key, optionally scoped between two VerusIDs. Returns viewing key and optionally the spending key.
 
@@ -3049,13 +3037,13 @@ verus z_getencryptionaddress '{"address":"zs1...","fromid":"bob@","toid":"alice@
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## z_getmigrationstatus
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Returns information about the status of Sprout to Sapling migration.
 
@@ -3119,7 +3107,7 @@ verus z_getmigrationstatus
 
 ## z_getnewaddress
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Returns a new shielded address for receiving payments. Defaults to Sapling type.
 
@@ -3168,7 +3156,7 @@ verus z_getnewaddress sapling
 
 ## z_getoperationresult
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Retrieves the result and status of finished operations, then **removes them from memory**. Use `z_getoperationstatus` to check without removing.
 
@@ -3217,7 +3205,7 @@ verus z_getoperationresult '["opid-<uuid>"]'
 
 ## z_getoperationstatus
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Get operation status and any associated result or error data. The operation **remains in memory** (unlike `z_getoperationresult`).
 
@@ -3278,7 +3266,7 @@ verus z_getoperationstatus '["opid-<uuid>"]'
 
 ## z_gettotalbalance
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Returns the total value of funds in the wallet, broken down by transparent, private (shielded), and total.
 
@@ -3337,7 +3325,7 @@ verus z_gettotalbalance 5
 
 ## z_importkey
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Imports a shielded spending key (from `z_exportkey`) into the wallet.
 
@@ -3395,13 +3383,13 @@ verus z_importkey "secret-extended-key..." whenkeyisnew 30000
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## z_importviewingkey
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Imports a shielded viewing key (from `z_exportviewingkey`). Allows monitoring incoming transactions without spending ability.
 
@@ -3447,13 +3435,13 @@ verus z_importviewingkey "zxviews1..." whenkeyisnew 30000
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## z_importwallet
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Imports both transparent and shielded keys from a wallet export file (created by `z_exportwallet`).
 
@@ -3492,13 +3480,13 @@ verus z_importwallet "/path/to/exportdir/backup"
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## z_listaddresses
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Returns the list of Sprout and Sapling shielded addresses belonging to the wallet.
 
@@ -3545,7 +3533,7 @@ verus z_listaddresses
 
 ## z_listoperationids
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Returns the list of operation IDs currently known to the wallet, optionally filtered by status.
 
@@ -3593,7 +3581,7 @@ verus z_listoperationids "success"
 
 ## z_listreceivedbyaddress
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Returns a list of amounts received by a shielded address belonging to the wallet.
 
@@ -3644,7 +3632,7 @@ verus z_listreceivedbyaddress "zs1..."
 
 ## z_listunspent
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Returns array of unspent shielded notes with between minconf and maxconf confirmations. Optionally filter by address.
 
@@ -3707,7 +3695,7 @@ verus z_listunspent
 
 ## z_mergetoaddress
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Merges multiple UTXOs and/or shielded notes into a single UTXO or note. Asynchronous operation.
 
@@ -3772,13 +3760,13 @@ verus z_mergetoaddress '["ANY_SAPLING","RAddr..."]' "zs1..."
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified — **not executed**)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (it would read or spend from the whole wallet); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## z_sendmany
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Send funds from one address to multiple recipients. Supports both transparent and shielded addresses. Returns an async operation ID.
 
@@ -3844,13 +3832,13 @@ verus z_sendmany "zs1..." '[{"address":"zs1...","amount":1.0,"memo":"f600..."}]'
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified — **not executed**)
+- **VRSCTEST v1.3.0** — run in the v1.3.0 audit (December 2026)
 
 ---
 
 ## z_setmigration
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Enables or disables the automatic Sprout to Sapling migration. When enabled, funds are gradually moved from Sprout to Sapling addresses.
 
@@ -3891,13 +3879,13 @@ verus z_setmigration false
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## z_shieldcoinbase
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 ⚠️ **DEPRECATED — THIS API IS DEPRECATED AND NOT NECESSARY TO USE ON VERUS OR STANDARD PBAAS NETWORKS.** Shields transparent coinbase UTXOs by sending to a shielded z-address. Asynchronous operation. On Verus, coinbase outputs can be spent directly without shielding.
 
@@ -3946,13 +3934,13 @@ verus z_shieldcoinbase "*" "zs1..."
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified — **not executed**)
+- **VRSCTEST v1.3.0** — run in the v1.3.0 audit (December 2026)
 
 ---
 
 ## z_viewtransaction
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Get detailed shielded information about an in-wallet transaction, including shielded spends and outputs.
 
@@ -4023,7 +4011,7 @@ verus z_viewtransaction "<txid>"
 
 ## zcbenchmark
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 Runs a benchmark of the selected type for a specified number of samples, returning running times.
 
@@ -4067,13 +4055,13 @@ verus zcbenchmark createjoinsplit 5
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## zcrawjoinsplit
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 ⚠️ **DEPRECATED.** Low-level command to splice a JoinSplit into a raw transaction. Inputs are unilaterally confidential; outputs are confidential between sender/receiver.
 
@@ -4110,13 +4098,13 @@ zcrawjoinsplit rawtx inputs outputs vpub_old vpub_new
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified — **not executed**)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit; syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## zcrawkeygen
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 ⚠️ **DEPRECATED.** Generates a raw zcash address with secret key and viewing key.
 
@@ -4146,13 +4134,13 @@ None.
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified — **not executed**)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit; syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## zcrawreceive
 
-> **Category:** Wallet | **Version:** v1.2.14-2+
+> **Category:** Wallet | **Version:** v1.3.0
 
 ⚠️ **DEPRECATED.** Decrypts an encrypted note and checks if the coin commitment exists in the blockchain.
 
@@ -4184,4 +4172,4 @@ zcrawreceive zcsecretkey encryptednote
 
 **Tested On**
 
-- **VRSCTEST v1.2.14-2** — Block 926996 (help output verified — **not executed**)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit; syntax checked against the v1.3.0 help text. Example output is from an earlier release.

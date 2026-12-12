@@ -12,7 +12,7 @@ icon: terminal
 
 ## getaddressbalance
 
-> **Category:** Addressindex | **Version:** v1.2.14+
+> **Category:** Addressindex | **Version:** v1.3.0
 
 Returns the balance for one or more addresses. Requires `-addressindex=1` to be enabled.
 
@@ -101,7 +101,7 @@ verus -testnet getaddressbalance '{"addresses": ["<R-address>"]}'
 
 ## getaddressdeltas
 
-> **Category:** Addressindex | **Version:** v1.2.14+
+> **Category:** Addressindex | **Version:** v1.3.0
 
 Returns all changes (deltas) for an address. Requires `-addressindex=1`.
 
@@ -208,7 +208,7 @@ verus -testnet getaddressdeltas '{"addresses": ["<R-address>"], "start": 1356285
 
 ## getaddressmempool
 
-> **Category:** Addressindex | **Version:** v1.2.14+
+> **Category:** Addressindex | **Version:** v1.3.0
 
 Returns all mempool deltas for an address. Requires `-addressindex=1`.
 
@@ -296,7 +296,7 @@ verus -testnet getaddressmempool '{"addresses": ["<R-address>"]}'
 
 ## getaddresstxids
 
-> **Category:** Addressindex | **Version:** v1.2.14+
+> **Category:** Addressindex | **Version:** v1.3.0
 
 Returns the transaction IDs for one or more addresses. Requires `-addressindex=1`.
 
@@ -361,7 +361,7 @@ verus -testnet getaddresstxids '{"addresses": ["<R-address>"]}'
 
 ## getaddressutxos
 
-> **Category:** Addressindex | **Version:** v1.2.14+
+> **Category:** Addressindex | **Version:** v1.3.0
 
 Returns all unspent outputs for one or more addresses. Requires `-addressindex=1`.
 
@@ -462,7 +462,7 @@ verus -testnet getaddressutxos '{"addresses": ["<R-address>"]}'
 
 ## getsnapshot
 
-> **Category:** Addressindex | **Version:** v1.2.14+
+> **Category:** Addressindex | **Version:** v1.3.0
 
 Returns a snapshot of (address, amount) pairs at the current height. Requires `-addressindex=1`.
 
@@ -540,5 +540,5 @@ verus -testnet getsnapshot
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 - Note: Full snapshot timed out due to large UTXO set; use `top` parameter for practical use.

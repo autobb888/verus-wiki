@@ -11,7 +11,7 @@ icon: terminal
 
 ## coinsupply
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Returns coin supply information at a given block height, including transparent, shielded, and total supply.
 
@@ -84,14 +84,14 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 **Tested On**
 
-- **VRSCTEST** testnet, block ~926992, Verus v1.2.14-2
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 - Note: Command caused RPC lock during heavy load testing; help-only documentation
 
 ---
 
 ## getbestblockhash
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Returns the hash of the best (tip) block in the longest block chain.
 
@@ -160,7 +160,7 @@ None typical — this is a simple read-only query.
 
 ## getblock
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Returns data about a block by hash or height, with configurable verbosity levels.
 
@@ -307,7 +307,7 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 ## getblockchaininfo
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Returns an object containing various state info regarding block chain processing.
 
@@ -453,7 +453,7 @@ None typical — read-only query.
 
 ## getblockcount
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Returns the number of blocks in the best valid block chain.
 
@@ -522,7 +522,7 @@ None typical.
 
 ## getblockdeltas
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Returns information about the given block and its transactions, including input/output deltas per transaction.
 
@@ -638,14 +638,13 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 **Tested On**
 
-- **VRSCTEST** testnet, Verus v1.2.14-2
-- Help-only documentation (requires `-insightexplorer` flag)
+- **VRSCTEST v1.3.0** — run in the v1.3.0 audit (December 2026) on a daemon started without `-insightexplorer`: the command returns its "disabled" error there. The success output is documented from the help text.
 
 ---
 
 ## getblockhash
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Returns hash of block in best-block-chain at the given height.
 
@@ -713,7 +712,7 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 ## getblockhashes
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Returns array of hashes of blocks within a timestamp range.
 
@@ -806,14 +805,13 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 **Tested On**
 
-- **VRSCTEST** testnet, Verus v1.2.14-2
-- Help-only documentation
+- **VRSCTEST v1.3.0** — run in the v1.3.0 audit (December 2026) on a daemon started without `-timestampindex`: the command returns error -5 there. The success output is documented from the help text.
 
 ---
 
 ## getblockheader
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Returns data about a block header by hash. Lighter weight than `getblock`.
 
@@ -935,7 +933,7 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 ## getchaintips
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Returns information about all known tips in the block tree, including the main chain and orphaned branches.
 
@@ -1048,7 +1046,7 @@ None typical.
 
 ## getchaintxstats
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Computes statistics about the total number and rate of transactions in the chain.
 
@@ -1145,7 +1143,7 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 ## getdifficulty
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Returns the proof-of-work difficulty as a multiple of the minimum difficulty.
 
@@ -1214,7 +1212,7 @@ None typical.
 
 ## getmempoolinfo
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Returns details on the active state of the TX memory pool.
 
@@ -1291,7 +1289,7 @@ None typical.
 
 ## getrawmempool
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Returns all transaction ids in the memory pool as a JSON array, with optional verbose details.
 
@@ -1375,7 +1373,7 @@ None typical.
 
 ## getspentinfo
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Returns the txid and index where a specific transaction output was spent.
 
@@ -1451,7 +1449,7 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 ## gettxout
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Returns details about an unspent transaction output (UTXO).
 
@@ -1539,7 +1537,7 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 ## gettxoutproof
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Returns a hex-encoded proof that a transaction was included in a block.
 
@@ -1613,7 +1611,7 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 ## gettxoutsetinfo
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Returns statistics about the unspent transaction output (UTXO) set.
 
@@ -1679,14 +1677,14 @@ None typical, but note this call may take significant time on large chains.
 
 **Tested On**
 
-- **VRSCTEST** testnet, block 926992, Verus v1.2.14-2
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 - Help-only documentation (can be slow on large chains)
 
 ---
 
 ## minerids
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** not available in v1.3.0
 
 > **Not available in v1.3.0:** the v1.3.0 daemon has no `minerids` command (`help minerids` answers `unknown command: minerids`). The description and output below are from an earlier release and cannot be reproduced on v1.3.0.
 
@@ -1768,14 +1766,14 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 **Tested On**
 
-- **VRSCTEST** testnet, block 926992, Verus v1.2.14-2
+- **VRSCTEST v1.3.0** — the command is not available in v1.3.0; the section describes an earlier release
 - Live tested with height 926996
 
 ---
 
 ## notaries
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** not available in v1.3.0
 
 > **Not available in v1.3.0:** the v1.3.0 daemon has no `notaries` command (`help notaries` answers `unknown command: notaries`). The description and output below are from an earlier release and cannot be reproduced on v1.3.0.
 
@@ -1855,14 +1853,14 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 **Tested On**
 
-- **VRSCTEST** testnet, block 926992, Verus v1.2.14-2
+- **VRSCTEST v1.3.0** — the command is not available in v1.3.0; the section describes an earlier release
 - Live tested with height 926996
 
 ---
 
 ## processupgradedata
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Builds an upgrade descriptor from the given fields and returns it with its serialized hex form. In the v1.3.0 source the command only parses and re-encodes the descriptor; it does not submit anything to the network.
 
@@ -1938,14 +1936,14 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 **Tested On**
 
-- **VRSCTEST** testnet, Verus v1.2.14-2
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 - **Help-only documentation** — not safe to test without valid upgrade data
 
 ---
 
 ## verifychain
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Verifies the blockchain database integrity.
 
@@ -2022,13 +2020,13 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 **Tested On**
 
-- **VRSCTEST** testnet, block 926992, Verus v1.2.14-2
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## verifytxoutproof
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Verifies that a proof points to a transaction in a block, returning the transaction it commits to.
 
@@ -2098,7 +2096,7 @@ curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "metho
 
 ## z_gettreestate
 
-> **Category:** Blockchain | **Version:** v1.2.x+
+> **Category:** Blockchain | **Version:** v1.3.0
 
 Returns information about the given block's Sprout and Sapling commitment tree state.
 

@@ -11,7 +11,7 @@ icon: terminal
 
 ## z_getpaymentdisclosure
 
-> **Category:** Disclosure | **Version:** v1.2.14+
+> **Category:** Disclosure | **Version:** v1.3.0
 
 > ⚠️ **EXPERIMENTAL** — Disabled by default. Requires `-experimentalfeatures` and `-paymentdisclosure` flags.
 
@@ -72,7 +72,7 @@ verus -testnet z_getpaymentdisclosure "96f12882450429324d5f3b48630e3168220e49ab7
 
 ## z_validatepaymentdisclosure
 
-> **Category:** Disclosure | **Version:** v1.2.14+
+> **Category:** Disclosure | **Version:** v1.3.0
 
 > ⚠️ **EXPERIMENTAL** — Disabled by default. Requires `-experimentalfeatures` and `-paymentdisclosure` flags.
 

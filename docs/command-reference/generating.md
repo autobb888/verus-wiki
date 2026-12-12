@@ -11,7 +11,7 @@ icon: terminal
 
 ## generate
 
-> **Category:** Generating | **Version:** v1.2.14+
+> **Category:** Generating | **Version:** v1.3.0
 
 Mine blocks immediately (before the RPC call returns). **Only available on regtest network.**
 
@@ -75,14 +75,13 @@ curl --user user:pass \
 - Useful for automated testing where you need deterministic block production
 
 **Tested On**
-- VRSCTEST block height: 926961
-- Verus version: v1.2.14-2
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## getgenerate
 
-> **Category:** Generating | **Version:** v1.2.14+
+> **Category:** Generating | **Version:** v1.3.0
 
 Returns whether the server is set to mine and/or stake coins. Can be configured via command line (`-gen`, `-mint`), config file, or `setgenerate`.
 
@@ -160,14 +159,13 @@ curl --user rpcuser:rpcpassword \
 - The default state is false/false/0 unless configured via CLI args or config file
 
 **Tested On**
-- VRSCTEST block height: 926961
-- Verus version: v1.2.14-2
+- **VRSCTEST v1.3.0** — run in the v1.3.0 audit (December 2026)
 
 ---
 
 ## setgenerate
 
-> **Category:** Generating | **Version:** v1.2.14+
+> **Category:** Generating | **Version:** v1.3.0
 
 Enable or disable mining (generation) and staking. Mining is limited to a specified number of processor threads.
 
@@ -255,5 +253,4 @@ curl --user rpcuser:rpcpassword \
 - On Verus, staking uses the VerusHash algorithm and doesn't consume significant CPU
 
 **Tested On**
-- VRSCTEST block height: 926961
-- Verus version: v1.2.14-2
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.

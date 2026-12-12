@@ -11,7 +11,7 @@ icon: terminal
 
 ## createmultisig
 
-> **Category:** Util | **Version:** v1.2.14+
+> **Category:** Util | **Version:** v1.3.0
 
 Creates a multi-signature address with n-of-m keys required. Returns the address and redeemScript.
 
@@ -79,7 +79,7 @@ Both addresses must be in the wallet so that their public keys are known (or pas
 
 ## estimatefee
 
-> **Category:** Util | **Version:** v1.2.14+
+> **Category:** Util | **Version:** v1.3.0
 
 Estimates the approximate fee per kilobyte needed for a transaction to begin confirmation within nblocks blocks.
 
@@ -133,7 +133,7 @@ None typical.
 
 ## estimatepriority
 
-> **Category:** Util | **Version:** v1.2.14+
+> **Category:** Util | **Version:** v1.3.0
 
 Estimates the approximate priority a zero-fee transaction needs to begin confirmation within nblocks blocks.
 
@@ -188,7 +188,7 @@ None typical.
 
 ## invalidateblock
 
-> **Category:** Util | **Version:** v1.2.14+
+> **Category:** Util | **Version:** v1.3.0
 
 Permanently marks a block as invalid, as if it violated a consensus rule.
 
@@ -233,13 +233,13 @@ verus -testnet invalidateblock "000000018e6991fb0d5b595b7b7b8e4cb7f04a0b8b6704ec
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2 (documented from help only; not executed)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## jumblr_deposit
 
-> **Category:** Util | **Version:** v1.2.14+
+> **Category:** Util | **Version:** v1.3.0
 
 > ⚠️ **DEPRECATED** — Jumblr functionality is deprecated and may be removed in future versions.
 
@@ -281,13 +281,13 @@ verus -testnet jumblr_deposit "<R-address>"
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2 (documented from help only)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## jumblr_pause
 
-> **Category:** Util | **Version:** v1.2.14+
+> **Category:** Util | **Version:** v1.3.0
 
 > ⚠️ **DEPRECATED** — Jumblr functionality is deprecated and may be removed in future versions.
 
@@ -325,13 +325,13 @@ verus -testnet jumblr_pause
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2 (documented from help only)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## jumblr_resume
 
-> **Category:** Util | **Version:** v1.2.14+
+> **Category:** Util | **Version:** v1.3.0
 
 > ⚠️ **DEPRECATED** — Jumblr functionality is deprecated and may be removed in future versions.
 
@@ -369,13 +369,13 @@ verus -testnet jumblr_resume
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2 (documented from help only)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## jumblr_secret
 
-> **Category:** Util | **Version:** v1.2.14+
+> **Category:** Util | **Version:** v1.3.0
 
 > ⚠️ **DEPRECATED** — Jumblr functionality is deprecated and may be removed in future versions.
 
@@ -417,13 +417,13 @@ verus -testnet jumblr_secret "<R-address>"
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2 (documented from help only)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## reconsiderblock
 
-> **Category:** Util | **Version:** v1.2.14+
+> **Category:** Util | **Version:** v1.3.0
 
 Removes invalidity status of a block and its descendants, reconsidering them for activation. Used to undo the effects of `invalidateblock`.
 
@@ -467,13 +467,13 @@ verus -testnet reconsiderblock "000000018e6991fb0d5b595b7b7b8e4cb7f04a0b8b6704ec
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2 (documented from help only; not executed)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (kept off the audit run list: it changes wallet or node state, exposes keys, or is heavy on a shared node); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## validateaddress
 
-> **Category:** Util | **Version:** v1.2.14+
+> **Category:** Util | **Version:** v1.3.0
 
 Return information about the given transparent address.
 
@@ -560,7 +560,7 @@ None — invalid addresses return `{"isvalid": false}`.
 
 ## z_validateaddress
 
-> **Category:** Util | **Version:** v1.2.14+
+> **Category:** Util | **Version:** v1.3.0
 
 Return information about the given shielded (z) address.
 

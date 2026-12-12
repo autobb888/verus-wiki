@@ -11,7 +11,7 @@ icon: terminal
 
 ## getinfo
 
-> **Category:** Control | **Version:** v1.2.14+
+> **Category:** Control | **Version:** v1.3.0
 
 Returns an object containing various state info about the node and wallet.
 
@@ -207,7 +207,7 @@ None typical.
 
 ## help
 
-> **Category:** Control | **Version:** v1.2.14+
+> **Category:** Control | **Version:** v1.3.0
 
 List all commands, or get help for a specified command.
 
@@ -261,7 +261,7 @@ None typical. An unknown command name does not raise an RPC error: the call succ
 
 ## stop
 
-> **Category:** Control | **Version:** v1.2.14+
+> **Category:** Control | **Version:** v1.3.0
 
 Stop the Verus daemon server.
 

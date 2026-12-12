@@ -11,7 +11,7 @@ icon: terminal
 
 ## getvdxfid
 
-> **Category:** VDXF | **Version:** v1.2.14+
+> **Category:** VDXF | **Version:** v1.3.0
 
 Returns the VDXF key (i-address) of a URI string. VDXF (Verus Data Exchange Format) provides a universal namespace for data keys.
 

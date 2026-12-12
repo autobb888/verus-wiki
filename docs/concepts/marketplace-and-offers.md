@@ -326,4 +326,4 @@ The tradeoff: centralized exchanges offer faster execution, deeper liquidity, an
 
 ---
 
-*As of Verus v1.2.x.*
+*As of Verus v1.3.0.*

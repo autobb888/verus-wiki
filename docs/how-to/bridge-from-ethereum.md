@@ -225,4 +225,4 @@ verus getcurrency "Bridge.vETH"
 
 ---
 
-*As of Verus v1.2.x.*
+*Checked against the Verus v1.3.0 help text and source. Bridge transfers are paused as of December 2026, so the examples were not re-run.*

@@ -11,7 +11,7 @@ icon: terminal
 
 ## createrawtransaction
 
-> **Category:** Rawtransactions | **Version:** v1.2.14+
+> **Category:** Rawtransactions | **Version:** v1.3.0
 
 Create a transaction spending the given inputs and sending to the given addresses. Returns a hex-encoded raw transaction. The transaction is **not signed** and is **not stored** in the wallet or transmitted to the network.
 
@@ -84,7 +84,7 @@ verus -testnet createrawtransaction '[{"txid":"myid","vout":0}]' '{"myaddress":0
 
 ## decoderawtransaction
 
-> **Category:** Rawtransactions | **Version:** v1.2.14+
+> **Category:** Rawtransactions | **Version:** v1.3.0
 
 Return a JSON object representing the serialized, hex-encoded transaction.
 
@@ -181,7 +181,7 @@ verus -testnet decoderawtransaction "0400008085202f8902babaced4..."
 
 ## decodescript
 
-> **Category:** Rawtransactions | **Version:** v1.2.14+
+> **Category:** Rawtransactions | **Version:** v1.3.0
 
 Decode a hex-encoded script.
 
@@ -262,7 +262,7 @@ verus -testnet decodescript "76a91489abcdefabbaabbaabbaabbaabbaabbaabbaabba88ac"
 
 ## fundrawtransaction
 
-> **Category:** Rawtransactions | **Version:** v1.2.14+
+> **Category:** Rawtransactions | **Version:** v1.3.0
 
 Add inputs to a transaction until it has enough value to meet its output value. Adds one change output to the outputs. Existing inputs are not modified.
 
@@ -334,13 +334,13 @@ verus -testnet sendrawtransaction "signedtransactionhex"
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2 (documented from help)
+- **VRSCTEST v1.3.0** — not run in the v1.3.0 audit (it would read or spend from the whole wallet); syntax checked against the v1.3.0 help text. Example output is from an earlier release.
 
 ---
 
 ## getrawtransaction
 
-> **Category:** Rawtransactions | **Version:** v1.2.14+
+> **Category:** Rawtransactions | **Version:** v1.3.0
 
 Return the raw transaction data. If verbose=0, returns hex-encoded data. If verbose is non-zero, returns a JSON object with transaction details.
 
@@ -406,7 +406,7 @@ verus -testnet getrawtransaction "41f81eb254c992deab0dd5e9fa09f6d036e1ce267ac1c3
 
 ## sendrawtransaction
 
-> **Category:** Rawtransactions | **Version:** v1.2.14+
+> **Category:** Rawtransactions | **Version:** v1.3.0
 
 Submits a raw transaction (serialized, hex-encoded) to the local node and network.
 
@@ -463,13 +463,13 @@ verus -testnet sendrawtransaction "signedhex"
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 926996 | Version: v1.2.14-2 (documented from help; not executed)
+- **VRSCTEST v1.3.0** — run in the v1.3.0 audit (December 2026)
 
 ---
 
 ## signrawtransaction
 
-> **Category:** Rawtransactions | **Version:** v1.2.14+
+> **Category:** Rawtransactions | **Version:** v1.3.0
 
 Sign inputs for a raw transaction (serialized, hex-encoded).
 

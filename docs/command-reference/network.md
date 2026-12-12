@@ -11,7 +11,7 @@ icon: terminal
 
 ## addnode
 
-> **Category:** Network | **Version:** v1.2.14+
+> **Category:** Network | **Version:** v1.3.0
 
 Attempts to add or remove a node from the addnode list, or tries a connection to a node once.
 
@@ -72,7 +72,7 @@ verus -testnet addnode "192.168.0.6:18842" "remove"
 
 ## clearbanned
 
-> **Category:** Network | **Version:** v1.2.14+
+> **Category:** Network | **Version:** v1.3.0
 
 Clear all banned IPs from the ban list.
 
@@ -118,7 +118,7 @@ None typical — this command always succeeds.
 
 ## disconnectnode
 
-> **Category:** Network | **Version:** v1.2.14+
+> **Category:** Network | **Version:** v1.3.0
 
 Immediately disconnects from the specified node.
 
@@ -168,7 +168,7 @@ verus -testnet disconnectnode "192.168.0.6:18842"
 
 ## getaddednodeinfo
 
-> **Category:** Network | **Version:** v1.2.14+
+> **Category:** Network | **Version:** v1.3.0
 
 Returns information about added nodes. If `dns` is false, only a list of added nodes is returned; otherwise connected information is also available.
 
@@ -239,7 +239,7 @@ verus -testnet getaddednodeinfo true
 
 ## getconnectioncount
 
-> **Category:** Network | **Version:** v1.2.14+
+> **Category:** Network | **Version:** v1.3.0
 
 Returns the number of connections to other nodes.
 
@@ -292,7 +292,7 @@ None typical.
 
 ## getdeprecationinfo
 
-> **Category:** Network | **Version:** v1.2.14+
+> **Category:** Network | **Version:** v1.3.0
 
 Returns an object containing the current version and deprecation block height. Applicable only on mainnet.
 
@@ -359,7 +359,7 @@ None typical.
 
 ## getnettotals
 
-> **Category:** Network | **Version:** v1.2.14+
+> **Category:** Network | **Version:** v1.3.0
 
 Returns information about network traffic, including bytes in, bytes out, and current time.
 
@@ -426,7 +426,7 @@ None typical.
 
 ## getnetworkinfo
 
-> **Category:** Network | **Version:** v1.2.14+
+> **Category:** Network | **Version:** v1.3.0
 
 Returns an object containing various state info regarding P2P networking.
 
@@ -523,7 +523,7 @@ None typical.
 
 ## getpeerinfo
 
-> **Category:** Network | **Version:** v1.2.14+
+> **Category:** Network | **Version:** v1.3.0
 
 Returns data about each connected network node as a JSON array of objects.
 
@@ -630,7 +630,7 @@ None typical.
 
 ## listbanned
 
-> **Category:** Network | **Version:** v1.2.14+
+> **Category:** Network | **Version:** v1.3.0
 
 List all banned IPs/Subnets.
 
@@ -681,7 +681,7 @@ None typical.
 
 ## ping
 
-> **Category:** Network | **Version:** v1.2.14+
+> **Category:** Network | **Version:** v1.3.0
 
 Requests that a ping be sent to all other nodes, to measure ping time. Results are available in `getpeerinfo` via `pingtime` and `pingwait` fields.
 
@@ -733,7 +733,7 @@ None typical.
 
 ## setban
 
-> **Category:** Network | **Version:** v1.2.14+
+> **Category:** Network | **Version:** v1.3.0
 
 Attempts to add or remove an IP/Subnet from the banned list.
 
