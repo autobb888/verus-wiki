@@ -552,8 +552,9 @@ so in the help text.
   output of value 0. The fee is only calculated when `returntx` is false
   (`src/rpc/pbaasrpc.cpp:16697-16741`), so a caller who wants a returned
   transaction that can be relayed has to pass a `feeoffer`. The help text
-  does not say so. Applies to `revokeidentity`, `recoveridentity` and
-  `setidentitytimelock` as well, which call `updateidentity`.
+  does not say so. `revokeidentity`, `recoveridentity` and
+  `setidentitytimelock` pass their arguments on to `updateidentity`, so the
+  same should hold for them (read from the code, not checked live).
 - **`-bootstrap` is not a one-time switch.** It removes the chain data and
   downloads the archive on every start that carries it
   (`src/init.cpp:1688-1710`). Left in a service definition with automatic
