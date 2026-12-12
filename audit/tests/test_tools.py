@@ -139,6 +139,19 @@ class Ledger(unittest.TestCase):
         self.assertTrue(any("needs a reason" in x for x in ledger.problems(EXAMPLES, lines, calls=CALLS)))
 
 
+    def test_not_checkable_needs_a_listed_reason(self):
+        lines = [ev(1, "getinfo"), ev(2, "getblock", evidence=["E000002"]),
+                 {"n": "c1", "kind": "claim", "claim": "Pool fees are about 1%", "verdict": "not-checkable",
+                  "reason": "external-service", "note": "labelled as of December 2026", "evidence": [], "pass": "B"}]
+        self.assertEqual(ledger.problems(EXAMPLES, lines, calls=CALLS), [])
+        lines[2]["reason"] = "could not be bothered"
+        self.assertTrue(any("not-checkable reason" in x for x in ledger.problems(EXAMPLES, lines, calls=CALLS)))
+
+    def test_web_record_is_an_evidence_form(self):
+        self.assertTrue(ledger.EVIDENCE_REF.match("web/github-release-v1.3.0.md"))
+        self.assertFalse(ledger.EVIDENCE_REF.match("web/https://example.com"))
+
+
 class LeakCheck(unittest.TestCase):
     SB = "RSandboxAddr1111111111111111111111"
     W = "RWalletAddr99999999999999999999999"

@@ -10,10 +10,12 @@ Evidence file: audit/evidence/<slug>.jsonl, one JSON object per line:
   kind      "example" | "syntax" | "claim"
   command   the daemon command (examples and syntax lines)
   claim     what was checked, in one sentence (syntax and claim lines)
-  verdict   "confirmed" | "fixed" | "flagged" | "norun" | "pending-fixture"
-  reason    for norun: one of NORUN_REASONS; for flagged / pending-fixture: why
+  verdict   "confirmed" | "fixed" | "flagged" | "norun" | "pending-fixture" | "not-checkable"
+  reason    for norun: one of NORUN_REASONS; for not-checkable: one of NOT_CHECKABLE_REASONS
+            (free text goes in "note"); for flagged / pending-fixture: why
   evidence  list of: "E000123" (wrapper log id), "help/<cmd>.txt", "facts.md",
-            "release-notes/<file>", "src/<path>:<line>" (VerusCoin source),
+            "release-notes/<file>", "web/<file>.md" (a dated record of a
+            public web page under audit/truth/web/), "src/<path>:<line>" (VerusCoin source),
             "repo/<path>:<line>" (a file in this wiki repository, e.g. repo/form-api/server.js:40)
   excerpt   trimmed output or the quoted source/help line (max 40 lines)
   pass      "A" | "B"
@@ -29,12 +31,16 @@ ROOT = os.path.dirname(AUDIT)
 sys.path.insert(0, AUDIT)
 import extract as extract_mod  # noqa: E402
 
-VERDICTS = ("confirmed", "fixed", "flagged", "norun", "pending-fixture")
+VERDICTS = ("confirmed", "fixed", "flagged", "norun", "pending-fixture", "not-checkable")
 KINDS = ("example", "syntax", "claim")
 NORUN_REASONS = ("wildcard-rule", "never-list", "needs-idindex", "needs-other-chain", "mainnet-write",
                  "daemon-startup", "gui-or-mobile", "illustrative", "defi-disabled", "unknown-command")
+# not-checkable: the statement is not something the daemon, its source or the release notes can settle.
+# The page text is either left as it is (advice, opinion, third-party software) or labelled as approximate.
+NOT_CHECKABLE_REASONS = ("advice", "opinion-or-comparison", "external-service", "third-party-software",
+                         "labelled-estimate", "illustrative")
 EXTRA_PAGES = ("docs/llms.txt", "docs/openapi.yaml", "docs/agent-index.json", "docs/ai-plugin.json")
-EVIDENCE_REF = re.compile(r"^(E\d{6}|help/[a-z_0-9]+\.txt|facts\.md|release-notes/[\w.\-]+|src/[\w./\-]+:\d+(-\d+)?|repo/[\w./\-]+:\d+(-\d+)?)$")
+EVIDENCE_REF = re.compile(r"^(E\d{6}|help/[a-z_0-9]+\.txt|facts\.md|release-notes/[\w.\-]+|web/[\w.\-]+\.md|src/[\w./\-]+:\d+(-\d+)?|repo/[\w./\-]+:\d+(-\d+)?)$")
 MAX_EXCERPT_LINES = 40
 
 
@@ -94,13 +100,15 @@ def problems(examples, lines, final=False, calls=None, truth_dir=None):
                 out.append(f"{tag}: evidence reference {ref!r} is not a recognised form")
             elif ref.startswith("E") and calls is not None and ref not in calls:
                 out.append(f"{tag}: {ref} is not a daemon call in audit/log/calls.jsonl")
-            elif truth_dir and ref.startswith(("help/", "release-notes/", "facts.md")) \
+            elif truth_dir and ref.startswith(("help/", "release-notes/", "web/", "facts.md")) \
                     and not os.path.exists(os.path.join(truth_dir, ref)):
                 out.append(f"{tag}: {ref} does not exist under audit/truth/")
         if verdict in ("confirmed", "fixed") and not refs:
             out.append(f"{tag}: a {verdict} verdict needs at least one evidence reference")
         if verdict == "norun" and ln.get("reason") not in NORUN_REASONS:
             out.append(f"{tag}: norun reason must be one of {NORUN_REASONS}")
+        if verdict == "not-checkable" and ln.get("reason") not in NOT_CHECKABLE_REASONS:
+            out.append(f"{tag}: not-checkable reason must be one of {NOT_CHECKABLE_REASONS}")
         if verdict in ("flagged", "pending-fixture") and not (ln.get("reason") or "").strip():
             out.append(f"{tag}: a {verdict} verdict needs a reason")
         if ln.get("kind") in ("syntax", "claim") and not (ln.get("claim") or "").strip():
@@ -167,9 +175,12 @@ def build():
                 if ln.get("verdict") in counts:
                     counts[ln["verdict"]] += 1
                     totals[ln["verdict"]] += 1
-                if ln.get("verdict") in ("fixed", "flagged"):
+                if ln.get("verdict") in ("fixed", "flagged", "not-checkable"):
                     what = ln.get("claim") or ln.get("command") or ""
-                    detail.append((ln["verdict"], page, str(ln.get("n")), what, ln.get("reason") or "",
+                    note = ln.get("reason") or ""
+                    if ln["verdict"] == "not-checkable" and ln.get("note"):
+                        note += ": " + ln["note"]
+                    detail.append((ln["verdict"], page, str(ln.get("n")), what, note,
                                    ", ".join(ln.get("evidence") or [])))
             if check_page(page, final=False):
                 status = "incomplete"
@@ -190,7 +201,9 @@ def build():
           "Pages: " + ", ".join(f"{n} {s}" for s, n in sorted(status_count.items())) + ".  ",
           "Findings: " + ", ".join(f"{totals[v]} {v}" for v in VERDICTS) + ".", "",
           "| Page | Status | " + " | ".join(VERDICTS) + " |", "|---|---|" + "---|" * len(VERDICTS), *rows, ""]
-    for verdict, title in (("fixed", "Fixed"), ("flagged", "Flagged (could not be settled; page left unchanged)")):
+    for verdict, title in (("fixed", "Fixed"), ("flagged", "Flagged (could not be settled; page left unchanged)"),
+                           ("not-checkable", "Not checkable by this audit (advice, opinion, outside services, "
+                                             "third-party software, labelled estimates)")):
         md += [f"## {title}", "", "| Page | Item | What | Note | Evidence |", "|---|---|---|---|---|"]
         md += [f"| `{p}` | {n} | {cell(w)} | {cell(r)} | {cell(e)} |" for v, p, n, w, r, e in detail if v == verdict]
         md.append("")

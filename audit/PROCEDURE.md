@@ -127,3 +127,21 @@ serially in pass B.
 - A correction that rests on source reading alone (the command cannot be run) is the riskiest kind. Before reversing what the page says, trace where every value the code reads is set, including at daemon start-up (`src/init.cpp`) and in earlier calls, and say in your report that the fix is source-only. One such fix in this audit was wrong because a default was overridden at start-up.
 - Facts other auditors have already established are in `audit/truth/facts.md`. Use them, and if your evidence contradicts one, say so in your report instead of silently writing the opposite.
 - The page may be right and the help text sloppy. Check the source before "fixing" a page to match help text that looks wrong.
+
+## Flag settlement pass (after pass B)
+
+The owner asked for the `flagged` items to be resolved. Each flagged evidence line gets one of these outcomes:
+
+1. **Settled by evidence** (`audit/truth/facts.md`, especially its last two sections, a help file, the source, the release notes, a `web/…` record, or a read-only wrapper call you make): verdict `confirmed`, or `fixed` if you correct the page.
+2. **Strong security or marketing claim the sources cannot back** (owner's decision: soften). Rewrite the sentence so it says what can be shown, verdict `fixed`, and say old → new in `reason`. Guide:
+   - "trustless" bridge or transfers → describe the mechanism ("secured by Verus notaries and cryptographic proofs"), not a guarantee. Keep any dated status note about the May 2026 exploit and the DeFi pause; add the page's existing style of note if a page makes the claim and has none.
+   - "impossible", "eliminates", "cannot", "never", "no risk" → "designed to prevent", "avoids", "reduces"; "No MEV" → conversions through one basket in one block are solved and priced together, which is designed to remove the ordering advantage (v1.3.0 release notes).
+   - "no admin keys", "developers cannot…" → say what the release notes say (for example that a bridge contract upgrade needs a notary vote), or drop the clause.
+   - "No one can freeze or revoke a VerusID" → nobody except the identity's own revocation authority.
+   - Change as few words as possible. Do not add new claims. Do not remove sections.
+3. **Outside facts the daemon cannot confirm** (owner's decision: keep, label as approximate): pool names and fees, hardware and hash-rate figures, sync times, disk sizes, Ethereum gas costs and timings, Discord channels, the Valu programme, facts about other chains. Keep the information; label it once per paragraph or table as approximate or community-reported, with "as of December 2026" where a figure can go stale. Verdict `not-checkable`, reason `external-service` or `labelled-estimate`, and put what you labelled in `note`. If the text is already labelled that way, change nothing and still use `not-checkable`.
+4. **Advice, opinion, comparison with other projects, illustrative examples, third-party software** (TypeScript libraries, Verus Mobile, GUI behaviour): leave the text, verdict `not-checkable` with reason `advice`, `opinion-or-comparison`, `illustrative` or `third-party-software`, and a short `note`.
+5. **Still open** (a real question about the daemon that nothing above settles, or one that needs DeFi, `-idindex`, mining, a second wallet): stays `flagged`; make the reason say exactly which single test or answer would settle it.
+
+`not-checkable` is not a way to make a daemon question disappear: if the daemon, its help text or its source could answer it, it is outcome 1 or 5.
+
