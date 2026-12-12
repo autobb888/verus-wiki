@@ -459,6 +459,7 @@ verus -testnet sendrawtransaction "signedhex"
 - The transaction must be fully signed before broadcasting.
 - Typical workflow: `createrawtransaction` → `fundrawtransaction` → `signrawtransaction` → `sendrawtransaction`.
 - Use `allowhighfees=true` to bypass the high-fee safety check.
+- Sending the same signed transaction twice returns the same txid. Once an input has been spent by another transaction, sending a transaction that uses it fails with `16: bad-txns-inputs-spent`.
 
 **Tested On**
 

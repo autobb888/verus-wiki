@@ -90,7 +90,7 @@ Output:
 ./verus z_viewtransaction "txid-from-operation-result"
 ```
 
-Shows the decoded transaction from your wallet's perspective, including amounts and memos.
+Shows the decoded transaction from your wallet's perspective, including amounts and memos. A memo is shown as `memo` (hex, zero padded) and `memoStr` (the text).
 
 To get the txid from a completed operation:
 
@@ -98,7 +98,7 @@ To get the txid from a completed operation:
 ./verus z_getoperationresult '["opid-xxx"]'
 ```
 
-The `txid` is in the result object (`result.txid`). `z_getoperationresult` only returns finished operations and then removes them from the node's memory, so a second call for the same ID returns nothing; `z_getoperationstatus` leaves the operation in memory.
+The `txid` is in the result object (`result.txid`). `z_getoperationresult` only returns finished operations and then removes them from the node's memory, so a second call for the same ID returns an empty array (`[]`); `z_getoperationstatus` leaves the operation in memory.
 
 ## Sending to a Transparent Address (Partial Privacy)
 

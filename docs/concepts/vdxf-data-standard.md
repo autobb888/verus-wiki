@@ -123,7 +123,7 @@ There is no top-level `contentmultimapremove` field in `updateidentity` (the dae
 }
 ```
 
-Removals are applied by `getidentitycontent` when it combines the updates in order; they hide values, they do not erase them from the chain. Pass `keepdeleted` (the 7th argument) as `true` to see the hidden values again. Put the removal in its own update and write new values in a later one: inside one update the entries are processed in key order, not in the order you wrote them. The removal value must be this JSON object form: a raw hex string under this key has to be a complete serialized removal, or the daemon refuses the update.
+Removals are applied by `getidentitycontent` when it combines the updates in order; they hide values, they do not erase them from the chain. Pass `keepdeleted` (the 7th argument, which needs a valid `vdxfkey` i-address as the 6th) as `true` to see the hidden values again. With a `vdxfkey`, every key of the matching updates is returned, not only that one. Put the removal in its own update and write new values in a later one: inside one update the entries are processed in key order, not in the order you wrote them. The removal value must be this JSON object form: a raw hex string under this key has to be a complete serialized removal, or the daemon refuses the update.
 
 ### Writing Data to an Identity
 

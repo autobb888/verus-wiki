@@ -118,7 +118,7 @@ verus -chain=vrsctest updateidentity '{
 }'
 ```
 
-**Limit:** 5,500 bytes (11,000 hex chars) max. Above this → `bad-txns-failed-precheck`. Data approaching this limit may be **silently truncated** with no error.
+**Limit:** keep a single value under 5,500 bytes (11,000 hex chars) as a safe working figure. Measured on VRSCTEST in December 2026, on an identity with one primary address and no other content: a value of 5,573 bytes was accepted, 5,581 bytes was refused with `bad-txns-failed-precheck`, 5,717 bytes builds with `returntx` true but is refused when sent (`bad-txns-script-element-too-large`), and 5,718 bytes or more fails at build time with `Invalid JSON ID parameter`. The limit is on the whole serialized identity (about 6,000 bytes less overhead), so other fields and existing content lower it.
 
 ### Method Comparison
 
@@ -298,8 +298,10 @@ Omitting `parent`, `primaryaddresses`, or `minimumsignatures` causes `bad-txns-f
 ### 2. Sequential identity updates only
 Each `updateidentity` spends the previous identity output. You **cannot parallelize** uploads to the same identity — each must wait for the previous to confirm (~60s per block).
 
-### 3. Silent truncation of raw contentmultimap data
-Raw hex strings >~5KB in contentmultimap are silently truncated — no error returned. Always use the `"data"` wrapper for anything above a few KB.
+### 3. Size limit of raw contentmultimap data
+Raw hex values of about 5.5KB or more are refused with an error (see the measured sizes under Method 3), not stored. Use the `"data"` wrapper for anything above a few KB.
+
+Two other ways a value is lost without an error: `updateidentity` replaces the whole `contentmultimap`, so an update that carries no content leaves `getidentity` showing an empty map; and a value array that holds a non-hex string (for example `["Alice"]`) is accepted but nothing is stored.
 
 ### 4. Track your txids
 The system does NOT store upload txids in identity metadata. Track them during upload or store them in a manifest. Without txids, `decryptdata` cannot locate BreakApart chunks.
@@ -350,7 +352,7 @@ For data larger than 2MB, you need multiple transactions across multiple blocks:
 |------|-------|-------|
 | Single script element | ~6,000 bytes | `MAX_SCRIPT_ELEMENT_SIZE_PBAAS` |
 | Chunk after overhead | ~5,744 bytes | Element minus 256 byte overhead |
-| Raw contentmultimap hex | 5,500 bytes (11,000 hex chars) | Above this causes `bad-txns-failed-precheck` |
+| Raw contentmultimap hex | 5,500 bytes (11,000 hex chars), safe working figure | Measured: 5,573 bytes accepted, 5,581 refused (`bad-txns-failed-precheck`), 5,717 refused when sent (`bad-txns-script-element-too-large`), 5,718 fails at build; the limit is on the whole identity |
 | File read for a data object | 1,000,000 bytes | Half of the maximum transaction size; needs `-enablefileencryption=1` |
 | Single transaction | 2,000,000 bytes (2MB) | Can fill an entire block |
 | Single block | 2,000,000 bytes (2MB) | `MAX_BLOCK_SIZE` |
@@ -518,19 +520,19 @@ verus updateidentity '{
 }'
 ```
 
-Actions 1 and 2 take the same object with `"action": 1` or `2`, an `entrykey` and a `valuehash` (the hash of the stored value). Action 1 removes one matching value, action 2 removes every matching value under the key.
+Actions 1 and 2 take the same object with `"action": 1` or `2`, an `entrykey` and a `valuehash`. Get the `valuehash` from `signdata` with the value's hex as `messagehex` and `hashtype` `blake2b`: `verus signdata '{"address": "myidentity@", "messagehex": "<value hex>", "hashtype": "blake2b"}'` returns it as `hash`. Action 1 removes one matching value, action 2 removes every matching value under the key.
 
 > **Add your funding arguments.** The examples on this page show only the JSON. As with every `updateidentity` call, state where the fee comes from, or the daemon may take it from any address or identity in the wallet. See [updateidentity](../command-reference/identity.md).
 
 ### What each command shows afterwards
 
 - **`getidentity` shows only what the latest update wrote.** Every `updateidentity` call starts from an empty `contentmultimap`, so an update that carries only a removal entry leaves `getidentity` showing just that entry. An update without any `contentmultimap` leaves it empty. Neither is evidence that older data was removed.
-- **`getidentitycontent` shows the combined history** with removals applied. Pass `keepdeleted` (the 7th argument, so a `vdxfkey` i-address must come before it) as `true` to list removed values as well.
+- **`getidentitycontent` shows the combined history** with removals applied. Pass `keepdeleted` (the 7th argument, so a valid `vdxfkey` i-address must come before it; an empty string is refused) as `true` to list removed values as well. With `vdxfkey`, the daemon selects the updates that contain that key and returns every key of those updates, not only the one asked for.
 - **Put a removal in its own update** and write replacement values in a later one. Inside one update the entries are processed in key order, not in the order they were written, so "remove, then add" in a single call is not reliable.
 - **A removal must be the JSON object form above.** A raw hex string under the removal key has to be a complete serialized removal, or the daemon refuses the update.
 - **`returntx` true** (the second `updateidentity` argument) returns the signed transaction without sending it, which is a safe way to check a removal before it goes on chain.
 
-*As of v1.3.0, December 2026: the removal format is taken from the daemon source and from a public mainnet identity that uses it (action 2), where `getidentitycontent` hides the removed value and `keepdeleted` shows it again. This wiki has not yet written a removal itself.*
+*As of v1.3.0, December 2026: the removal form above was run on VRSCTEST in December 2026 on a test identity. Action 3 removed the key, action 1 removed the first value whose hash matched, action 2 removed every matching value, and action 4 cleared everything written before it. `getidentitycontent` hid the removed values and `keepdeleted` showed them again. The removal entry itself is what `getidentity` shows as the current map. Two updates of the same identity can confirm in the same block.*
 
 ### Practical Use Case: Schema Migration
 

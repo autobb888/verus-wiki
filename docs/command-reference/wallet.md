@@ -3206,7 +3206,7 @@ verus z_getoperationresult '["opid-<uuid>"]'
 
 **Notes**
 
-- **Removes operations from memory** after returning — use `z_getoperationstatus` if you want to check without clearing.
+- **Removes operations from memory** after returning — a finished operation is returned once, and a second call for the same ID returns `[]`. Use `z_getoperationstatus` if you want to check without clearing.
 - Operations include `z_sendmany`, `z_shieldcoinbase`, `z_mergetoaddress` results.
 
 **Tested On**
@@ -3941,6 +3941,7 @@ verus z_shieldcoinbase "*" "zs1..."
 **Notes**
 
 - **Deprecated** on Verus — coinbase shielding is not required on Verus/PBaaS networks.
+- With no coinbase funds at the source address the call fails with error -6, `Could not find any coinbase funds to shield.`
 - Selected UTXOs are locked during the operation.
 
 **Tested On**

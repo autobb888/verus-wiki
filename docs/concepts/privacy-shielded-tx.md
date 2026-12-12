@@ -63,6 +63,8 @@ Miners can still shield coinbase rewards directly:
 ./verus z_shieldcoinbase "RYourMiningAddress" "zsYourShieldedAddress"
 ```
 
+If the address holds no coinbase funds, the call fails with error -6, `Could not find any coinbase funds to shield.`
+
 Or shield from all transparent addresses:
 
 ```bash
@@ -95,7 +97,7 @@ The optional `memo` field lets you include an encrypted message (up to 512 bytes
 ./verus z_viewtransaction "txid"
 ```
 
-Shows decoded details of a shielded transaction — inputs, outputs, amounts, and memos — from your wallet's perspective.
+Shows decoded details of a shielded transaction — inputs, outputs, amounts, and memos — from your wallet's perspective. A memo is shown as `memo` (hex, zero padded) and `memoStr` (the text).
 
 ## Viewing Keys
 
