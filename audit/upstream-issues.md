@@ -38,6 +38,7 @@ strength of a guess.
 | 2.4 | `setgenerate` thread count and staking switch | Undocumented behaviour | Source only |
 | 2.5 | `makeoffer` with `returntx` true still broadcasts a transaction | Risky default | Reproduced live + source |
 | 2.6 | A non-hex string inside a `contentmultimap` array is dropped without an error | Risky default | Reproduced live + source |
+| 2.7 | `recoveridentity` without the authority fields resets revocation and recovery to the identity itself | Risky default | Reproduced live |
 | 3 | Help text that does not match the code (21 rows) | Documentation | Per row |
 | 4 | Behaviour worth documenting upstream | Documentation | Per item |
 
@@ -402,6 +403,33 @@ skipped. A user who passes plain text in the array form gets a transaction id
 and an identity with no data. Suggestion: refuse it, as the lone-string form
 already does, with a message that names the key.
 
+### 2.7 `recoveridentity` without the authority fields resets revocation and recovery to the identity itself
+
+**Checked: reproduced live on VRSCTEST.**
+
+A test identity had a separate revocation authority and a separate recovery
+authority. It was revoked, then recovered with the minimal JSON that guides
+show:
+
+```
+recoveridentity '{"name":"<id>","primaryaddresses":["<new R-address>"]}'
+```
+
+| | Revocation authority | Recovery authority |
+|---|---|---|
+| Before the revoke | another identity | a third identity |
+| After the recovery (E001728) | the identity itself | the identity itself |
+
+A second `revokeidentity` then fails with "Identity's recovery authority is
+itself; revoking would make it irrecoverable" (E001776). `updateidentity`
+behaves differently: fields left out keep their current values (E001250).
+
+Why it matters: the reason for separate authorities is to survive a key
+compromise. A recovery that follows the short form silently removes that
+protection, and the owner only finds out at the next emergency. Suggestion:
+keep the existing authorities when the recovery JSON does not name them, or say
+so in the help text.
+
 ## 3. Help text that does not match the code
 
 | # | Command | Help says | Actual | Checked |
@@ -472,6 +500,7 @@ already does, with a message that names the key.
   | 3, with `entrykey` | the key and its value disappear; `keepdeleted` true shows them again | E001489, E001530, E001534 |
   | 1, with `entrykey` and `valuehash` | of two equal values, the first is removed | E001549, E001573 |
   | 2, with `entrykey` and `valuehash` | both equal values are removed | E001579, E001592 |
+  | 4 | every earlier value disappears; a value written after it is the only one shown; `keepdeleted` true shows all of them | E001594, E001687, E001695 |
 
   Two things a user cannot find out from the help: raw hex under the removal
   key is refused with "Invalid JSON ID parameter" (E001372), and `valuehash`
