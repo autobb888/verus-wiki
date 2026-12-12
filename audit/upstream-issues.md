@@ -546,6 +546,14 @@ so in the help text.
   mentioned. On an identity that is not delay-locked the same field sets an
   absolute lock and a height inside the expiry window is refused, with a clear
   message (E001827 accepted at tip + 25).
+- **`updateidentity` with `returntx` true returns a transaction with no fee.**
+  *Reproduced live* (E002135, decoded in E002136): with `feeoffer` 0 or
+  absent, the returned hex has one signed input (the identity) and one
+  output of value 0. The fee is only calculated when `returntx` is false
+  (`src/rpc/pbaasrpc.cpp:16697-16741`), so a caller who wants a returned
+  transaction that can be relayed has to pass a `feeoffer`. The help text
+  does not say so. Applies to `revokeidentity`, `recoveridentity` and
+  `setidentitytimelock` as well, which call `updateidentity`.
 - **`-bootstrap` is not a one-time switch.** It removes the chain data and
   downloads the archive on every start that carries it
   (`src/init.cpp:1688-1710`). Left in a service definition with automatic

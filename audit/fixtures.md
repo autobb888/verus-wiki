@@ -36,3 +36,13 @@ Auditors do not spend in pass A. Funding source for every spend in pass B: `RGpU
 - `wikiaudit3@` was swapped to the funding address and back through two offers (blocks 1356686 and 1356688). Its primary address, revocation and recovery authorities are as in the table above.
 - Address `RCoJ5ucKmVA8TEj41aNwbnxjtRt8mRasQt` (sandbox) holds 0.01115 VRSCTEST and an unused name commitment for `wikiauditnosrc` (tx `bcac35538b803ddc1e0334613b6d18c6183a53cab6477f55f39a69f8a7ee1df2`).
 - 0.5 VRSCTEST of the funding address is locked in an offer commitment output (tx `352f9c3a0bf24bd23edb9c50645a44183efcb0180b0293e7c774f26cd91c95be`). `closeoffers` is on the never-run list.
+
+## State at the end of pass B (2026-12-12, about 00:50 UTC, block 1356758)
+
+- `wikiaudit@`: active, own revocation and recovery authority. Many content updates in its history (blocks 1356680 to 1356715) under keys `iDy1hqQUpNoQUCesinzADwqKnCM3hfVc8f` and `iNuBtcnafmqvP7F3QxxuZ8QmdrwJGXFFRR`, including removal entries (actions 1 to 4) and values of 5,500 to 5,573 bytes. Its current map holds one key with a 5,573-byte hex value.
+- `wikiaudit2@`: unchanged.
+- `wikiaudit3@`: active, primary address `RTmL4eskC4oj4DTp5b7fE3XQdyHmTMURPy`, revocation `wikiaudit@`, recovery `wikiaudit2@`, no lock, balance 0. Its history holds a delay lock, two revokes, one recovery that reset the authorities to itself, an update that restored them, an absolute lock, and a recovery with the authorities stated.
+- `wikiauditnosrc@` (`iPiVpd42L8USkzhvXNttuQCgioesR3Xf9x`): new, registered from the name commitment of the no-source test, paid from the funding address (100 VRSCTEST). 2-of-3 over the funding address, R2 and R3; revocation `wikiaudit@`, recovery `wikiaudit2@`. Balance about 1.4 VRSCTEST. `getidentity` shows `flags: 0`, `timelock: 1356757` (an unlock height that has passed; it can send).
+- Balances: funding address about 328.4 VRSCTEST plus test currencies (999 USD), R2 about 47.6, R3 about 11.0 plus 1 USD, `RNu5rcWYpdqymbM75kQHLPSfLCjibf4Mni` 1.0, `RNX5482RkXouw3YoxTUgJd3Rxv2RJ7idq5` 0 (made by the `getnewaddress "label"` check), control address `RCoJ5ucKmVA8TEj41aNwbnxjtRt8mRasQt` 0.01115 (the owner's change from the no-source test; the commitment there is now used).
+- Open offer left standing: `dd2774a0…d79a` (1 VRSCTEST for `wikiaudit3@`), expires at block 1358191. Do not take it. The currency-for-currency offer `d2b47719…b65a` was taken.
+- 0.5 VRSCTEST of the funding address stays locked in the commitment output of the `makeoffer` `returntx` test (tx `352f9c3a…95be`); reclaiming it was not tried because `closeoffers` is on the never-run list.
