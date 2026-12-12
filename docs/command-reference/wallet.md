@@ -2311,6 +2311,7 @@ verus prunespentwallettransactions "1075db55d416d3ca..."
 - ⚠️ **Destructive operation** — always `backupwallet` first.
 - Reduces wallet.dat size for wallets with many historical transactions.
 - Improves wallet performance by removing unnecessary transaction data.
+- As of v1.3.0-1 a transaction that holds an unspent shielded note is kept as well (source only, `src/wallet/rpcwallet.cpp`); v1.3.0 looked only at unspent transparent outputs when deciding what to keep.
 
 **Tested On**
 

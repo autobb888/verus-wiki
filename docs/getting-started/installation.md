@@ -13,7 +13,7 @@ Verus offers two options:
 
 ## System Requirements
 
-> The figures below are community-reported and approximate, as of December 2026. The v1.3.0 release states no system requirements.
+> The figures below are community-reported and approximate, as of December 2026. The v1.3.0 release states no system requirements; the v1.3.0-1 release notes say the daemon now uses about half the memory or less, without giving figures.
 
 - **OS**: Linux (Ubuntu 18.04+), macOS (10.14+), Windows (10+)
 - **RAM**: 4 GB minimum, 8 GB recommended
@@ -109,7 +109,7 @@ Each download comes with a text file containing the signer, a standard SHA-256 c
 
 ```bash
 # Verify the file directly
-./verus verifyfile "Verus Coin Foundation Releases@" "<signature>" "/path/to/Verus-CLI-Linux-v1.3.0-x86_64.tar.gz"
+./verus verifyfile "Verus Coin Foundation Releases@" "<signature>" "/path/to/Verus-CLI-Linux-v1.3.0-1-x86_64.tar.gz"
 
 # Or verify using the SHA-256 checksum
 ./verus verifyhash "Verus Coin Foundation Releases@" "<signature>" "<sha256-checksum>"

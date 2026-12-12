@@ -1,0 +1,168 @@
+# 1.1 getcurrencyconverters with "amount" and no "slippage": run on v1.3.0-1
+
+Run on the VRSCTEST node after its upgrade to v1.3.0-1, as the last step of the check. Commands were sent with the node's own CLI inside its container (RPC user and password left out below). On v1.3.0 this call froze the node twice (see ../../transcripts/1.1-getcurrencyconverters-freeze.txt).
+## Before
+getinfo: VRSCversion 1.3.0-1, version 2000753, blocks 1357678, longestchain 1357678, connections 2
+[2026-12-12 16:34:11 UTC] baseline
+    getblockcount (20 s client timeout): 1357678   [0 s]
+    last UpdateTip in debug.log: 2026-12-12 16:33:54 UpdateTip: new best=fd958c43…  height=1357678
+    busiest threads of verusd: verus-wallet 8.0% CPU (cpu time 0:08.56); verus-httpworke 0.5% CPU (cpu time 0:11.46); verus-net 0.5% CPU (cpu time 0:02.42)
+
+## Control: the call with "slippage"
+[2026-12-12 16:34:13 UTC] $ verus -testnet -rpcclienttimeout=180 getcurrencyconverters '{"convertto": "USD", "fromcurrency": [{"currency": "VRSCTEST"}], "amount": 10, "slippage": 0.01}'
+[2026-12-12 16:34:14 UTC] -> exit 0 after 1.0 s; a list of 5 entries: ['VRSC-USD', 'VRSC-BTC-USD-EUR', 'SuperBASKET', 'Kaiju', 'VRSC-BTC-USD-EUR-GOLD']
+   VRSC-USD: targetamount = 10.0
+   VRSC-USD: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.6756424}
+   VRSC-BTC-USD-EUR: targetamount = 10.0
+   VRSC-BTC-USD-EUR: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.66731172}
+   SuperBASKET: targetamount = 10.0
+   SuperBASKET: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.65204935}
+   Kaiju: targetamount = 10.0
+   Kaiju: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.67263536}
+   VRSC-BTC-USD-EUR-GOLD: targetamount = 10.0
+   VRSC-BTC-USD-EUR-GOLD: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.66853272}
+[2026-12-12 16:34:14 UTC] after the call ended
+    getblockcount (20 s client timeout): 1357678   [0 s]
+    last UpdateTip in debug.log: 2026-12-12 16:33:54 UpdateTip: new best=fd958c43…  height=1357678
+    busiest threads of verusd: verusd 14.5% CPU (cpu time 0:12.35); verusd 0.0% CPU (cpu time 7:56.54); verus-scriptch 0.0% CPU (cpu time 0:00.00)
+
+## The call that froze v1.3.0: no "slippage"
+[2026-12-12 16:34:16 UTC] $ verus -testnet -rpcclienttimeout=900 getcurrencyconverters '{"convertto": "USD", "fromcurrency": [{"currency": "VRSCTEST"}], "amount": 10}'
+[2026-12-12 16:34:17 UTC] -> exit 0 after 0.1 s; a list of 8 entries: ['VRSC-USD', 'testidx', 'VRSC-BTC-USD-EUR', 'SuperBASKET', 'Kaiju', 'TB1', 'VRSC-BTC-USD-EUR-GOLD', 'kneipe-veth-vrsctest-usdt-basket']
+   VRSC-USD: targetamount = 10.0
+   VRSC-USD: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.6756424}
+   testidx: targetamount = 10.0
+   testidx: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.80816232}
+   VRSC-BTC-USD-EUR: targetamount = 10.0
+   VRSC-BTC-USD-EUR: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.66731172}
+   SuperBASKET: targetamount = 10.0
+   SuperBASKET: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.65204935}
+   Kaiju: targetamount = 10.0
+   Kaiju: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.67263536}
+   TB1: targetamount = 10.0
+   TB1: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 2.16847808}
+   VRSC-BTC-USD-EUR-GOLD: targetamount = 10.0
+   VRSC-BTC-USD-EUR-GOLD: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.66853272}
+   kneipe-veth-vrsctest-usdt-basket: targetamount = 10.0
+   kneipe-veth-vrsctest-usdt-basket: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.74714213}
+[2026-12-12 16:34:17 UTC] after the call ended
+    getblockcount (20 s client timeout): 1357678   [0 s]
+    last UpdateTip in debug.log: 2026-12-12 16:33:54 UpdateTip: new best=fd958c43…  height=1357678
+    busiest threads of verusd: verusd 8.0% CPU (cpu time 0:12.81); verusd 0.0% CPU (cpu time 7:56.54); verus-scriptch 0.0% CPU (cpu time 0:00.00)
+
+RESULT: the call returned after 0.1 s (exit 0) and the node kept answering.
+
+## Variation: an amount larger than any reserve, no "slippage"
+[2026-12-12 16:34:19 UTC] $ verus -testnet -rpcclienttimeout=600 getcurrencyconverters '{"convertto": "USD", "fromcurrency": [{"currency": "VRSCTEST"}], "amount": 100000000000}'
+[2026-12-12 16:34:20 UTC] -> exit 0 after 0.1 s; a list of 5 entries: ['VRSC-USD', 'VRSC-BTC-USD-EUR', 'SuperBASKET', 'Kaiju', 'VRSC-BTC-USD-EUR-GOLD']
+[2026-12-12 16:34:20 UTC] after the call ended
+    getblockcount (20 s client timeout): 1357678   [0 s]
+    last UpdateTip in debug.log: 2026-12-12 16:33:54 UpdateTip: new best=fd958c43…  height=1357678
+    busiest threads of verusd: verus-httpworke 0.5% CPU (cpu time 0:08.41); verus-msghand 0.5% CPU (cpu time 0:06.97); verusd 0.0% CPU (cpu time 7:56.54)
+
+## Variation: the other direction, no "slippage"
+[2026-12-12 16:34:22 UTC] $ verus -testnet -rpcclienttimeout=600 getcurrencyconverters '{"convertto": "VRSCTEST", "fromcurrency": [{"currency": "USD"}], "amount": 10}'
+[2026-12-12 16:34:23 UTC] -> exit 0 after 0.1 s; a list of 8 entries: ['VRSC-USD', 'testidx', 'VRSC-BTC-USD-EUR', 'SuperBASKET', 'Kaiju', 'sol137v3', 'VRSC-BTC-USD-EUR-GOLD', 'kneipe-veth-vrsctest-usdt-basket']
+   VRSC-USD: targetamount = 10.0
+   VRSC-USD: sourceamounts = {"iFawzbS99RqGs7J2TNxME1TmmayBGuRkA2": 59.74210325}
+   testidx: targetamount = 10.0
+   testidx: sourceamounts = {"iFawzbS99RqGs7J2TNxME1TmmayBGuRkA2": 86.33770794}
+   VRSC-BTC-USD-EUR: targetamount = 10.0
+   VRSC-BTC-USD-EUR: sourceamounts = {"iFawzbS99RqGs7J2TNxME1TmmayBGuRkA2": 60.0409118}
+   SuperBASKET: targetamount = 10.0
+   SuperBASKET: sourceamounts = {"iFawzbS99RqGs7J2TNxME1TmmayBGuRkA2": 60.82194645}
+   Kaiju: targetamount = 10.0
+   Kaiju: sourceamounts = {"iFawzbS99RqGs7J2TNxME1TmmayBGuRkA2": 59.930435}
+   sol137v3: targetamount = 10.0
+   sol137v3: sourceamounts = {"iFawzbS99RqGs7J2TNxME1TmmayBGuRkA2": 5.00625985}
+   VRSC-BTC-USD-EUR-GOLD: targetamount = 10.0
+   VRSC-BTC-USD-EUR-GOLD: sourceamounts = {"iFawzbS99RqGs7J2TNxME1TmmayBGuRkA2": 59.99821024}
+   kneipe-veth-vrsctest-usdt-basket: targetamount = 10.0
+   kneipe-veth-vrsctest-usdt-basket: sourceamounts = {"iFawzbS99RqGs7J2TNxME1TmmayBGuRkA2": 67.26873831}
+[2026-12-12 16:34:23 UTC] after the call ended
+    getblockcount (20 s client timeout): 1357678   [0 s]
+    last UpdateTip in debug.log: 2026-12-12 16:33:54 UpdateTip: new best=fd958c43…  height=1357678
+    busiest threads of verusd: verusd 0.0% CPU (cpu time 7:56.54); verus-scriptch 0.0% CPU (cpu time 0:00.00); verus-scriptch 0.0% CPU (cpu time 0:00.00)
+
+## Variation: a small amount, no "slippage"
+[2026-12-12 16:34:25 UTC] $ verus -testnet -rpcclienttimeout=600 getcurrencyconverters '{"convertto": "USD", "fromcurrency": [{"currency": "VRSCTEST"}], "amount": 1e-08}'
+[2026-12-12 16:34:26 UTC] -> exit 0 after 0.1 s; a list of 1 entry: ['sol137v3']
+   sol137v3: targetamount = 1e-08
+   sol137v3: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 6e-08}
+[2026-12-12 16:34:26 UTC] after the call ended
+    getblockcount (20 s client timeout): 1357679   [0 s]
+    last UpdateTip in debug.log: 2026-12-12 16:34:26 UpdateTip: new best=ff3f57bd…  height=1357679
+    busiest threads of verusd: verus-wallet 7.5% CPU (cpu time 0:08.72); verusd 0.0% CPU (cpu time 7:56.54); verus-scriptch 0.0% CPU (cpu time 0:00.00)
+
+## Variation: two source currencies, no "slippage"
+[2026-12-12 16:34:28 UTC] $ verus -testnet -rpcclienttimeout=600 getcurrencyconverters '{"convertto": "USD", "fromcurrency": [{"currency": "VRSCTEST"}, {"currency": "VRSC-USD"}], "amount": 10}'
+[2026-12-12 16:34:28 UTC] -> exit 0 after 0.3 s; a list of 8 entries: ['VRSC-USD', 'testidx', 'VRSC-BTC-USD-EUR', 'SuperBASKET', 'Kaiju', 'TB1', 'VRSC-BTC-USD-EUR-GOLD', 'kneipe-veth-vrsctest-usdt-basket']
+   VRSC-USD: targetamount = 10.0
+   VRSC-USD: sourceamounts = {"i4QdaEnkSxkAK4FRhRJcq7V7WgRN2XhzMD": 9.15160691, "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.6756424}
+   testidx: targetamount = 10.0
+   testidx: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.80816232}
+   VRSC-BTC-USD-EUR: targetamount = 10.0
+   VRSC-BTC-USD-EUR: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.66731172}
+   SuperBASKET: targetamount = 10.0
+   SuperBASKET: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.65204935}
+   Kaiju: targetamount = 10.0
+   Kaiju: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.67263536}
+   TB1: targetamount = 10.0
+   TB1: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 2.16847808}
+   VRSC-BTC-USD-EUR-GOLD: targetamount = 10.0
+   VRSC-BTC-USD-EUR-GOLD: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.66853272}
+   kneipe-veth-vrsctest-usdt-basket: targetamount = 10.0
+   kneipe-veth-vrsctest-usdt-basket: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.74714213}
+[2026-12-12 16:34:29 UTC] after the call ended
+    getblockcount (20 s client timeout): 1357679   [0 s]
+    last UpdateTip in debug.log: 2026-12-12 16:34:26 UpdateTip: new best=ff3f57bd…  height=1357679
+    busiest threads of verusd: verus-wallet 1.0% CPU (cpu time 0:08.74); verus-msghand 0.5% CPU (cpu time 0:07.00); verusd 0.0% CPU (cpu time 7:56.54)
+
+## After
+getinfo: VRSCversion 1.3.0-1, blocks 1357679, longestchain 1357679, connections 2, errors ''
+
+## Further variations with large amounts
+Note: the 100000000000 above is more than the daemon can hold as an amount (above 92233720368 coins), so it was read as no amount at all: the result is the plain list of baskets with at least 1000 VRSCTEST in reserve, without "targetamount". The amounts below are within range.
+
+## Variation: 50000 USD, no "slippage"
+[2026-12-12 16:34:49 UTC] $ verus -testnet -rpcclienttimeout=600 getcurrencyconverters '{"convertto": "USD", "fromcurrency": [{"currency": "VRSCTEST"}], "amount": 50000}'
+[2026-12-12 16:34:50 UTC] -> exit 0 after 0.1 s; a list of 3 entries: ['VRSC-USD', 'VRSC-BTC-USD-EUR', 'VRSC-BTC-USD-EUR-GOLD']
+   VRSC-USD: targetamount = 50000.0
+   VRSC-USD: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 8775.2821369}
+   VRSC-BTC-USD-EUR: targetamount = 50000.0
+   VRSC-BTC-USD-EUR: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 8763.92053799}
+   VRSC-BTC-USD-EUR-GOLD: targetamount = 50000.0
+   VRSC-BTC-USD-EUR-GOLD: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 8907.94013801}
+[2026-12-12 16:34:50 UTC] after the call ended
+    getblockcount (20 s client timeout): 1357679   [0 s]
+    last UpdateTip in debug.log: 2026-12-12 16:34:26 UpdateTip: new best=ff3f57bd…  height=1357679
+    busiest threads of verusd: verus-httpworke 0.5% CPU (cpu time 0:11.48); verusd 0.0% CPU (cpu time 7:56.54); verus-scriptch 0.0% CPU (cpu time 0:00.00)
+
+## Variation: 1000000000 USD (more than any reserve holds), no "slippage"
+[2026-12-12 16:34:52 UTC] $ verus -testnet -rpcclienttimeout=600 getcurrencyconverters '{"convertto": "USD", "fromcurrency": [{"currency": "VRSCTEST"}], "amount": 1000000000}'
+[2026-12-12 16:34:53 UTC] -> exit 0 after 0.1 s; a list of 0 entries: []
+[2026-12-12 16:34:53 UTC] after the call ended
+    getblockcount (20 s client timeout): 1357679   [0 s]
+    last UpdateTip in debug.log: 2026-12-12 16:34:26 UpdateTip: new best=ff3f57bd…  height=1357679
+    busiest threads of verusd: verus-msghand 0.5% CPU (cpu time 0:07.03); verusd 0.0% CPU (cpu time 7:56.54); verus-scriptch 0.0% CPU (cpu time 0:00.00)
+
+## Variation: 1000000000 VRSCTEST from USD, no "slippage"
+[2026-12-12 16:34:55 UTC] $ verus -testnet -rpcclienttimeout=600 getcurrencyconverters '{"convertto": "VRSCTEST", "fromcurrency": [{"currency": "USD"}], "amount": 1000000000}'
+[2026-12-12 16:34:56 UTC] -> exit 0 after 0.1 s; a list of 0 entries: []
+[2026-12-12 16:34:56 UTC] after the call ended
+    getblockcount (20 s client timeout): 1357679   [0 s]
+    last UpdateTip in debug.log: 2026-12-12 16:34:26 UpdateTip: new best=ff3f57bd…  height=1357679
+    busiest threads of verusd: verus-net 1.0% CPU (cpu time 0:02.46); verusd 0.0% CPU (cpu time 7:56.54); verus-scriptch 0.0% CPU (cpu time 0:00.00)
+
+## Variation: converting to a basket currency itself, no "slippage"
+[2026-12-12 16:34:58 UTC] $ verus -testnet -rpcclienttimeout=600 getcurrencyconverters '{"convertto": "VRSC-USD", "fromcurrency": [{"currency": "VRSCTEST"}], "amount": 10}'
+[2026-12-12 16:34:59 UTC] -> exit 0 after 0.1 s; a list of 1 entry: ['VRSC-USD']
+   VRSC-USD: targetamount = 10.0
+   VRSC-USD: sourceamounts = {"iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq": 1.83097354}
+[2026-12-12 16:34:59 UTC] after the call ended
+    getblockcount (20 s client timeout): 1357679   [0 s]
+    last UpdateTip in debug.log: 2026-12-12 16:34:26 UpdateTip: new best=ff3f57bd…  height=1357679
+    busiest threads of verusd: verus-msghand 0.5% CPU (cpu time 0:07.04); verusd 0.0% CPU (cpu time 7:56.54); verus-scriptch 0.0% CPU (cpu time 0:00.00)
+
+## After the further variations
+getinfo: VRSCversion 1.3.0-1, blocks 1357679, longestchain 1357679, connections 2, errors ''

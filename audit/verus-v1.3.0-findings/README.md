@@ -13,6 +13,25 @@ are included.
 |---|---|
 | [`findings.md`](findings.md) | Every item in full: what was run, what came back, the source lines, a suggested fix where there is one. |
 | [`transcripts/`](transcripts/) | Commands and output of the re-check, one file per item. |
+| [`v1.3.0-1/`](v1.3.0-1/README.md) | What became of each item in v1.3.0-1, with the commands and output of that run. |
+
+## Update: v1.3.0-1 (2026-12-12)
+
+The list went to the lead developer, whose reply (relayed by the wiki's owner)
+was: "The freeze is fixed in my dev branch and will be in today's release. The
+rest were either already fixed, by design, or low pri."
+
+v1.3.0-1 came out the same day and every item was checked on it:
+
+- **1.1 is fixed.** The call that froze v1.3.0 twice returned in 0.1 seconds
+  on the same node, and eight variations returned within 0.3 seconds each.
+- **1.5 is fixed** as well (`clearrawmempool` now reads its whole list; read
+  in the source, not run).
+- **Everything else that was run behaves as on v1.3.0**, and the code behind
+  it is the same text in both tags. 1.6 was not tested.
+
+The per-item table is in [`v1.3.0-1/README.md`](v1.3.0-1/README.md). The rest
+of this file describes v1.3.0 and is left as it was written.
 
 ## Where to start
 

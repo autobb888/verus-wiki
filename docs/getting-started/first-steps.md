@@ -57,11 +57,11 @@ This shows chain name, difficulty, verification progress, and consensus paramete
 |--------|-----------------|
 | `./verusd -bootstrap` (recommended for first time) | **Under 3 hours** |
 | `./verusd` (no bootstrap, syncing from peers) | **~3 days** |
-| `./verusd -fastload` (after clean shutdown) | **Faster** (daemon help: can save up to an hour of load time) |
+| `./verusd` (restart with the chain already synced) | **Minutes** (loading the block index, then catching up on missed blocks) |
 
 Times are community-reported and approximate, as of December 2026; they depend on hardware, network and chain size.
 
-**Always use `-bootstrap` for your first sync.** For subsequent starts after a clean shutdown with `verus stop`, use `-fastload` instead (see below).
+**Always use `-bootstrap` for your first sync.** For later starts, run plain `./verusd` (see below).
 
 ## VRSC.conf Basics
 
@@ -133,24 +133,26 @@ You can verify it stopped by checking:
 
 ### Restarting After Clean Shutdown
 
-If you shut down properly with `verus stop`, you can restart much faster using `-fastload`:
+If you shut down properly with `verus stop`, start the daemon again with no extra flag:
 
 ```bash
 # Mainnet
-./verusd -fastload
+./verusd
 
 # Testnet
-./verusd -testnet -fastload
+./verusd -testnet
 ```
 
-The `-fastload` flag makes the daemon load much faster, at the cost of up to 4 GB more RAM (daemon help text). **Only use `-bootstrap` for first-time sync or if your data is corrupted** — it removes any existing chain data before downloading the bootstrap.
+**Only use `-bootstrap` for first-time sync or if your data is corrupted** — it removes any existing chain data before downloading the bootstrap.
+
+> **`-fastload` is gone as of v1.3.0-1 (December 2026).** Earlier versions had a `-fastload` start flag that traded up to 4 GB of RAM for a faster load. v1.3.0-1 removed it: the flag is no longer in `verusd -help`, and a daemon started with it runs as if it were not there. Remove it from scripts and service files when you upgrade.
 
 ## Quick Reference
 
 | Task | Command |
 |------|---------|
 | Start daemon (first time) | `./verusd -bootstrap` |
-| Start daemon (after clean stop) | `./verusd -fastload` |
+| Start daemon (after clean stop) | `./verusd` |
 | Check sync status | `./verus getinfo` |
 | Detailed chain info | `./verus getblockchaininfo` |
 | Stop daemon | `./verus stop` |

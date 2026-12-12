@@ -1,0 +1,28 @@
+# 1.4 definecurrency succeeds while DeFi is disabled; the reason is only in debug.log
+$ verus -testnet definecurrency '{"name": "wikiaudit", "options": 32, "proofprotocol": 2, "idregistrationfees": 0.01, "idreferrallevels": 0, "preallocations": [{"wikiaudit@": 1000}]}'
+{
+  "tx": {
+    "txid": "bb0732ceee7d391bd897abdb25ceceed311564b124f98b32ab719d99758937a4",
+    "overwintered": true,
+    "version": 4,
+    "versiongroupid": "892f2085",
+    "locktime": 0,
+    "expiryheight": 1357646,
+    "vin": [
+      {
+        "txid": "1456820f3cae21e9ad48190734fe5c3906b8f23e92c732d8cffa2a29acd908a2",
+        "vout": 0,
+        "scriptSig": {
+          "asm": "010101012102cec9ec5e31b631a84c7e68e855b57bafeea8533f891e9b3bce10f097b001105640a1e62c93ffa39f93252c81f83ea97a7499921914fac3046d0b339fe132e6d3e948b3d800fdf83eef59caa237d91352440a114d20004b3d57bfcfe08b7c69173c",
+        
+… (18172 more characters not shown)
+[2026-12-12 15:49:08 UTC, VRSCTEST, exit 0, audit call E002899]
+$ verus -testnet sendrawtransaction 0400008085202f8902a208d9ac292afacfd832c7923ef2b806395cfe3407…   (the 3694-character hex returned by definecurrency above; shortened here)
+error code: -26
+error message:
+16: bad-txns-failed-precheck
+[2026-12-12 15:49:09 UTC, VRSCTEST, exit 26, audit call E002900]
+
+debug.log of the node at that moment (v1.3.0-1):
+2026-12-12 15:49:09 ERROR: All DeFi functions temporarily disabled for security alert by notification oracle. Import rejected.
+2026-12-12 15:49:09 ERROR: AcceptToMemoryPool: ContextualCheckTransaction failed

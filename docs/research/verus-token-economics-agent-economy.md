@@ -80,7 +80,7 @@ A fractional reserve currency on Verus is a token backed by one or more reserve 
 ```
 
 - `options: 33` = TOKEN (32) + FRACTIONAL (1)
-- `currencies` = reserve currencies (up to 20 in v1.3.0, 10 before; the release notes say 20 applies to new definitions after the cleanup window closes on 2026-12-18)
+- `currencies` = reserve currencies (up to 20 in v1.3.0, 10 before; the release notes say 20 applies to new definitions after the cleanup window closes; v1.3.0-1 moved that from 2026-12-18 to 2026-12-23)
 - `weights` = relative weight of each reserve (no reserve may fall below 5%)
 - `initialsupply` = basket tokens created at launch
 - `minpreconversion` = minimum reserves needed to launch
@@ -397,7 +397,7 @@ For agents operating autonomously, this reliability is critical. An agent can tr
 
 ### Multi-Reserve Baskets
 
-Up to 20 reserve currencies in a single basket in v1.3.0 (10 before; the release notes say 20 applies to new definitions after the cleanup window closes on 2026-12-18). This enables economic designs impossible on other platforms:
+Up to 20 reserve currencies in a single basket in v1.3.0 (10 before; the release notes say 20 applies to new definitions after the cleanup window closes; v1.3.0-1 moved that from 2026-12-18 to 2026-12-23). This enables economic designs impossible on other platforms:
 
 - **Currency pair basket:** 50% VRSC + 50% ETH.vETH creates an automatic VRSC/ETH market
 - **Stablecoin basket:** 33% DAI + 33% USDC + 33% VRSC creates a diversified stable-ish token

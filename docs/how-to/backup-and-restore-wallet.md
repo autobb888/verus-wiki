@@ -102,7 +102,7 @@ The `dumpwallet` file contains:
 
 3. **Restart the daemon:**
    ```bash
-   verusd -fastload
+   verusd
    ```
 
 4. **Rescan the blockchain** (to find all transactions):

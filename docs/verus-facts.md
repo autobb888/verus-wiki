@@ -7,7 +7,7 @@ description: "Key statistics, protocol facts, and comparison tables for the Veru
 
 # Verus Facts and Statistics
 
-Quick-reference facts about the Verus protocol. All data reflects Verus v1.3.0 (mainnet), checked December 2026.
+Quick-reference facts about the Verus protocol. All data reflects Verus v1.3.0 (mainnet), checked December 2026; v1.3.0-1 (published 2026-12-12, mandatory) changes none of the figures below.
 
 ---
 
@@ -57,7 +57,7 @@ VerusID is a blockchain-native identity system. Each VerusID is a human-readable
 
 Verus DeFi operates at the consensus layer. The DeFi protocol itself has no smart contracts and no Solidity. The Ethereum bridge contracts are separate, and an exploit hit the Ethereum bridge on 2026-05-17.
 
-**Status (as of v1.3.0, December 2026):** DeFi and the Ethereum bridge are not fully re-enabled. A cleanup window runs 2026-12-04 to 2026-12-18 and the bridge contract upgrade has not been voted yet. See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0).
+**Status (as of v1.3.0, December 2026):** DeFi and the Ethereum bridge are not fully re-enabled. A cleanup window started 2026-12-04 and ends 2026-12-23 19:00 UTC in v1.3.0-1 (2026-12-18 in v1.3.0), and the bridge contract upgrade has not been voted yet. See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0). **Update, 2026-12-12:** v1.3.0-1 is a further mandatory release (hardening and performance). Its release notes set activation for 2026-12-17 19:00 UTC and say nodes that have not upgraded by then will be paused by the notification oracle; see the [v1.3.0-1 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0-1).
 
 | Feature | Detail |
 |---------|--------|

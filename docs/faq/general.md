@@ -25,7 +25,7 @@ Key capabilities:
 - **PBaaS**: Launch independent, interoperable blockchains
 - **Ethereum bridge**: Bridge to Ethereum, secured by Verus notaries and cryptographic proofs
 
-> **Status (as of v1.3.0, December 2026):** After an Ethereum bridge exploit on 2026-05-17, DeFi (basket conversions, liquidity pools) and the Ethereum bridge are not fully re-enabled. Verus v1.3.0, a mandatory security release published 2026-12-02, prepares for re-enabling them, and the Ethereum bridge contract upgrade has not been voted yet. See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0). Since 2026-12-04 19:00 UTC, blocks must use the new VerusHash 2.3 algorithm (VerusHash 2.2 before).
+> **Status (as of v1.3.0, December 2026):** After an Ethereum bridge exploit on 2026-05-17, DeFi (basket conversions, liquidity pools) and the Ethereum bridge are not fully re-enabled. Verus v1.3.0, a mandatory security release published 2026-12-02, prepares for re-enabling them, and the Ethereum bridge contract upgrade has not been voted yet. See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0). Since 2026-12-04 19:00 UTC, blocks must use the new VerusHash 2.3 algorithm (VerusHash 2.2 before). **Update, 2026-12-12:** v1.3.0-1 is a further mandatory release (hardening and performance). Its release notes set activation for 2026-12-17 19:00 UTC and say nodes that have not upgraded by then will be paused by the notification oracle; see the [v1.3.0-1 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0-1).
 
 Learn more: [Key Concepts](/introduction/key-concepts/) | [The Hidden Power of Verus](/introduction/the-hidden-power-of-verus/)
 

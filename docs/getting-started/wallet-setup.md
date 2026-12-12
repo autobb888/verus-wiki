@@ -92,7 +92,7 @@ Your wallet file contains your private keys. **If you lose it, you lose your fun
 
 3. **Restart the daemon**:
    ```bash
-   ./verusd -fastload
+   ./verusd
    ```
 
 ### Backup Best Practices

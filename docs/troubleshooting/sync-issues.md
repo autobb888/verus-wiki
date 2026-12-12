@@ -116,16 +116,18 @@ Output shows all known chain tips:
 
 That's it — the daemon handles the download and extraction automatically. First-time sync with `-bootstrap` takes **under 3 hours** (vs ~3 days without it); times are community-reported and approximate, as of December 2026.
 
-### When to Use `-fastload` Instead
+### Later Starts
 
-If you shut down the daemon cleanly with `verus stop`, use `-fastload` for subsequent starts:
+If you shut down the daemon cleanly with `verus stop`, start it again with no extra flag:
 
 ```bash
-./verusd -fastload          # mainnet
-./verusd -testnet -fastload # testnet
+./verusd          # mainnet
+./verusd -testnet # testnet
 ```
 
-`-fastload` makes the daemon load much faster (the help says it can save an hour of load time) at the cost of up to 4 GB more RAM; it is a start-up speed option, not a chain-verification setting. Only use `-bootstrap` for first-time sync or after data corruption.
+Only use `-bootstrap` for first-time sync or after data corruption.
+
+> **`-fastload` is gone as of v1.3.0-1 (December 2026).** Earlier versions had a `-fastload` start flag that loaded faster at the cost of up to 4 GB more RAM. v1.3.0-1 removed it: the flag is no longer in `verusd -help`, and a daemon started with it runs as if it were not there. Remove it from scripts and service files when you upgrade.
 
 ---
 

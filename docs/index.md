@@ -12,7 +12,7 @@ Welcome to the community-maintained Verus wiki — your guide to the Verus proto
 
 Verus also enables anyone to launch independent, interoperable blockchains through **PBaaS (Public Blockchains as a Service)**, connected by cross-chain bridges secured by Verus notaries and cryptographic proofs, including an Ethereum bridge.
 
-> **Status (as of v1.3.0, December 2026):** After an Ethereum bridge exploit on 2026-05-17, DeFi (basket conversions, currency launches) and the Ethereum bridge are not fully re-enabled. Verus v1.3.0, a mandatory security release published 2026-12-02, prepares for re-enabling them. Since 2026-12-04 19:00 UTC, blocks must use the new VerusHash 2.3 algorithm (VerusHash 2.2 before). See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0).
+> **Status (as of v1.3.0, December 2026):** After an Ethereum bridge exploit on 2026-05-17, DeFi (basket conversions, currency launches) and the Ethereum bridge are not fully re-enabled. Verus v1.3.0, a mandatory security release published 2026-12-02, prepares for re-enabling them. Since 2026-12-04 19:00 UTC, blocks must use the new VerusHash 2.3 algorithm (VerusHash 2.2 before). See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0). **Update, 2026-12-12:** v1.3.0-1 is a further mandatory release (hardening and performance). Its release notes set activation for 2026-12-17 19:00 UTC and say nodes that have not upgraded by then will be paused by the notification oracle; see the [v1.3.0-1 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0-1).
 
 ---
 
@@ -78,7 +78,7 @@ Quick answers to common questions:
 
 ## Coverage
 
-This wiki covers the CLI of Verus **v1.3.0** (the daemon's `help` lists **200 commands** in **14 categories**), plus conceptual guides, how-tos, and troubleshooting.
+This wiki covers the CLI of Verus **v1.3.0** and its update **v1.3.0-1** (the daemon's `help` lists **200 commands** in **14 categories** in both), plus conceptual guides, how-tos, and troubleshooting.
 
 ---
 

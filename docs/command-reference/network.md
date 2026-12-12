@@ -312,7 +312,7 @@ None.
 {
   "version": 2000753,
   "subversion": "/MagicBean:2.0.7-3/",
-  "deprecationheight": 4868160
+  "deprecationheight": 4881160
 }
 ```
 
@@ -333,7 +333,7 @@ verus -testnet getdeprecationinfo
 {
   "version": 2000753,
   "subversion": "/MagicBean:2.0.7-3/",
-  "deprecationheight": 4868160
+  "deprecationheight": 4881160
 }
 ```
 
@@ -349,11 +349,12 @@ None typical.
 **Notes**
 
 - The deprecation height is the block at which this daemon version will automatically shut down, forcing operators to upgrade.
-- On testnet the same height is reported (4868160 in v1.3.0), but the daemon enforces the shutdown only on the VRSC main network.
+- On testnet the same height is reported, but the daemon enforces the shutdown only on the VRSC main network.
+- The height is set per release: v1.3.0 reported 4868160, v1.3.0-1 reports 4881160. `version` and `subversion` are the same in both; use `getinfo` (`VRSCversion`) to tell them apart.
 
 **Tested On**
 
-- **VRSCTEST** — Block height: 1356292 | Version: v1.3.0
+- **VRSCTEST** — Block height: 1357628 | Version: v1.3.0-1 (first run on v1.3.0 at height 1356292)
 
 ---
 

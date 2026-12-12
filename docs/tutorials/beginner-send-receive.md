@@ -242,7 +242,7 @@ The balance went down by 1.0 (sent) + 0.0001 (fee).
 
 Once comfortable on testnet, switch to mainnet:
 
-1. Start daemon without `-testnet`: `./verusd` (add `-bootstrap` only on a brand-new install with no chain data to keep; `-fastload` loads faster but needs up to 4GB more RAM)
+1. Start daemon without `-testnet`: `./verusd` (add `-bootstrap` only on a brand-new install with no chain data to keep)
 2. All commands drop the `-testnet` flag: `./verus getbalance`
 3. Mainnet RPC port: 27486 (vs testnet 18843)
 4. **Real VRSC has real value** — double-check addresses before sending!

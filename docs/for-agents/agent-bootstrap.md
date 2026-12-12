@@ -184,7 +184,6 @@ See [RPC API Overview](../developers/rpc-api-overview.md) for language-specific 
 
 ```bash
 # Option 1: systemd (if you have root)
-# (-fastload loads the chain faster but needs up to 4 GB more RAM; drop it on small machines)
 sudo tee /etc/systemd/system/verusd.service << EOF
 [Unit]
 Description=Verus Daemon
@@ -192,7 +191,7 @@ After=network.target
 
 [Service]
 User=$USER
-ExecStart=$HOME/verus-cli/verusd -testnet -fastload
+ExecStart=$HOME/verus-cli/verusd -testnet
 ExecStop=$HOME/verus-cli/verus -testnet stop
 Restart=always
 

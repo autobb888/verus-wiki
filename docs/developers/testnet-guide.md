@@ -45,7 +45,7 @@ cd ~/verus-cli && ./fetch-params
 
 For subsequent starts after a clean shutdown:
 ```bash
-./verusd -testnet -fastload
+./verusd -testnet
 ```
 
 ### 3. Wait for Sync

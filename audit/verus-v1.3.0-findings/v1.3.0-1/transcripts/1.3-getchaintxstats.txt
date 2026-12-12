@@ -1,0 +1,17 @@
+# 1.3 The CLI cannot pass a number to getchaintxstats
+$ verus -testnet getchaintxstats
+{
+  "time": 1797090414,
+  "txcount": 3859592,
+  "window_final_block_hash": "0000000113b110c71c2ab820f6d8192027bc52b05b7bcb71bb0322e75b758eb7",
+  "window_block_count": 43200,
+  "window_tx_count": 66792,
+  "window_interval": 2675743,
+  "txrate": 0.02496203858143327
+}
+[2026-12-12 15:48:56 UTC, VRSCTEST, exit 0, audit call E002884]
+$ verus -testnet getchaintxstats 2016
+error code: -1
+error message:
+JSON value is not an integer as expected
+[2026-12-12 15:48:56 UTC, VRSCTEST, exit 1, audit call E002885]

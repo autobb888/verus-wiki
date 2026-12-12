@@ -117,7 +117,7 @@ Then restart and let it reindex:
 **Solution:**
 - Avoid calling `coinsupply` in production loops
 - If the daemon is locked up, wait — it may complete eventually
-- If stuck, stop cleanly and restart: `./verus stop && ./verusd -fastload`
+- If stuck, stop cleanly and restart: `./verus stop && ./verusd`
 - Use `getblockchaininfo` for general chain stats instead (it does not report coin supply)
 
 ---
@@ -134,8 +134,8 @@ Then restart and let it reindex:
 ps aux | grep verusd
 
 # If not running, start it
-./verusd -fastload          # mainnet (or -bootstrap if first time)
-./verusd -testnet -fastload # testnet (or -bootstrap if first time)
+./verusd          # mainnet (or -bootstrap if first time)
+./verusd -testnet # testnet (or -bootstrap if first time)
 
 # If running but still failing, check your config ports
 cat ~/.komodo/VRSC/VRSC.conf | grep rpcport

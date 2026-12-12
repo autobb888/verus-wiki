@@ -11,6 +11,9 @@ overview, and the result of checking every item a second time, are in
   that writes; a VRSC mainnet node for read-only calls.
 - **Dates:** found on 2026-12-11 and 12 (UTC). Every item was checked again on
   2026-12-12; each has a "Re-check" line with the result.
+- **v1.3.0-1** (published 2026-12-12) fixes items 1.1 and 1.5; the other
+  items are unchanged there. The check of every item on that release is in
+  [`v1.3.0-1/README.md`](v1.3.0-1/README.md).
 - **Source paths** are relative to the VerusCoin repository at that tag.
 - **Evidence ids** (E...) are entries in the audit's call log. The commands
   and output of the re-check are in [`transcripts/`](transcripts/), one file
@@ -31,11 +34,11 @@ strength of a guess.
 
 | # | Issue | Kind | Checked |
 |---|---|---|---|
-| 1.1 | `getcurrencyconverters` with `amount` and no `slippage` freezes the node | Bug, high | Reproduced live (two runs, a day apart) + source |
+| 1.1 | `getcurrencyconverters` with `amount` and no `slippage` freezes the node (**fixed in v1.3.0-1**) | Bug, high | Reproduced live (two runs, a day apart) + source |
 | 1.2 | `-bootstrap` sets a misspelled option, so its wallet clean-up never runs | Bug | Reproduced live + source |
 | 1.3 | CLI cannot pass a number to `getchaintxstats` | Bug | Reproduced live |
 | 1.4 | `definecurrency` succeeds while DeFi is disabled; the reason for the rejection is only in `debug.log` | Bug / usability | Reproduced live |
-| 1.5 | `clearrawmempool` reads only the first entry of its cache list | Bug | Source only |
+| 1.5 | `clearrawmempool` reads only the first entry of its cache list (**fixed in v1.3.0-1**) | Bug | Source only |
 | 1.6 | A freshly bootstrapped node followed a side chain from its only peer, then shut down on the 99-block reorg limit | Bug / robustness | Observed live, once + source |
 | 1.7 | `getsaplingtree` ignores its height argument and always returns the chain tip | Bug | Reproduced live + source |
 | 2.1 | Identity commands pay from the whole wallet when `sourceoffunds` is left out | Risky default | Reproduced live + source |
@@ -52,6 +55,12 @@ strength of a guess.
 ## 1. Bugs
 
 ### 1.1 `getcurrencyconverters` with `amount` and no `slippage` freezes the node (high)
+
+**Fixed in v1.3.0-1.** Run on 2026-12-12 on the same node after its upgrade: the
+call below returned in 0.1 s and eight variations returned within 0.3 s each
+([transcript](v1.3.0-1/transcripts/1.1-getcurrencyconverters-freeze.txt)). Commit
+`8c6b11a0` adds a range check and a limit of 500 passes to the search loop. What
+follows describes v1.3.0.
 
 **Checked: reproduced live on VRSCTEST, twice, plus source.** The first time
 was by accident on 2026-12-11. The second was deliberate, on 2026-12-12, as the
@@ -235,6 +244,10 @@ refuse up front with that message, or return the precheck reason in the RPC
 error.
 
 ### 1.5 `clearrawmempool` reads only the first entry of its cache list
+
+**Fixed in v1.3.0-1.** The loop now runs over `params[0].size()`
+(`src/rpc/blockchain.cpp:752` at tag `v1.3.0-1`). Read in the source, not run. What
+follows describes v1.3.0.
 
 **Checked: source only.** Not run: it empties the node's mempool.
 

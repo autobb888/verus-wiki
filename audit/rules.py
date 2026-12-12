@@ -67,6 +67,8 @@ def check(net, argv, policy, sandbox, chain):
     # v1.3.0: getcurrencyconverters with "amount" and no (or zero) "slippage" never
     # returns and holds the main lock: it froze the testnet node on 2026-12-11 (E001112).
     # Refused on every network. See audit/upstream-issues.md 1.1.
+    # Fixed in v1.3.0-1 (run live 2026-12-12, see audit/verus-v1.3.0-findings/v1.3.0-1/).
+    # The rule stays: the wrapper does not know which version a node runs.
     if cmd == "getcurrencyconverters":
         for arg in args:
             decoded = _json(arg)

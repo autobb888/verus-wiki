@@ -66,3 +66,16 @@ Every item in `audit/verus-v1.3.0-findings/` was run again on the test identitie
 - One more unused name commitment exists (`wikirecheck3456`, made with the funding address as source). A new empty address `RUx6sJxEzuSAVsxyUmjyHxCREqiVkBN1dm` was created by the `getnewaddress` check and added to `sandbox.json`.
 - **Last step: the freeze call of item 1.1 was run once, at 03:03:57 UTC, and the node froze again.** The owner asked for a restart; `docker restart -t 120` at 04:18:37 UTC had to force-kill the daemon (it ignored SIGTERM again). It was back in sync at 04:29:46, height 1356960, with the wallet intact: the identities and balances above read the same afterwards (`wikiauditnosrc@` shows about 0.98 VRSCTEST now that its send has confirmed).
 
+
+## State after the check on v1.3.0-1 (2026-12-12, 16:35 UTC, block 1357679)
+
+The owner upgraded both nodes to v1.3.0-1 on 2026-12-12 (testnet container restarted 15:29 UTC, mainnet about 15:50 UTC). The scripts of the re-check were run again on the test identities; results are in `audit/verus-v1.3.0-findings/v1.3.0-1/`.
+
+- `wikiaudit@`: active, own authorities, 270 VRSCTEST. Its current content map holds one value under a key made for this run (`iGtGo1ufavvnB3xqoZpc5RRmCcT5jZNTwe`); a second key (`iL7F1MHyr1B8oNzT62pJFB7M1XPZQKoZvv`) was used and cleared.
+- `wikiaudit2@`: unchanged, balance 0.
+- `wikiaudit3@`: active, revocation `wikiaudit@`, recovery `wikiaudit2@`, about 0.11 VRSCTEST. Revoked and recovered twice more; absolute time lock 1357661 (passed).
+- `wikiauditnosrc@`: active, about 0.96 VRSCTEST; delay lock released (timelock 1357676, passed) and a send of 0.02 VRSCTEST from it succeeded.
+- Funding address: about 326.80 VRSCTEST and 999.0 USD. R2: about 47.96 VRSCTEST. R3: about 11.00 VRSCTEST and 1.0 USD.
+- Offers: `c6d5da2c…d637` (0.01 VRSCTEST for USD) was left to expire at block 1357647; `f44de0d2…c799` (0.5 VRSCTEST for 0.5 USD, made from R3) was taken from the funding address. A further 0.02 VRSCTEST is locked in `278d84b8…c36f`, the funding transaction that `makeoffer ... true` broadcast from R2.
+- One more unused name commitment exists (`wikirecheck2657`, made with the funding address as source). A new empty address `RMPQv4ZEGFFaMy99dxLcSYu8C6DHCrPoVP` was created by the `getnewaddress` check and added to `sandbox.json` by the wrapper.
+- **Last step: the call of item 1.1 (`getcurrencyconverters` with `amount` and no `slippage`) was run on v1.3.0-1 and returned in 0.1 s.** Eight variations returned too. The node stayed in sync (1357679 = longest chain, no errors); no restart was needed.

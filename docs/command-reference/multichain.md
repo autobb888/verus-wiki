@@ -150,14 +150,14 @@ verus -testnet clearrawmempool '["offermap"]'
 
 - **Use with caution** — clearing the mempool removes unconfirmed transactions from this node's view.
 - The array only selects which caches are cleared. The mempool itself is cleared on every successful call, with or without an array, and `[]` clears the mempool but no caches.
-- In v1.3.0 the loop over the array is bounded by the number of command arguments (one), so only the **first** entry of the array is acted on: `'["offermap","evidence"]'` clears the offer map cache only. An unknown first entry is rejected; unknown later entries are not read. Source only.
+- **Fixed in v1.3.0-1.** In v1.3.0 the loop over the array was bounded by the number of command arguments (one), so only the **first** entry of the array was acted on: `'["offermap","evidence"]'` cleared the offer map cache only, and unknown later entries were not read. v1.3.0-1 loops over the array itself, so every entry is acted on and an unknown entry anywhere in the array is rejected. Source only (`src/rpc/blockchain.cpp:752` in both versions).
 - Useful for troubleshooting stuck transactions or clearing stale cross-chain data.
 - Only affects the local node's mempool; does not affect other nodes on the network.
 - Transactions will be re-received from peers if they are still valid.
 
 **Tested On**
 
-- Not run in the v1.3.0 audit (the wrapper keeps `clearrawmempool` on its never-run list: it would drop the owner's mempool). Checked against the help text and `src/rpc/blockchain.cpp:722-790`.
+- Not run in the v1.3.0 audit (the wrapper keeps `clearrawmempool` on its never-run list: it would drop the owner's mempool). Checked against the help text and `src/rpc/blockchain.cpp:722-790`, at v1.3.0 and again at v1.3.0-1.
 
 ---
 
@@ -188,7 +188,7 @@ The primary argument is a JSON object with the currency definition:
 | notarizationprotocol | int | optional | Default 1. In the source: 1=auto-notarization, 2=confirmation by the listed notaries, 3=the chain identity is the sole notary. The help text's wording (PBAASMMR / CHAINID / ETHNOTARIZATION) is out of date |
 | startblock | int | optional | Block that must be notarized into block 1 of a PBaaS chain. The daemon never uses a value lower than `expiryheight` (default current height + 20) |
 | endblock | int | optional | Block after which the currency's life ends (0 = no end). If set, it must be at least 480 blocks after the start block |
-| currencies | array | optional | Reserve currencies backing this currency. A fractional currency needs at least one, must include this chain's native coin, and can have up to 20 reserves in v1.3.0 (10 before; the release notes say the 20-reserve limit is for new definitions after the cleanup window closes on 2026-12-18) |
+| currencies | array | optional | Reserve currencies backing this currency. A fractional currency needs at least one, must include this chain's native coin, and can have up to 20 reserves in v1.3.0 (10 before; the release notes say the 20-reserve limit is for new definitions after the cleanup window closes; v1.3.0-1 moved that from 2026-12-18 to 2026-12-23) |
 | weights | array | optional | Weight of each reserve currency (for fractional). Weights are relative: the daemon normalizes them to a total of 100%. No reserve may fall below 5%, before, during or after launch |
 | conversions | array | optional | Pre-launch conversion ratio overrides |
 | minpreconversion | array | optional | Minimum in each currency to launch |
@@ -748,7 +748,7 @@ verus getcurrencyconverters '{"convertto":"name","fromcurrency":"name","amount":
 **Result**
 Array of objects, one per converter. Each has the currency definition under its i-address key, plus `fullyqualifiedname`, `height` and `output` (`txid`, `voutnum`) of its last confirmed notarization, and `lastnotarization` (the notarization, including `currencystate` and `proofroots`). With the advanced form and an `amount`, each also has `targetamount` and `sourceamounts` (what must be paid in each source currency).
 
-> **Always pass `slippage` together with `amount`.** As of v1.3.0 (December 2026), a call with `amount` and no `slippage` (and no `targetprice`) may never return, and it blocks the whole node while it runs: no RPC answers and no new blocks are processed until the daemon is killed and restarted. This happened on a testnet node during this wiki's audit with `{"convertto":"USD","fromcurrency":[{"currency":"VRSCTEST"}],"amount":10}`; the same query with `"slippage":0.01` returned at once. Do not run the form without `slippage` on a node you rely on.
+> **On v1.3.0, always pass `slippage` together with `amount`. Fixed in v1.3.0-1.** On v1.3.0 a call with `amount` and no `slippage` (and no `targetprice`) never returns, and it blocks the whole node while it runs: no RPC answers and no new blocks are processed until the daemon is killed and restarted. This happened twice on a v1.3.0 testnet node during this wiki's audit with `{"convertto":"USD","fromcurrency":[{"currency":"VRSCTEST"}],"amount":10}`; the same query with `"slippage":0.01` returned at once. On v1.3.0-1 (run 2026-12-12 on the same node) that call returned in 0.1 seconds with `targetamount` and `sourceamounts` for each converter, and an amount that no reserve can supply returned an empty list. Check `VRSCversion` in `getinfo` before you run the form without `slippage` on a node you rely on.
 
 Without `amount` or `slippage`, baskets that hold less than 1000 of the chain's native coin in reserve are left out of the result (source: `src/rpc/pbaasrpc.cpp:7280` and `:7323`; the release notes describe the same threshold).
 
@@ -840,10 +840,11 @@ curl --user rpcuser:rpcpassword --data-binary \
 - Only returns **fractional** currencies (baskets with reserves)
 - Simple tokens like `yourapp` won't appear (they have no reserves)
 - The advanced JSON form with `slippage` filters converters that can satisfy the trade within tolerance
-- The array-of-objects form of `fromcurrency` (`[{"currency":"name","targetprice":n}]`) works when `slippage` is given: `{"convertto":"USD","fromcurrency":[{"currency":"VRSCTEST"}],"amount":10,"slippage":0.01}` returned the VRSC-USD converter on v1.3.0. The earlier hang was the call without `slippage` (see the warning above), not the array form
+- The array-of-objects form of `fromcurrency` (`[{"currency":"name","targetprice":n}]`) works when `slippage` is given: `{"convertto":"USD","fromcurrency":[{"currency":"VRSCTEST"}],"amount":10,"slippage":0.01}` returned the VRSC-USD converter on v1.3.0. The hang on v1.3.0 was the call without `slippage` (see the warning above), not the array form
 
 **Tested On**
 - VRSCTEST v1.3.0, block height about 1356324 (simple form with one and two currencies, advanced form with a single `fromcurrency`)
+- VRSCTEST v1.3.0-1, block height 1357679 (advanced form with `amount`, with and without `slippage`, in both directions)
 
 ---
 
@@ -2325,6 +2326,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 | `Source currency cannot be converted to destination` | No valid conversion path | Use `getcurrencyconverters` to find paths; use `via` for reserve↔reserve |
 | `Invalid address` | Destination address/ID not found | Verify address with `getidentity` or `validateaddress` |
 | `Cannot mint currency` | Sending from wrong ID or non-centralized currency | Must send from the currency's control ID; currency must have `proofprotocol: 2` |
+| `The converter's reserve of <chain> is too small to convert this transfer's fee. Pay the fee in <chain> with "feecurrency".` | New in v1.3.0-1 (source only): on a cross-chain send whose fee is converted through the destination's converter, the fee for the next leg is more than a tenth of that converter's reserve of the destination chain's coin | Pay the fee in the destination chain's coin with `feecurrency` |
 
 **Related Commands**
 - [estimateconversion](#estimateconversion) — preview conversion before sending

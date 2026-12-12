@@ -331,6 +331,11 @@ verus -testnet sendrawtransaction "signedtransactionhex"
 - Inputs added by this command are **not signed** — use `signrawtransaction` afterward.
 - Previously signed inputs may need to be re-signed since inputs/outputs have been modified.
 - The optional UTXO list allows controlling which inputs are used for funding.
+- **Changed in v1.3.0-1** (from the source, `src/wallet/rpcwallet.cpp`; not run):
+  - Without a UTXO list, a transaction that has currency (non-native) outputs or shielded value is now funded from the wallet's own spendable outputs, with change sent to a new wallet address. A transparent, native-only transaction is funded the way it was before.
+  - UTXOs in the list that are already inputs of the transaction, or already spent by a transaction in the mempool, are skipped.
+  - Native change too small to relay is added to the fee and no change output is made (`changepos` is -1).
+  - New errors: "Transaction has an input that is spent or unknown to this node", "Transaction has an invalid output" and "Funded transaction is too large".
 
 **Tested On**
 

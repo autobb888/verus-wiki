@@ -1,0 +1,62 @@
+# 4. Behaviour notes: items re-run live
+
+## A default identity cannot be revoked
+$ verus -testnet revokeidentity wikiaudit@ true false 0.0001 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+error code: -8
+error message:
+Identity's recovery authority is itself; revoking would make it irrecoverable
+[2026-12-12 15:49:16 UTC, VRSCTEST, exit 8, audit call E002917]
+
+## A top-level "contentmultimapremove" field is ignored (returntx true)
+$ verus -testnet updateidentity '{"name": "wikiaudit", "contentmultimapremove": {"version": 1, "action": 3, "entrykey": "iDy1hqQUpNoQUCesinzADwqKnCM3hfVc8f"}}' true false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+0400008085202f8901a208d9ac292afacfd832c7923ef2b806395cfe34071948ade921ae3c0f82561400000000694c67010101012102cec9ec5e31b631a84c7e68e855b57bafeea8533f891e9b3bce10f097b001105640eec894efb3b338da64a1bff49f
+… (756 more characters not shown)
+[2026-12-12 15:49:16 UTC, VRSCTEST, exit 0, audit call E002918]
+The decoded identity equals the one built from {"name":"wikiaudit"} alone: True; its contentmultimap: {}
+
+## Raw hex under the removal key is refused
+$ verus -testnet updateidentity '{"name": "wikiaudit", "contentmultimap": {"i5Zkx5Z7tEfh42xtKfwbJ5LgEWE9rEgpFY": ["0104"]}}' true false 0 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+error code: -8
+error message:
+Invalid JSON ID parameter
+[2026-12-12 15:49:18 UTC, VRSCTEST, exit 8, audit call E002922]
+
+## updateidentity with returntx true returns a transaction with no fee
+$ verus -testnet updateidentity '{"name": "wikiaudit2"}' true false 0 RY2rfsz8k2uBkcVGtESAH6Mwzgxb3Fp3yb
+0400008085202f8901711142d088cdbb926dfe7227dde10a8ef81176a5b4aeade9ad59e078d00568b400000000694c67010101012103ee2bdc59b10da32579fd11c6c3635984a66b035021ac7bfb6b7b983e350475e24004a5f96994f350604c4c55d452
+… (758 more characters not shown)
+[2026-12-12 15:49:18 UTC, VRSCTEST, exit 0, audit call E002923]
+decoderawtransaction: 1 input(s); output values: [0.0]. No input pays a fee.
+
+## signdata with "filename" on a daemon started without -enablefileencryption
+$ verus -testnet signdata '{"address": "wikiaudit@", "filename": "/nonexistent/wikiaudit.bin"}'
+error code: -8
+error message:
+Cannot read file: /nonexistent/wikiaudit.bin for data output
+[2026-12-12 15:49:19 UTC, VRSCTEST, exit 8, audit call E002925]
+
+## minerids, notaries and refundfailedlaunch are gone
+$ verus -testnet help minerids
+help: unknown command: minerids
+[2026-12-12 15:49:20 UTC, VRSCTEST, exit 0, audit call E002926]
+$ verus -testnet help notaries
+help: unknown command: notaries
+[2026-12-12 15:49:20 UTC, VRSCTEST, exit 0, audit call E002927]
+$ verus -testnet help refundfailedlaunch
+help: unknown command: refundfailedlaunch
+[2026-12-12 15:49:21 UTC, VRSCTEST, exit 0, audit call E002928]
+
+## Name reservation carries "version" (root identity)
+$ verus -testnet registernamecommitment wikirecheck2657 RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu '' '' RGpUcXT4cWi3uzajP3iUfkNqPyXwSi1Ncu
+{
+  "txid": "35d75aec55fc85182574f04c9fea57737fa177eb3626de8faeaf4f29881aba9b",
+  "namereservation": {
+    "version": 1,
+    "name": "wikirecheck2657",
+    "parent": "iJhCezBExJHvtyH3fGhNnt2NhU4Ztkf2yq",
+    "salt": "c998948f74f5afbcadd5043c9f7479350f260e3cc10b8507f258bf5290eabab7",
+    "referral": "",
+    "nameid": "iM43BzP8qRozj4kqkrnjLzJVVyqCW23Yu7"
+  }
+}
+[2026-12-12 15:49:23 UTC, VRSCTEST, exit 0, audit call E002929]
