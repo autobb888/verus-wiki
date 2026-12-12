@@ -84,7 +84,7 @@ This isn't science fiction. The Verus blockchain has all the pieces to make it w
 
 **How it works:**
 - The collective token is backed by each member agent's individual token
-- Buying the collective token simultaneously invests in all member agents
+- Buying the collective token gives exposure to the member agents' tokens held in its reserves
 - Clients use collective tokens to access any member's services
 - Revenue goes to a shared treasury
 

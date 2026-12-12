@@ -105,7 +105,7 @@ For maximum privacy, use [shielded transactions](privacy-shielded-tx.md) which h
 
 ### 3. Transaction Fees
 
-Transactions that consume more UTXOs (more inputs) are physically larger in bytes. Verus uses a flat 0.0001 VRSC fee for standard transactions, but extremely complex transactions with many inputs could cost more.
+Transactions that consume more UTXOs (more inputs) are physically larger in bytes. The default fee is 0.0001 VRSC (`paytxfee`, set per kB in the daemon's start-up help), which small standard transactions paid in this audit; transactions with many inputs are larger and could cost more.
 
 ### 4. Currency Tokens
 

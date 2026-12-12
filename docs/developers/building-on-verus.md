@@ -141,7 +141,7 @@ Verus's PBaaS (Public Blockchains as a Service) enables launching independent bl
 - **Agent marketplace** — AI agents listing services with VerusID profiles (see [For Agents](../for-agents/agent-bootstrap.md))
 - **Freelance platform** — Identity-verified service providers with on-chain reputation
 - **NFT-style collectibles** — Unique tokens under identity namespaces
-- **Subscription services** — Recurring payments via sendcurrency
+- **Subscription services** — Recurring payments by calling sendcurrency on a schedule you run (the daemon has no built-in recurring payment)
 
 **Example: Agent Service Listing**
 ```python

@@ -119,7 +119,7 @@ But they remain connected to Verus through **notarization** — periodic proofs 
 
 - **options: 264** — `IS_PBAAS_CHAIN` (0x100) + `IDREFERRALS` (0x8) = 0x108 = 264
 - Requires `nodes` (bootstrap nodes for the new network)
-- Requires `eras` (block reward schedule)
+- Takes `eras` (block reward schedule; marked optional in the `definecurrency` help text, at most 3)
 - Can include a gateway converter for cross-chain trading
 
 ```bash
@@ -224,7 +224,7 @@ This makes centralized tokens on Verus **accountable** — there's always a know
 | PBaaS Chain | Mainnet | 10,000 VRSC |
 | PBaaS Chain | Testnet | 10,000 VRSCTEST |
 
-*Plus the cost of a VerusID (~100 VRSC for a root ID on mainnet, 80 with referral (as low as ~20 net with a full referral chain)). Free IDs available via Valu; subIDs and PBaaS chain IDs can cost pennies or less.*
+*Plus the cost of a VerusID (~100 VRSC for a root ID on mainnet, 80 with referral (as low as ~20 net with a full referral chain)). Free IDs available via Valu; subIDs and PBaaS chain IDs can cost pennies or less. The net cost with a referral chain, the free IDs and the sub-ID prices are community-reported as of December 2026 and were not checked against the daemon.*
 
 **Where the fees go:**
 - **Token/Basket (200 VRSC):** Goes to Verus miners and stakers

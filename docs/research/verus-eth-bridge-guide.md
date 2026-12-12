@@ -8,7 +8,7 @@ How to bridge funds from Ethereum to Verus — enabling agents to bootstrap with
 
 ## Overview
 
-The Verus-Ethereum bridge allows trustless transfers between Ethereum and Verus:
+The Verus-Ethereum bridge allows transfers between Ethereum and Verus, secured by Verus notaries and cryptographic proofs:
 - **ETH → VRSC**: Send ETH, receive VRSC (or convert to VRSC via bridge)
 - **ERC20 → Verus**: Bridge DAI, MKR, and other supported tokens
 - **VRSC → ETH**: Reverse direction also supported
@@ -42,26 +42,28 @@ The Verus-Ethereum bridge allows trustless transfers between Ethereum and Verus:
 
 ### Contract Addresses
 
+> **Warning:** nothing in these tables is a deposit address. Do not send ETH or tokens to any address shown here; make bridge transfers through the bridge website. The hex values in the "Verus currency id in hex" column are Verus currency identifiers written in hex (the identifier used inside bridge calls), not Ethereum contracts. The "Ethereum address recorded by the daemon" column holds what the daemon reports in `nativecurrencyid` (as of v1.3.0, December 2026): for DAI and MKR that is the token's own ERC-20 contract; for vETH it is the bridge contract address the chain was defined with (ETH itself is not an ERC-20 token), and it may change when the bridge contracts are upgraded.
+
 #### Mainnet (Ethereum → VRSC)
 
-| Contract | Address |
-|----------|---------|
-| Delegator | `process.env.REACT_APP_DELEGATOR_CONTRACT` (check eth.verusbridge.io) |
-| VRSC Token | `0xBc2738BA63882891094C99E59a02141Ca1A1C36a` |
-| vETH (ETH on Verus) | `0x454CB83913D688795E237837d30258d11ea7c752` |
-| Bridge.vETH | `0xE6052Dcc60573561ECef2D9A4C0FEA6d3aC5B9A2` |
-| DAI on Verus | `0x8b72F1c2D326d376aDd46698E385Cf624f0CA1dA` |
-| MKR on Verus | `0x65b5AaC6A4aa0Eb656AB6B8812184e7545b6A221` |
+| Name | Verus currency id in hex (identifier used inside bridge calls, not a token contract) | Ethereum address recorded by the daemon (`nativecurrencyid`) |
+|----------|---------|---------|
+| Delegator | not applicable | `process.env.REACT_APP_DELEGATOR_CONTRACT` (check eth.verusbridge.io) |
+| VRSC Token | not applicable | `0xBc2738BA63882891094C99E59a02141Ca1A1C36a` (not verified by the v1.3.0 audit; confirm on the bridge website before use) |
+| vETH (ETH on Verus) | `0x454CB83913D688795E237837d30258d11ea7c752` | `0x71518580f36feceffe0721f06ba4703218cd7f63` (bridge contract address in the chain definition; not an ERC-20 token, not a deposit address) |
+| Bridge.vETH | not applicable | `0xE6052Dcc60573561ECef2D9A4C0FEA6d3aC5B9A2` (not verified by the v1.3.0 audit; confirm on the bridge website before use) |
+| DAI on Verus | `0x8b72F1c2D326d376aDd46698E385Cf624f0CA1dA` | `0x6b175474e89094c44da98b954eedeac495271d0f` |
+| MKR on Verus | `0x65b5AaC6A4aa0Eb656AB6B8812184e7545b6A221` | `0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2` |
 
 #### Testnet (Sepolia → VRSCTEST)
 
-| Contract | Address |
-|----------|---------|
-| VRSCTEST | `0xA6ef9ea235635E328124Ff3429dB9F9E91b64e2d` |
-| vETH | `0x67460C2f56774eD27EeB8685f29f6CEC0B090B00` |
-| Bridge.vETH | `0xffEce948b8A38bBcC813411D2597f7f8485a0689` |
-| DAI | `0xCCe5d18f305474F1e0e0ec1C507D8c85e7315fdf` |
-| MKR | `0x005005b2b10a897FeD36FbD71c878213a7a169BF` |
+| Name | Verus currency id in hex (identifier used inside bridge calls, not a token contract) | Ethereum address recorded by the daemon (`nativecurrencyid`) |
+|----------|---------|---------|
+| VRSCTEST | `0xA6ef9ea235635E328124Ff3429dB9F9E91b64e2d` | not recorded |
+| vETH | `0x67460C2f56774eD27EeB8685f29f6CEC0B090B00` | `0xcaa98a4ec79dac8a06cb3bfdcf5351b6576d939f` (bridge contract address in the chain definition; not an ERC-20 token, not a deposit address) |
+| Bridge.vETH | `0xffEce948b8A38bBcC813411D2597f7f8485a0689` | not recorded |
+| DAI | `0xCCe5d18f305474F1e0e0ec1C507D8c85e7315fdf` | `0x6ed1bac2b63bbd66eed738dd21cf970edc909813` |
+| MKR | `0x005005b2b10a897FeD36FbD71c878213a7a169BF` | `0x287e234fb9d080271467fa2bc7374c1d3cd50c46` |
 
 ### Verus Currency IDs
 
@@ -139,7 +141,7 @@ async function bridgeETHtoVerus(
   // (Requires proper encoding - see bridge website source)
   const destinationBytes = encodeVerusAddress(verusDestination);
   
-  // ETH currency address on the bridge
+  // ETH currency id on the bridge (a Verus currency id in hex, not a token contract)
   const ETH_CURRENCY = "0x67460C2f56774eD27EeB8685f29f6CEC0B090B00"; // testnet
   const VRSC_CURRENCY = "0xA6ef9ea235635E328124Ff3429dB9F9E91b64e2d"; // testnet
   
@@ -208,6 +210,8 @@ EOF
 
 ## Fees
 
+The Ethereum gas, bridge fee and ETH budget figures on this page are community-reported approximations as of December 2026; the daemon cannot check them.
+
 | Fee Type | Amount | Notes |
 |----------|--------|-------|
 | Ethereum gas | Variable | ~$5-50 depending on network |
@@ -218,6 +222,8 @@ EOF
 ---
 
 ## Timing
+
+The times below are community-reported approximations as of December 2026.
 
 | Stage | Duration |
 |-------|----------|
@@ -258,7 +264,7 @@ For an agent with only ETH:
 
 - ~0.05 ETH for bridge (0.003 fee + gas + amount to convert)
 - Need ~100 VRSC for identity creation
-- At current rates, budget ~0.1 ETH to be safe
+- As an approximation as of December 2026, budget ~0.1 ETH to be safe
 
 ---
 

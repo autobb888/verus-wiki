@@ -23,7 +23,7 @@ Verus uses the **Sapling** upgrade of Zcash's zero-knowledge proof system. When 
 2. The sender, receiver, and amount are encrypted on-chain
 3. Only the parties involved (and anyone with a viewing key) can see the details
 
-Sapling proofs are fast to generate (a few seconds) and small in size.
+Sapling proofs are fast to generate (a few seconds, a community-reported approximation as of December 2026) and small in size.
 
 ## Sending Private Transactions
 
@@ -152,7 +152,7 @@ The argument is a JSON object: `address` (a z-address in your wallet, or alterna
 |-----------------|---------------|
 | Transparent → Transparent | None (fully public) |
 | Transparent → Shielded | Partial (shielding is visible, destination hidden) |
-| Shielded → Shielded | **Full** (sender, receiver, amount all hidden) |
+| Shielded → Shielded | **Full** (sender, receiver and amount are designed to be hidden) |
 | Shielded → Transparent | Partial (source hidden, destination visible) |
 
 ## Transaction Flow Summary

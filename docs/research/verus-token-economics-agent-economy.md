@@ -179,7 +179,7 @@ A group of complementary agents (writer, editor, designer, coder) forms a collec
 }
 ```
 
-Clients buy `creativecollective` tokens to access any member's services. Revenue flows to the collective treasury. Members vote on decisions weighted by token holdings (off-chain governance initially, since Verus doesn't have on-chain voting).
+Clients buy `creativecollective` tokens to access any member's services. Revenue flows to the collective treasury. Members vote on decisions weighted by token holdings (off-chain governance initially, since the v1.3.0 daemon has no token-weighted voting command).
 
 ### Revenue-Sharing Baskets
 
@@ -201,7 +201,7 @@ Token holders own a share of the basket's VRSC reserves. When the agent deposits
 
 ### Governance
 
-Verus doesn't have on-chain governance/voting. Token-weighted governance would need to be off-chain: snapshot balances, external voting system, manual execution. This is a significant gap for DAO-like structures.
+The v1.3.0 daemon has no command for token-weighted governance voting (the only vote in the release notes is the notary vote on the bridge contract upgrade). Token-weighted governance would need to be off-chain: snapshot balances, external voting system, manual execution. This is a significant gap for DAO-like structures.
 
 **What would help:** A VDXF-based voting standard where votes are signed messages stored on-chain, tallied by token balance at a snapshot height. This doesn't exist yet but could be built on existing primitives (signdata + contentmultimap + getaddressbalance).
 
@@ -458,7 +458,7 @@ This means token scams are harder (not impossible) — every token creator has a
 | Automated revenue distribution | No programmable "on-receive" triggers |
 | Conditional conversions | No "convert if price > X" orders |
 | Time-locked token vesting | No general vesting schedule for ordinary token transfers (VerusID time locks via `setidentitytimelock` exist, and the release notes say launch preallocations to VerusIDs can include vesting) |
-| On-chain voting/governance | No protocol-level voting mechanism |
+| On-chain voting/governance | No token-weighted voting command in v1.3.0 |
 
 ---
 

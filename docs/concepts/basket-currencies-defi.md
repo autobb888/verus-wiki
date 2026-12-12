@@ -42,7 +42,7 @@ If you've used Uniswap, SushiSwap, or Curve, basket currencies will feel familia
 | Upgradability | Contract owner can change rules | Basket parameters are fixed at launch; the protocol's conversion rules change only through network-wide upgrades (v1.3.0 changed the conversion algorithm) |
 | Gas costs | High and variable | Standard transaction fees |
 | Liquidity provision | LP tokens, impermanent loss | Reserve-based, different dynamics |
-| Audit required | Yes (and still gets hacked) | No — same code secures every basket |
+| Audit required | Yes (and still gets hacked) | No separate contract to audit; the node software itself was audited for v1.3.0 (release notes) |
 
 ### The Smart Contract Risk Problem
 
@@ -69,7 +69,7 @@ MEV (Maximal Extractable Value) is one of the biggest problems in DeFi. On Ether
 
 **You lose money. The bot profits. This happens on every single Ethereum block.**
 
-Verus solves this with **simultaneous execution**: all conversions within a single block execute at the **same price**. There is no ordering advantage.
+Verus solves this with **simultaneous execution**: all conversions through one basket that are mined into the same block are solved and priced together, which is designed to remove the ordering advantage (v1.3.0 release notes).
 
 ```
 Ethereum (sequential execution):
@@ -79,13 +79,13 @@ Ethereum (sequential execution):
 
 Verus (simultaneous execution):
   Tx 1: Bot buys  ┐
-  Tx 2: You buy   ├→ ALL execute at the SAME price
+  Tx 2: You buy   ├→ ALL solved and priced together
   Tx 3: Bot sells ┘
   
-  No ordering advantage = no front-running = no MEV
+  Designed to remove the ordering advantage that front-running and MEV rely on
 ```
 
-This doesn't just reduce MEV — it eliminates the economic incentive for it entirely. There's no profit in front-running when everyone gets the same price.
+This is designed to remove the ordering advantage that MEV relies on: when conversions in a block are priced together, being first or last gives no price advantage.
 
 ---
 
@@ -214,7 +214,7 @@ Stablecoin Basket:
 └──────────────────────────────────────┘
 ```
 
-The weights determine the target composition. The AMM's pricing mechanism naturally incentivizes the reserves to stay near their target weights — if one reserve is over-represented, it becomes cheaper to buy through that reserve, attracting conversions that rebalance the basket.
+The weights determine the target composition. The AMM's pricing mechanism is designed to incentivize the reserves to stay near their target weights — if one reserve is over-represented, it becomes cheaper to buy through that reserve, attracting conversions that rebalance the basket.
 
 ---
 
@@ -290,9 +290,9 @@ The fee structure incentivizes trading volume and rewards both long-term basket 
 ## Key Takeaways
 
 1. **Protocol-level AMM** — No separate smart contract to deploy or exploit. The AMM runs in the node software, so it is protected by the same consensus as the blockchain (and changes only through network-wide upgrades).
-2. **MEV-resistant** — Simultaneous execution eliminates front-running. Everyone in a block gets the same price.
+2. **MEV-resistant** — Conversions through one basket in a block are priced together, which is designed to remove the ordering advantage that front-running relies on.
 3. **Multi-reserve** — Baskets can hold multiple currencies with custom weights, enabling index funds, stablecoins, and more.
-4. **Always liquid** — As long as reserves exist, conversions are always possible. No reliance on external liquidity providers.
+4. **Liquidity from reserves** — Conversions are made against the basket's own reserves, with no reliance on external liquidity providers (DeFi functions can be paused network-wide; see the status note above).
 5. **Fair launch** — Preconversion periods with minimum thresholds ensure currencies only launch with adequate backing.
 6. **No code required** — Creating a basket is a single `definecurrency` command, not a smart contract deployment.
 

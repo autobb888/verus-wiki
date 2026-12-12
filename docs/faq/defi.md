@@ -21,9 +21,9 @@ On Ethereum, DeFi runs in smart contracts — separate programs deployed on the 
 |---------------|-----------|
 | Smart contract (Solidity code) | Protocol consensus rules |
 | Can have bugs/exploits | Same code secures every basket |
-| Contract owner can change rules | Rules are fixed at launch |
+| Contract owner can change rules | A currency's rules are set when it is defined; protocol changes come with network upgrades |
 | High gas costs | 0.0001 VRSC per transaction |
-| Requires audit | No separate contract to audit |
+| Requires audit | No separate contract to audit (the node software itself was audited for v1.3.0, per the release notes) |
 
 This doesn't mean Verus is "better" for all use cases — you can't write arbitrary DeFi logic. But for the features it provides (AMM, token launch, conversions), the protocol-level approach eliminates entire categories of risk.
 
@@ -85,7 +85,7 @@ You can estimate the conversion first:
 verus estimateconversion '{"currency":"VRSC","convertto":"Bridge.vETH","amount":100}'
 ```
 
-The conversion fee is 0.025%, a fixed protocol constant rather than a per-currency setting. There's no slippage in the traditional sense — the price is determined by reserve ratios after all conversions in the block are applied.
+The conversion fee is 0.025%, a fixed protocol constant rather than a per-currency setting. The price is determined by reserve ratios after all conversions in the block are applied, so a large conversion moves the price; `estimateconversion` takes pending conversions, fees and slippage into account.
 
 Learn more: [How to Convert Currencies](/how-to/convert-currencies/)
 
@@ -105,7 +105,7 @@ Basket currency (with reserves):
 verus definecurrency '{"name":"MyBasket","options":33,"currencies":["VRSC","Bridge.vETH"],"initialcontributions":[1000,5],"conversions":[1,1],"initialsupply":1000}'
 ```
 
-The token exists as a first-class protocol object — it can be sent, received, converted, and traded on the marketplace immediately.
+`definecurrency` builds the definition transaction, which is broadcast with `sendrawtransaction`; the identity with the same name pays for it. Once that transaction is mined and the currency has launched, the token exists as a first-class protocol object that can be sent, received, converted, and traded on the marketplace.
 
 Learn more: [How to Launch a Token](/how-to/launch-token/) | [Tutorial: Launch Your First Token](/tutorials/launch-your-first-token/)
 
@@ -113,9 +113,9 @@ Learn more: [How to Launch a Token](/how-to/launch-token/) | [Tutorial: Launch Y
 
 ## What is the Ethereum bridge?
 
-**A trustless, decentralized bridge that connects Verus and Ethereum, allowing transfers of ETH, ERC-20 tokens, VRSC, and Verus currencies between the two networks.**
+**A decentralized bridge, secured by Verus notaries and cryptographic proofs, that connects Verus and Ethereum, allowing transfers of ETH, ERC-20 tokens, VRSC, and Verus currencies between the two networks.**
 
-The bridge uses a notarization system — Verus notaries monitor both chains and confirm cross-chain transactions. No single entity controls the bridge; it's secured by the same consensus mechanism as the rest of the protocol.
+The bridge uses a notarization system — Verus notaries monitor both chains and confirm cross-chain transactions. The bridge is designed so that no single entity controls it, and its proofs are checked by the same consensus mechanism as the rest of the protocol.
 
 What you can do:
 - Send ETH and ERC-20 tokens from Ethereum to Verus

@@ -270,7 +270,7 @@ This ensures decoding never fails — unknown data is preserved as-is. (The daem
 
 3. **Hex detection** — When passing a plain string, VdxfUniValue checks if it's valid hex. If yes, it's treated as raw bytes. If not, it's treated as UTF-8 text. In the daemon this applies to values it serializes itself, such as a bare string given as DataDescriptor `objectdata` (there, a non-hex string gives empty data). It does not apply to the elements of a `contentmultimap` array: a string that is not valid hex is skipped there.
 
-4. **Version field** — Currently always 1. Included for forward compatibility.
+4. **Version field** — 1 for strings, byte vectors and currency maps. Ratings, credentials and data descriptors write their own object version, and transfer destinations write their destination type. Included for forward compatibility.
 
 ---
 

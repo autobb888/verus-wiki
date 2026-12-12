@@ -235,7 +235,7 @@ Is it a complex nested structure?
 
 All of this must fit within Verus transaction limits:
 
-| Component | Typical Size |
+| Component | Typical Size (estimates, not measured) |
 |---|---|
 | Single hex-encoded string value | 10-200 bytes |
 | DataDescriptor (with label + MIME) | +50-200 bytes overhead |

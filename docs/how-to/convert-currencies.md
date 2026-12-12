@@ -196,7 +196,7 @@ verus sendcurrency '*' '[{
 
 The estimated output from `estimateconversion` may differ from the actual output because:
 - Other conversions in the same block affect the price
-- All conversions in a block execute at the **same final price** (MEV-resistant)
+- Conversions through one basket in the same block are solved and priced together, which is designed to remove the ordering advantage (v1.3.0 release notes)
 - Large conversions relative to reserve size cause more price impact
 
 **Tips to minimize slippage:**

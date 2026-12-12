@@ -48,7 +48,7 @@ Send from your shielded address to the recipient's shielded address:
 ./verus z_sendmany "zsYourShieldedAddress" '[{"address":"zsRecipientAddress","amount":10.0}]'
 ```
 
-This is a **fully private** transaction — sender, receiver, and amount are all hidden on the blockchain.
+This is a **fully shielded** transaction — sender, receiver, and amount are designed to be hidden on the blockchain.
 
 ### With an Encrypted Memo
 
@@ -102,7 +102,7 @@ The `txid` is in the result object (`result.txid`). `z_getoperationresult` only 
 
 ## Sending to a Transparent Address (Partial Privacy)
 
-You can send from shielded to transparent — the **source** stays hidden but the **destination** is public:
+You can send from shielded to transparent — the **source** is designed to stay hidden but the **destination** is public:
 
 ```bash
 ./verus z_sendmany "zsYourShieldedAddress" '[{"address":"RRecipientTransparentAddress","amount":10.0}]'

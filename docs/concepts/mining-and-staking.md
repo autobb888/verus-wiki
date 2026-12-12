@@ -97,7 +97,8 @@ Staking Selection (simplified):
 
   Larger UTXO → Higher probability of being selected
   
-  After staking, the UTXO is consumed → prevents monopolization
+  After staking, the stake is paid back as a new output,
+  which needs 150 confirmations before it can stake again
 ```
 
 ### Staking Requirements

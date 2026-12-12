@@ -5,7 +5,7 @@ Verus has a complete decentralized file storage system built into its identity l
 This is one of the least documented features of the protocol — this page is the first comprehensive guide to how it works.
 
 !!!success Proven at Scale
-An 18.6MB PDF was stored and retrieved with perfect byte-for-byte SHA256 verification on vrsctest — 19 chunks across 19 transactions, fully automated. The methods below are battle-tested.
+An 18.6MB PDF was stored and retrieved with perfect byte-for-byte SHA256 verification on vrsctest — 19 chunks across 19 transactions, fully automated. The methods below come from that community test. The costs, timings and sizes quoted on this page are community-reported measurements from VRSCTEST that the v1.3.0 audit did not reproduce.
 !!!
 
 ## Overview

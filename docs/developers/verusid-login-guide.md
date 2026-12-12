@@ -507,7 +507,7 @@ If your identity is a subID (like `alice.yourapp@`), you **cannot** use the pare
 # ✅ Works — the actual registered identity
 signmessage "alice@" "hello"
 
-# ❌ FAILS — "Invalid identity"  
+# ❌ FAILS with "Invalid identity" if no identity named alice.yourapp is registered
 signmessage "alice.yourapp@" "hello"
 # (unless alice.yourapp is a separately registered identity with its own keys)
 ```
@@ -535,7 +535,7 @@ Things I learned the hard way:
 ## Common Errors and Fixes
 
 ### "Invalid identity" on signmessage
-The identity doesn't exist in your wallet or you're using the wrong name format. Try `listidentities` to see what's available.
+The name does not resolve to a registered identity on the chain this daemon is connected to (wrong name, wrong chain, or an identity that is not registered). Check it with `getidentity`. A revoked identity gives "Identity is revoked and cannot sign" instead.
 
 ### Signature verification returns false but signature looks valid
 The message you're verifying against doesn't exactly match what was signed. Even a single character difference (trailing space, different newline) causes failure. Log both the signed message and the verification message and diff them.

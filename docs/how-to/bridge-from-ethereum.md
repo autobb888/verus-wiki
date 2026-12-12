@@ -55,6 +55,8 @@ Specify how much to bridge. The UI shows estimated fees and output.
 
 ### Step 7: Wait for Completion
 
+The times below are community-reported approximations as of December 2026.
+
 | Stage | Time |
 |---|---|
 | Ethereum confirmation | ~15 minutes |
@@ -147,27 +149,31 @@ verus estimateconversion '{"currency":"vETH","convertto":"VRSC","via":"Bridge.vE
 
 ## Contract Addresses
 
+> **Warning:** nothing in these tables is a deposit address. Do not send ETH or tokens to any address shown here; make bridge transfers through the bridge website. The hex values in the "Verus currency id in hex" column are Verus currency identifiers written in hex (the identifier used inside bridge calls), not Ethereum contracts. The "Ethereum address recorded by the daemon" column holds what the daemon reports in `nativecurrencyid` (as of v1.3.0, December 2026): for DAI and MKR that is the token's own ERC-20 contract; for vETH it is the bridge contract address the chain was defined with (ETH itself is not an ERC-20 token), and it may change when the bridge contracts are upgraded.
+
 ### Ethereum Mainnet
 
-| Contract | Address |
-|---|---|
-| VRSC Token | `0xBc2738BA63882891094C99E59a02141Ca1A1C36a` |
-| vETH | `0x454CB83913D688795E237837d30258d11ea7c752` |
-| Bridge.vETH | `0xE6052Dcc60573561ECef2D9A4C0FEA6d3aC5B9A2` |
-| DAI.vETH | `0x8b72F1c2D326d376aDd46698E385Cf624f0CA1dA` |
-| MKR.vETH | `0x65b5AaC6A4aa0Eb656AB6B8812184e7545b6A221` |
+| Name | Verus currency id in hex (identifier used inside bridge calls, not a token contract) | Ethereum address recorded by the daemon (`nativecurrencyid`) |
+|---|---|---|
+| VRSC Token | not applicable | `0xBc2738BA63882891094C99E59a02141Ca1A1C36a` (not verified by the v1.3.0 audit; confirm on the bridge website before use) |
+| vETH | `0x454CB83913D688795E237837d30258d11ea7c752` | `0x71518580f36feceffe0721f06ba4703218cd7f63` (bridge contract address in the chain definition; not an ERC-20 token, not a deposit address) |
+| Bridge.vETH | not applicable | `0xE6052Dcc60573561ECef2D9A4C0FEA6d3aC5B9A2` (not verified by the v1.3.0 audit; confirm on the bridge website before use) |
+| DAI.vETH | `0x8b72F1c2D326d376aDd46698E385Cf624f0CA1dA` | `0x6b175474e89094c44da98b954eedeac495271d0f` |
+| MKR.vETH | `0x65b5AaC6A4aa0Eb656AB6B8812184e7545b6A221` | `0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2` |
 
 ### Sepolia Testnet
 
-| Contract | Address |
-|---|---|
-| VRSCTEST | `0xA6ef9ea235635E328124Ff3429dB9F9E91b64e2d` |
-| vETH | `0x67460C2f56774eD27EeB8685f29f6CEC0B090B00` |
-| Bridge.vETH | `0xffEce948b8A38bBcC813411D2597f7f8485a0689` |
+| Name | Verus currency id in hex (identifier used inside bridge calls, not a token contract) | Ethereum address recorded by the daemon (`nativecurrencyid`) |
+|---|---|---|
+| VRSCTEST | `0xA6ef9ea235635E328124Ff3429dB9F9E91b64e2d` | not recorded |
+| vETH | `0x67460C2f56774eD27EeB8685f29f6CEC0B090B00` | `0xcaa98a4ec79dac8a06cb3bfdcf5351b6576d939f` (bridge contract address in the chain definition; not an ERC-20 token, not a deposit address) |
+| Bridge.vETH | `0xffEce948b8A38bBcC813411D2597f7f8485a0689` | not recorded |
 
 ---
 
 ## Fees
+
+The Ethereum gas, export fee and ETH budget figures below are community-reported approximations as of December 2026; the daemon cannot check them.
 
 | Fee Type | Amount | Notes |
 |---|---|---|

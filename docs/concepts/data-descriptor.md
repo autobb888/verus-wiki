@@ -258,8 +258,8 @@ For encrypted data:
 - **Label**: max 64 UTF-8 bytes
 - **MIME type**: max 128 UTF-8 bytes
 - **Objectdata**: limited by the size of the whole identity update. On v1.3.0 the serialized identity, including every contentmultimap entry in it, plus 128 bytes of overhead must fit in a 6000-byte script element (3073 bytes before PBaaS activation)
-- **Overhead**: ~10-20 bytes for version, flags, and length prefixes
-- A DataDescriptor with label + MIME type adds ~200 bytes of overhead vs raw data
+- **Overhead**: about 3-5 bytes for version, flags, and the data length prefix (version and flags are one byte each for small values; the length prefix is one byte below 253 bytes of data). A 20-byte vdxfkey adds 20 bytes when present
+- A label adds its length plus one byte (at most 64 characters) and a MIME type adds its length plus one byte (at most 128 characters), so label + MIME type add at most about 194 bytes, and typically a few tens of bytes, vs raw data
 
 For large data, store a hash on-chain in the DataDescriptor and keep the full data off-chain.
 
