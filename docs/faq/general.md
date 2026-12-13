@@ -25,7 +25,7 @@ Key capabilities:
 - **PBaaS**: Launch independent, interoperable blockchains
 - **Ethereum bridge**: Bridge to Ethereum, secured by Verus notaries and cryptographic proofs
 
-> **Status (as of v1.3.0, December 2026):** After an Ethereum bridge exploit on 2026-05-17, DeFi (basket conversions, liquidity pools) and the Ethereum bridge are not fully re-enabled. Verus v1.3.0, a mandatory security release published 2026-12-02, prepares for re-enabling them, and the Ethereum bridge contract upgrade has not been voted yet. See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0). Since 2026-12-04 19:00 UTC, blocks must use the new VerusHash 2.3 algorithm (VerusHash 2.2 before). **Update, 2026-12-12:** v1.3.0-1 is a further mandatory release (hardening and performance). Its release notes set activation for 2026-12-17 19:00 UTC and say nodes that have not upgraded by then will be paused by the notification oracle; see the [v1.3.0-1 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0-1).
+> **Status (as of v1.3.0, December 2026):** After an Ethereum bridge exploit on 2026-05-17, DeFi (basket conversions, liquidity pools) and the Ethereum bridge are not fully re-enabled. Verus v1.3.0, a mandatory security release published 2026-12-02, prepares for re-enabling them, and the Ethereum bridge contract upgrade has not been voted yet. See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0). Since 2026-12-04 19:00 UTC, blocks must use the new VerusHash 2.3 algorithm (VerusHash 2.2 before). **Update, 2026-12-13:** v1.3.0-1 (published 2026-12-12) is a further mandatory release. Its [release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0-1) set activation and the beginning of restoration for 2026-12-17 19:00 UTC; nodes that have not upgraded by then will be paused by the notification oracle. DeFi is expected back on 2026-12-18, possibly 2026-12-19 (community-reported, not a fixed time). See [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 Learn more: [Key Concepts](/introduction/key-concepts/) | [The Hidden Power of Verus](/introduction/the-hidden-power-of-verus/)
 
@@ -108,6 +108,35 @@ Specific uses:
 - **Mining rewards**: Earned by mining blocks with CPU
 - **Currency reserves**: Used as reserve backing in basket currencies
 - **Marketplace**: Buy and sell currencies, tokens, and identities
+
+---
+
+## What changed in Verus v1.3.0-1?
+
+**v1.3.0-1 is a mandatory update, published on 2026-12-12, ten days after v1.3.0.** The release notes describe it as hardening and performance work, and say it became mandatory because of an issue that had to be fixed before the network can be fully cleaned up and DeFi re-enabled. Nodes must run it by 2026-12-17 19:00 UTC; nodes that have not upgraded will be paused by the notification oracle.
+
+From the [release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0-1):
+
+- The daemon uses about half the memory, or less. In the source this comes from keeping block header solutions on disk instead of in memory, which is also why `-fastload` went away.
+- PBaaS transaction validation and block connection are much faster (the notes give no figures).
+- More consensus and network hardening from continued auditing.
+
+Found by comparing the v1.3.0 and v1.3.0-1 source and by running both on the same testnet node:
+
+| Area | Change |
+|------|--------|
+| Start-up | The `-fastload` flag is gone; the daemon ignores it. A new option, `-blocksolutioncache=<n>`, sets how many block header solutions read back from disk are kept in memory (default 4096) |
+| `getcurrencyconverters` | On v1.3.0 a call with `amount` and no `slippage` froze the node until it was killed. On v1.3.0-1 the same call returns at once |
+| `clearrawmempool` | A list of cache types is now read in full; v1.3.0 acted only on the first entry |
+| `fundrawtransaction` | Without a UTXO list it now funds transactions that have currency outputs or shielded value from the wallet; change too small to relay goes to the fee |
+| `sendcurrency` | New error when the fee of a cross-chain send would use more than a tenth of the converter's reserve; pay the fee with `feecurrency` instead |
+| `prunespentwallettransactions` | Keeps transactions that still hold an unspent shielded note |
+| Networking | When all inbound slots are full, an address that already holds three of them can only replace its own longest-connected peer (if at least five minutes old), not push out another address's peer. A node with no outbound peer asks its seed nodes for addresses again every two minutes |
+| Cross-chain imports | The imports in one block may process at most 2,500 reserve transfers per 10 seconds of block time (15,000 for a 60-second block) |
+| Cleanup window | Ends 2026-12-23 19:00 UTC at the latest (2026-12-18 in v1.3.0); the notification oracle can close it earlier |
+| Version numbers | `getinfo` reports `"VRSCversion": "1.3.0-1"`; `version` (2000753) and the protocol version are unchanged. `getdeprecationinfo` reports height 4881160 (4868160 before) |
+
+The command set is the same: `help` lists 200 commands in both versions. For when DeFi returns, see [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 ---
 

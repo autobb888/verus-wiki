@@ -162,7 +162,7 @@ curl -s -u $RPC_USER:$RPC_PASS http://127.0.0.1:18843 \
 
 ## Currency Conversions
 
-> **Status (as of v1.3.0, December 2026):** DeFi is switched off on the chain by the network's notification oracle. Transactions with cross-chain imports or exports, which includes currency conversions, currency launches and bridge transfers, are rejected. `estimateconversion` still answers, but an estimate does not mean a conversion would be accepted. Plain `sendcurrency` transfers of VRSC/VRSCTEST to addresses and identities are not affected.
+> **Status (as of v1.3.0, December 2026):** DeFi is switched off on the chain by the network's notification oracle. Transactions with cross-chain imports or exports, which includes currency conversions, currency launches and bridge transfers, are rejected. `estimateconversion` still answers, but an estimate does not mean a conversion would be accepted. Plain `sendcurrency` transfers of VRSC/VRSCTEST to addresses and identities are not affected. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 Verus has a built-in DEX. Convert between currencies:
 

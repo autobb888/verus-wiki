@@ -2,7 +2,7 @@
 
 > Create your own currency token using the Verus DeFi protocol.
 
-> **Status (as of v1.3.0, December 2026):** launching a currency does not work on the network right now. After the 2026-05-17 Ethereum bridge exploit, the network's notification oracle has DeFi functions temporarily disabled, and every transaction with a cross-chain import or export is rejected. On VRSCTEST on 2026-12-11, `definecurrency` still built the transaction for a plain centralized token (`options` 32, `proofprotocol` 2), but broadcasting it failed with `bad-txns-failed-precheck`. This guide describes how definitions are built; do not expect one to confirm until DeFi is re-enabled.
+> **Status (as of v1.3.0, December 2026):** launching a currency does not work on the network right now. After the 2026-05-17 Ethereum bridge exploit, the network's notification oracle has DeFi functions temporarily disabled, and every transaction with a cross-chain import or export is rejected. On VRSCTEST on 2026-12-11, `definecurrency` still built the transaction for a plain centralized token (`options` 32, `proofprotocol` 2), but broadcasting it failed with `bad-txns-failed-precheck`. This guide describes how definitions are built; do not expect one to confirm until DeFi is re-enabled. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 **Estimated time:** 15–20 minutes  
 **Cost:** ~200 VRSCTEST (testnet) or ~200 VRSC (mainnet) for currency definition  

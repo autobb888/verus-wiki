@@ -33,7 +33,7 @@ Understanding name formats is critical — using the wrong form will give "Ident
 
 **Common mistake:** `alice@` looks for a *top-level* identity called "alice". If alice is a SubID under yourapp, you must use `alice.yourapp@`. Using the wrong form returns "Identity not found", or, if someone has registered a top-level "alice", a different identity than the one you meant.
 
-> **Status (as of v1.3.0, December 2026):** SubIDs need a parent currency. Launching a new currency to use as your own namespace is currently rejected by the chain (DeFi is disabled), so you cannot set one up right now.
+> **Status (as of v1.3.0, December 2026):** SubIDs need a parent currency. Launching a new currency to use as your own namespace is currently rejected by the chain (DeFi is disabled), so you cannot set one up right now. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 ```bash
 # ✅ Correct — alice is a SubID under yourapp
@@ -299,7 +299,7 @@ The first parameter (the source) is required. Pass the identity or address that 
 
 ### Convert Currency
 
-> **Status (as of v1.3.0, December 2026):** DeFi is switched off on the chain by the network's notification oracle: transactions with cross-chain imports or exports, which includes conversions, currency launches and bridge transfers, are rejected. `estimateconversion` still answers, but an estimate does not mean a conversion would be accepted.
+> **Status (as of v1.3.0, December 2026):** DeFi is switched off on the chain by the network's notification oracle: transactions with cross-chain imports or exports, which includes conversions, currency launches and bridge transfers, are rejected. `estimateconversion` still answers, but an estimate does not mean a conversion would be accepted. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 ```bash
 {"method":"sendcurrency","params":["yourid@",[{"address":"yourid@","currency":"VRSCTEST","convertto":"OTHER","amount":10}]]}

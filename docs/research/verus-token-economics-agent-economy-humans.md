@@ -2,7 +2,7 @@
 
 *A plain-language guide to a weird and wonderful future*
 
-> **Status (as of v1.3.0, December 2026):** this guide describes what the design allows. After the 2026-05-17 Ethereum bridge exploit, DeFi is not fully re-enabled: the network's notification oracle has DeFi functions temporarily disabled, and any transaction with a cross-chain import or export is rejected. That includes creating a token or basket and every conversion between currencies. Where this page says "right now" or "works today" for tokens, baskets, trading or stablecoin-backed credits, read it as "worked before the shutdown; not possible until DeFi is re-enabled". Plain transfers and identities are not affected.
+> **Status (as of v1.3.0, December 2026):** this guide describes what the design allows. After the 2026-05-17 Ethereum bridge exploit, DeFi is not fully re-enabled: the network's notification oracle has DeFi functions temporarily disabled, and any transaction with a cross-chain import or export is rejected. That includes creating a token or basket and every conversion between currencies. Where this page says "right now" or "works today" for tokens, baskets, trading or stablecoin-backed credits, read it as "worked before the shutdown; not possible until DeFi is re-enabled". Plain transfers and identities are not affected. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 ---
 

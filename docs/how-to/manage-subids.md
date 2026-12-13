@@ -4,7 +4,7 @@ SubIDs are child identities created under a parent namespace (currency). If you 
 
 > **Prerequisites**: You must own a currency/namespace on Verus. See [Launch a Token](launch-token.md).
 
-> **Status (as of v1.3.0, December 2026):** DeFi functions are temporarily disabled on the network by its notification oracle, after the 2026-05-17 Ethereum bridge exploit. Any transaction with a cross-chain import or export is rejected, which includes defining a new currency, so you cannot currently create the parent namespace this guide starts from (a plain token definition was rejected on VRSCTEST on 2026-12-11). Registering sub-IDs under a currency that already exists was not tested.
+> **Status (as of v1.3.0, December 2026):** DeFi functions are temporarily disabled on the network by its notification oracle, after the 2026-05-17 Ethereum bridge exploit. Any transaction with a cross-chain import or export is rejected, which includes defining a new currency, so you cannot currently create the parent namespace this guide starts from (a plain token definition was rejected on VRSCTEST on 2026-12-11). Registering sub-IDs under a currency that already exists was not tested. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 ## What Are SubIDs?
 

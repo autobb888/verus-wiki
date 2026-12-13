@@ -89,13 +89,13 @@ Verus lets anyone create currencies, tokens, and liquidity pools with a single c
 
 `name` must be an existing identity (`MYTOKEN@`) that your wallet controls, and the funds for the definition are paid from that identity, not from the wallet. Use the reserve currency of the chain you are on (`VRSCTEST` on testnet).
 
-> **DeFi is disabled (as of v1.3.0, December 2026).** The network's notification oracle has switched DeFi off. A transaction that launches a currency or token, converts, or uses the bridge is rejected at broadcast (`bad-txns-failed-precheck`), so the example above builds a transaction but cannot be sent right now. Read-only calls (`getcurrency`, `listcurrencies`, `estimateconversion`) still work.
+> **DeFi is disabled (as of v1.3.0, December 2026).** The network's notification oracle has switched DeFi off. A transaction that launches a currency or token, converts, or uses the bridge is rejected at broadcast (`bad-txns-failed-precheck`), so the example above builds a transaction but cannot be sent right now. Read-only calls (`getcurrency`, `listcurrencies`, `estimateconversion`) still work. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 ### 3. DeFi Integrations
 
 Verus has a native DEX — no smart contracts needed.
 
-> **As of v1.3.0, December 2026:** DeFi is disabled on the network, so new conversions are rejected until it is re-enabled. `estimateconversion` and the other read-only queries below still work.
+> **As of v1.3.0, December 2026:** DeFi is disabled on the network, so new conversions are rejected until it is re-enabled. `estimateconversion` and the other read-only queries below still work. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 **What you can build:**
 - **Trading interfaces** — Frontends for Verus currency conversions

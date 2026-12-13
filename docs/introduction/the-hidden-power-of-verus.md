@@ -92,7 +92,7 @@ Fractional reserve basket currencies enable:
 
 This is DeFi without smart contracts — the conversion logic is in the consensus layer itself.
 
-> **Status (as of v1.3.0, December 2026):** After an Ethereum bridge exploit on 2026-05-17, DeFi (basket conversions, currency launches) and the Ethereum bridge are not fully re-enabled. Verus v1.3.0, a mandatory security release published 2026-12-02, prepares for re-enabling them, and the 20-currency limit applies to new currency definitions after the cleanup window closes. See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0).
+> **Status (as of v1.3.0, December 2026):** After an Ethereum bridge exploit on 2026-05-17, DeFi (basket conversions, currency launches) and the Ethereum bridge are not fully re-enabled. Verus v1.3.0, a mandatory security release published 2026-12-02, prepares for re-enabling them, and the 20-currency limit applies to new currency definitions after the cleanup window closes. See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0). Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 ## The Hidden Commands
 

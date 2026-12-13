@@ -150,7 +150,7 @@ def cached_lookup(name):
 
 Build a frontend for Verus's built-in DEX.
 
-> **As of v1.3.0, December 2026:** DeFi is disabled on the network, so conversions (`sendcurrency` with `convertto`) are rejected until it is re-enabled. The read-only calls in this pattern (`listcurrencies`, `getcurrency`, `estimateconversion`) still work.
+> **As of v1.3.0, December 2026:** DeFi is disabled on the network, so conversions (`sendcurrency` with `convertto`) are rejected until it is re-enabled. The read-only calls in this pattern (`listcurrencies`, `getcurrency`, `estimateconversion`) still work. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 ### Get Available Currencies
 

@@ -11,6 +11,34 @@ Common questions about decentralized finance on Verus — how it works without s
 
 ---
 
+## When will DeFi be back?
+
+**DeFi is expected back on 2026-12-18, possibly 2026-12-19.** That is the expectation passed on to this wiki from the Verus community on 2026-12-13; neither the release notes nor the source code gives a date for it. It is not a fixed time: DeFi returns when the network's notification oracle lifts its switch, after the developers have checked that the balance adjustments described below came out right.
+
+| Step | When | Where this comes from |
+|------|------|-----------------------|
+| v1.3.0 activates, the second cleanup window opens, VerusHash 2.3 starts | 2026-12-04 19:00 UTC | v1.3.0 source and release notes |
+| v1.3.0-1 published, a mandatory update | 2026-12-12 | [v1.3.0-1 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0-1) |
+| "Activation and beginning of restoration" on all chains; nodes not on v1.3.0-1 are paused | 2026-12-17 19:00 UTC | v1.3.0-1 release notes |
+| Balances and baskets affected by the exploit are adjusted (the "rebalance") | 2026-12-18 | Community-reported; not in the release notes |
+| DeFi switched back on | Expected 2026-12-18, may run into 2026-12-19 | Community-reported; the switch belongs to the notification oracle |
+| Latest time the cleanup window can stay open | 2026-12-23 19:00 UTC | v1.3.0-1 source (`src/pbaas/crosschainrpc.h`; it was 2026-12-18 in v1.3.0). The oracle can close the window earlier |
+
+**What happens during the restoration.** The source code describes the planned sequence (a comment in `src/txdb.cpp`, the same in v1.3.0 and v1.3.0-1). This is the developers' plan as written there, not something observed on chain:
+
+1. DeFi runs with restrictions inside the cleanup window: pending cross-chain transfers complete, refunds are made, and no new conversions or cross-chain sends are accepted, except those that come out of an import or are signed by an adjustment identity.
+2. Outputs that hold a currency affected by the exploit come under the control of one adjustment identity per chain (`bridgecleanupadjuster.vrsc@`, and one each for vARRR, vDEX and CHIPS).
+3. Adjustment transactions reduce the affected currency amounts, in addresses and in basket reserves, and reimburse holders of affected baskets.
+4. Each address's loss is recorded as credit toward a restitution currency, measured in vETH and tBTC.vETH.
+5. The vote on the Ethereum bridge contract upgrade runs at the same time.
+6. When the contract upgrade and all adjustment transactions are complete, the window closes, the adjustment identities are burned, and full DeFi is re-enabled.
+
+Community reports speak of a new basket and a restitution token being distributed to affected holders. The release notes name neither, and the source speaks only of a "restitution currency", so this page gives no name or amount for them.
+
+**Until the switch is lifted,** any transaction that converts, launches a currency or crosses to another chain is rejected. Launching a currency was tried on a v1.3.0-1 testnet node on 2026-12-12 and failed with `bad-txns-failed-precheck`. Plain sends, VerusID operations and marketplace offers work (all run on that node the same day).
+
+---
+
 ## How does Verus DeFi work without smart contracts?
 
 **Verus DeFi is built directly into the protocol's consensus rules. The AMM, currency conversions, and token launches are validated by every node — like how Bitcoin validates "you can't spend coins you don't have."**
@@ -27,7 +55,7 @@ On Ethereum, DeFi runs in smart contracts — separate programs deployed on the 
 
 This doesn't mean Verus is "better" for all use cases — you can't write arbitrary DeFi logic. But for the features it provides (AMM, token launch, conversions), the protocol-level approach eliminates entire categories of risk.
 
-> **Status (as of v1.3.0, December 2026):** DeFi on Verus is not fully re-enabled after the Ethereum bridge exploit of 2026-05-17. Verus v1.3.0 (published 2026-12-02) is the mandatory security release that prepares for re-enabling it; a second cleanup window started 2026-12-04 and ends 2026-12-23 19:00 UTC in v1.3.0-1 (2026-12-18 in v1.3.0), and the v1.3.0 release notes say one more release may follow before DeFi is fully re-enabled. v1.3.0-1 (published 2026-12-12) is that further mandatory release: its notes set activation for 2026-12-17 19:00 UTC and say nodes that have not upgraded by then will be paused by the notification oracle. The mechanisms described on this page are unchanged, but check the [v1.3.0](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0) and [v1.3.0-1](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0-1) release notes before relying on conversions, baskets or the bridge. On mainnet, `estimateconversion` still returns estimates for `Bridge.vETH`.
+> **Status (as of v1.3.0, December 2026):** DeFi on Verus is not fully re-enabled after the Ethereum bridge exploit of 2026-05-17. Verus v1.3.0 (published 2026-12-02) is the mandatory security release that prepares for re-enabling it; a second cleanup window started 2026-12-04 and ends 2026-12-23 19:00 UTC in v1.3.0-1 (2026-12-18 in v1.3.0), and the v1.3.0 release notes say one more release may follow before DeFi is fully re-enabled. v1.3.0-1 (published 2026-12-12) is that further mandatory release: its notes set activation and the beginning of restoration for 2026-12-17 19:00 UTC and say nodes that have not upgraded by then will be paused by the notification oracle. DeFi is expected back on 2026-12-18 or 2026-12-19 (community-reported); see [When will DeFi be back?](#when-will-defi-be-back) above. The mechanisms described on this page are unchanged, but check the [v1.3.0](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0) and [v1.3.0-1](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0-1) release notes before relying on conversions, baskets or the bridge. On mainnet, `estimateconversion` still returns estimates for `Bridge.vETH`.
 
 Learn more: [Basket Currencies and DeFi](/concepts/basket-currencies-defi/) | [Currencies and Tokens](/concepts/currencies-and-tokens/)
 
@@ -122,6 +150,6 @@ What you can do:
 - Send VRSC and Verus currencies from Verus to Ethereum
 - Use ETH and ERC-20 tokens in Verus DeFi (basket currencies)
 
-> **Status (as of v1.3.0, December 2026):** Following the Ethereum bridge exploit of 2026-05-17, the above is not fully available right now. The bridge contract upgrade has not been voted yet: v1.3.0 does not include the hash needed to vote, and an announcement or a minor release will follow. Max reserve currencies per basket is 20 in v1.3.0 (previously 10), for new currency definitions after the cleanup window closes. See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0).
+> **Status (as of v1.3.0, December 2026):** Following the Ethereum bridge exploit of 2026-05-17, the above is not fully available right now. The bridge contract upgrade has not been voted yet: v1.3.0 does not include the hash needed to vote, and an announcement or a minor release will follow. Max reserve currencies per basket is 20 in v1.3.0 (previously 10), for new currency definitions after the cleanup window closes. See the [v1.3.0 release notes](https://github.com/VerusCoin/VerusCoin/releases/tag/v1.3.0). Expected timeline: [When will DeFi be back?](#when-will-defi-be-back).
 
 Learn more: [How to Bridge from Ethereum](/how-to/bridge-from-ethereum/) | [Bridge and Cross-Chain](/concepts/bridge-and-crosschain/)

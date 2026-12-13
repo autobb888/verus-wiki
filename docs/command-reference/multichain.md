@@ -7,7 +7,7 @@ icon: terminal
 
 > **Placeholder convention:** Examples in this reference use `yourapp` as an example token/currency name, `i...` to mark a placeholder i-address (substitute the real one from `getcurrency`), and `<block-height>` for a placeholder block number. Output blocks were captured on VRSCTEST; only these project-specific values have been genericized. Sections whose **Tested On** note says "not run in the v1.3.0 audit" show output captured on an earlier release.
 
-> **Status (as of v1.3.0, December 2026):** DeFi is disabled on the chain right now. A notification-oracle switch rejects every transaction that contains a cross-chain import or export. That covers defining any currency or token (including a plain centralized token), conversions, pre-conversions, minting and burning, and sending to another chain with `exportto`. `definecurrency` still builds the transaction, but broadcasting it fails with `bad-txns-failed-precheck`. Plain transfers (`sendcurrency` of the native coin to an address or identity) and all read-only commands on this page still work. Examples for the blocked features could not be re-run against v1.3.0; they are checked against the help text and source only, and they will be re-tested when DeFi is re-enabled.
+> **Status (as of v1.3.0, December 2026):** DeFi is disabled on the chain right now. A notification-oracle switch rejects every transaction that contains a cross-chain import or export. That covers defining any currency or token (including a plain centralized token), conversions, pre-conversions, minting and burning, and sending to another chain with `exportto`. `definecurrency` still builds the transaction, but broadcasting it fails with `bad-txns-failed-precheck`. Plain transfers (`sendcurrency` of the native coin to an address or identity) and all read-only commands on this page still work. Examples for the blocked features could not be re-run against v1.3.0; they are checked against the help text and source only, and they will be re-tested when DeFi is re-enabled. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 ---
 
@@ -167,7 +167,7 @@ verus -testnet clearrawmempool '["offermap"]'
 
 Defines a new blockchain currency, either as an independent PBaaS blockchain or as a token on this blockchain. It also spends the identity the currency is named after and marks it as having an active currency.
 
-> **Status (as of v1.3.0, December 2026):** `definecurrency` only builds and signs the transaction; nothing is broadcast until you pass the returned `hex` to `sendrawtransaction`. With DeFi disabled on the chain, that broadcast is rejected (`bad-txns-failed-precheck`; the daemon log says "All DeFi functions temporarily disabled for security alert by notification oracle"). This was observed for a plain centralized token (`options` 32, `proofprotocol` 2) on VRSCTEST, so it affects every currency definition, not only baskets. The examples below are checked against the help text and source only.
+> **Status (as of v1.3.0, December 2026):** `definecurrency` only builds and signs the transaction; nothing is broadcast until you pass the returned `hex` to `sendrawtransaction`. With DeFi disabled on the chain, that broadcast is rejected (`bad-txns-failed-precheck`; the daemon log says "All DeFi functions temporarily disabled for security alert by notification oracle"). This was observed for a plain centralized token (`options` 32, `proofprotocol` 2) on VRSCTEST, so it affects every currency definition, not only baskets. The examples below are checked against the help text and source only. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 **Syntax**
 ```bash
@@ -321,7 +321,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 
 Estimates conversion from one currency to another, accounting for pending conversions, fees, and slippage.
 
-> **Status (as of v1.3.0, December 2026):** This command is read-only and still answers on both VRSCTEST and mainnet (for example for the `Bridge.vETH` basket). An estimate is not proof that conversions are being mined: with DeFi disabled on the chain, a conversion transaction (`sendcurrency` with `convertto`, `via` or `preconvert`) is rejected. See the status note at the top of this page.
+> **Status (as of v1.3.0, December 2026):** This command is read-only and still answers on both VRSCTEST and mainnet (for example for the `Bridge.vETH` basket). An estimate is not proof that conversions are being mined: with DeFi disabled on the chain, a conversion transaction (`sendcurrency` with `convertto`, `via` or `preconvert`) is rejected. See the status note at the top of this page. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 **Syntax**
 ```bash
@@ -1052,7 +1052,7 @@ curl --user rpcuser:rpcpassword --data-binary \
 
 Returns export transfers to the specified currency/chain within an optional block height range.
 
-> **Status (as of v1.3.0, December 2026):** this command is read-only and works. New cross-chain exports (including currency launches and conversions) are rejected while DeFi is disabled on the chain.
+> **Status (as of v1.3.0, December 2026):** this command is read-only and works. New cross-chain exports (including currency launches and conversions) are rejected while DeFi is disabled on the chain. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 **Syntax**
 ```bash
@@ -1438,7 +1438,7 @@ error message: Invalid chain name or chain ID
 
 Returns the launch notarization data and partial transaction proof for a currency's launch.
 
-> **Status (as of v1.3.0, December 2026):** this command only reads existing launches. No new currency can be launched while DeFi is disabled on the chain (see `definecurrency`).
+> **Status (as of v1.3.0, December 2026):** this command only reads existing launches. No new currency can be launched while DeFi is disabled on the chain (see `definecurrency`). Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 **Syntax**
 ```bash
@@ -2170,7 +2170,7 @@ error message: Cannot refund the specified chain
 
 The most versatile command in Verus — sends, converts, bridges, mints, and burns currency in a single operation.
 
-> **Status (as of v1.3.0, December 2026):** Only plain transfers work right now: `sendcurrency` of the native coin or of an existing token to an address or identity. DeFi is disabled on the chain, so any output that converts (`convertto`, `via`, `preconvert`), mints or burns (`mintnew`, `burn`), or goes to another system (`exportto`, `exportid`, `exportcurrency`) is rejected when the transaction is broadcast. The examples for those are checked against the help text and source only, and will be re-tested when DeFi is re-enabled.
+> **Status (as of v1.3.0, December 2026):** Only plain transfers work right now: `sendcurrency` of the native coin or of an existing token to an address or identity. DeFi is disabled on the chain, so any output that converts (`convertto`, `via`, `preconvert`), mints or burns (`mintnew`, `burn`), or goes to another system (`exportto`, `exportid`, `exportcurrency`) is rejected when the transaction is broadcast. The examples for those are checked against the help text and source only, and will be re-tested when DeFi is re-enabled. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 **Syntax**
 ```bash

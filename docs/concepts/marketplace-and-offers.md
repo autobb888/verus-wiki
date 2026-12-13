@@ -266,7 +266,7 @@ Verus offers **two** ways to exchange assets, each suited to different scenarios
 | Slippage | None (price is fixed) | Possible on large trades |
 | Best for | Identity trades, specific prices, large OTC | Quick swaps, small-medium amounts |
 
-> **As of v1.3.0, December 2026:** conversions are currently rejected by the network (DeFi is disabled by the notification oracle), so only the marketplace column is usable on-chain right now. Offers that involve only existing currencies and identities are not affected.
+> **As of v1.3.0, December 2026:** conversions are currently rejected by the network (DeFi is disabled by the notification oracle), so only the marketplace column is usable on-chain right now. Offers that involve only existing currencies and identities are not affected. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 In practice, users often use both: the AMM for routine currency conversions, and the marketplace for identity trading and large block trades.
 

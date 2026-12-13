@@ -2,7 +2,7 @@
 
 > Protocol-level automated market making, MEV resistance, and decentralized finance without smart contracts
 
-> **Status (as of v1.3.0, December 2026):** converting through a basket and launching a basket do not work on the network right now. After the 2026-05-17 Ethereum bridge exploit, the network's notification oracle has DeFi functions temporarily disabled, and every transaction with a cross-chain import or export is rejected. The v1.3.0 release notes say DeFi is not yet fully re-enabled. Read-only calls (`getcurrency`, `getcurrencystate`, `estimateconversion`, `getcurrencyconverters`) still answer, but an estimate is not proof that a conversion would be mined. The `sendcurrency` and `definecurrency` examples below were checked against the v1.3.0 help text and source but could not be run.
+> **Status (as of v1.3.0, December 2026):** converting through a basket and launching a basket do not work on the network right now. After the 2026-05-17 Ethereum bridge exploit, the network's notification oracle has DeFi functions temporarily disabled, and every transaction with a cross-chain import or export is rejected. The v1.3.0 release notes say DeFi is not yet fully re-enabled. Read-only calls (`getcurrency`, `getcurrencystate`, `estimateconversion`, `getcurrencyconverters`) still answer, but an estimate is not proof that a conversion would be mined. The `sendcurrency` and `definecurrency` examples below were checked against the v1.3.0 help text and source but could not be run. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 ---
 

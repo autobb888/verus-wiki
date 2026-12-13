@@ -6,7 +6,7 @@
 **Difficulty:** Beginner–Intermediate  
 **What you'll learn:** What tokens are, why you'd create one, and exactly how to launch and mint your own.
 
-> **Status (as of v1.3.0, December 2026):** DeFi functions are temporarily disabled on the network by its notification oracle, after the 2026-05-17 Ethereum bridge exploit. Any transaction with a cross-chain import or export is rejected, which includes defining a new currency. On VRSCTEST on 2026-12-11, `definecurrency` built a plain centralized token (`options` 32, `proofprotocol` 2) but broadcasting it failed with `bad-txns-failed-precheck`. Until DeFi is re-enabled you cannot get past Step 3 on testnet (mainnet was not tested); the steps below are checked against the v1.3.0 help text and source, not against a launched token.
+> **Status (as of v1.3.0, December 2026):** DeFi functions are temporarily disabled on the network by its notification oracle, after the 2026-05-17 Ethereum bridge exploit. Any transaction with a cross-chain import or export is rejected, which includes defining a new currency. On VRSCTEST on 2026-12-11, `definecurrency` built a plain centralized token (`options` 32, `proofprotocol` 2) but broadcasting it failed with `bad-txns-failed-precheck`. Until DeFi is re-enabled you cannot get past Step 3 on testnet (mainnet was not tested); the steps below are checked against the v1.3.0 help text and source, not against a launched token. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 ## What Is a Token?
 

@@ -2,7 +2,7 @@
 
 > How to create tokens, basket currencies, and entire blockchains — without writing code
 
-> **Status (as of v1.3.0, December 2026):** defining currencies and baskets, converting, minting and sending across the bridge do not work on the network right now. After the 2026-05-17 Ethereum bridge exploit, the network's notification oracle has DeFi functions temporarily disabled, and every transaction with a cross-chain import or export is rejected. On VRSCTEST on 2026-12-11, `definecurrency` still built the transaction for a plain centralized token (`options` 32, `proofprotocol` 2), but broadcasting it failed with `bad-txns-failed-precheck`. The examples below were checked against the v1.3.0 help text and source but could not be run. Do not expect a definition to confirm until DeFi is re-enabled; the v1.3.0 release notes say it is not yet fully re-enabled.
+> **Status (as of v1.3.0, December 2026):** defining currencies and baskets, converting, minting and sending across the bridge do not work on the network right now. After the 2026-05-17 Ethereum bridge exploit, the network's notification oracle has DeFi functions temporarily disabled, and every transaction with a cross-chain import or export is rejected. On VRSCTEST on 2026-12-11, `definecurrency` still built the transaction for a plain centralized token (`options` 32, `proofprotocol` 2), but broadcasting it failed with `bad-txns-failed-precheck`. The examples below were checked against the v1.3.0 help text and source but could not be run. Do not expect a definition to confirm until DeFi is re-enabled; the v1.3.0 release notes say it is not yet fully re-enabled. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 ---
 

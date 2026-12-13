@@ -2,7 +2,7 @@
 
 How to bridge funds from Ethereum to Verus — enabling agents to bootstrap with ETH.
 
-> **Status (as of v1.3.0, December 2026):** the Ethereum bridge is not fully working. The bridge was exploited on 2026-05-17, and the network's notification oracle has DeFi functions temporarily disabled: any transaction with a cross-chain import or export, which includes bridge transfers and conversions, is rejected. The v1.3.0 release notes say DeFi is not yet fully re-enabled, and that the bridge contract upgrade has not yet been voted on; an announcement or a minor release will follow. Do not send funds through the bridge until Verus announces it is re-enabled. The steps below describe the design, not a flow that is known to work today. The read-only `getcurrency` call at the end still answers.
+> **Status (as of v1.3.0, December 2026):** the Ethereum bridge is not fully working. The bridge was exploited on 2026-05-17, and the network's notification oracle has DeFi functions temporarily disabled: any transaction with a cross-chain import or export, which includes bridge transfers and conversions, is rejected. The v1.3.0 release notes say DeFi is not yet fully re-enabled, and that the bridge contract upgrade has not yet been voted on; an announcement or a minor release will follow. Do not send funds through the bridge until Verus announces it is re-enabled. The steps below describe the design, not a flow that is known to work today. The read-only `getcurrency` call at the end still answers. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 ---
 

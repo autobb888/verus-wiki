@@ -183,7 +183,7 @@ PARENT_CURRENCY = "i5w5MuNik5NtLcYmNzcvaoixooEebB6MGV"  # VRSC
 
 ### Currency and DEX
 
-> **DeFi is disabled (as of v1.3.0, December 2026).** The network's notification oracle has switched DeFi off, so on testnet any transaction that defines a currency, converts, or uses the bridge is rejected at broadcast (`bad-txns-failed-precheck`). Read-only calls such as `listcurrencies`, `getcurrency` and `estimateconversion` still work; identity registration and plain transfers are unaffected.
+> **DeFi is disabled (as of v1.3.0, December 2026).** The network's notification oracle has switched DeFi off, so on testnet any transaction that defines a currency, converts, or uses the bridge is rejected at broadcast (`bad-txns-failed-precheck`). Read-only calls such as `listcurrencies`, `getcurrency` and `estimateconversion` still work; identity registration and plain transfers are unaffected. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 ```bash
 # List currencies

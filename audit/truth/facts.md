@@ -9,13 +9,15 @@ folder. A fact with no evidence is written as **unknown**.
 
 | Fact | Value | Evidence |
 |---|---|---|
-| Current daemon release | v1.3.0-1, published 2026-12-12 (v1.3.0 was published 2026-12-02). The wiki's command pages were checked on v1.3.0; what v1.3.0-1 changes is in `audit/verus-v1.3.0-findings/v1.3.0-1/README.md` | `release-notes/veruscoin-v1.3.0.md`; GitHub release page for v1.3.0-1, read 2026-12-12; tag `v1.3.0-1` = commit `8c6b11a0` |
+| Current daemon release | v1.3.0-1, published 2026-12-12 (v1.3.0 was published 2026-12-02). The wiki's command pages were checked on v1.3.0; what v1.3.0-1 changes is in `audit/verus-v1.3.0-findings/v1.3.0-1/README.md` | `release-notes/veruscoin-v1.3.0.md`; `release-notes/veruscoin-v1.3.0-1.md`; tag `v1.3.0-1` = commit `8c6b11a0` |
 | `getinfo.VRSCversion` | `"1.3.0"` on v1.3.0; `"1.3.0-1"` on v1.3.0-1 (testnet and mainnet nodes, 2026-12-12). `version` (2000753), `protocolversion` and the subversion are the same in both | E000209, E000212, E002882; `src/version.h:39` |
 | `getinfo.version` | `2000753` | E000209 |
 | `getinfo.protocolversion` | `170010` | E000209 |
 | Network subversion | `/MagicBean:2.0.7-3/` | E000218 (`getdeprecationinfo`) |
 | Upgrade status | Mandatory. Nodes had to be on v1.3 by 2026-12-04 19:00 UTC to stay connected | `release-notes/veruscoin-v1.3.0.md` |
-| Upgrade status, v1.3.0-1 | Mandatory per its release notes: activation 2026-12-17 19:00 UTC, nodes not upgraded by then are paused by the notification oracle. That date is from the notes, not from a constant in the source | GitHub release page for v1.3.0-1, read 2026-12-12 |
+| Upgrade status, v1.3.0-1 | Mandatory per its release notes: "activation and beginning of restoration" on all chains 2026-12-17 19:00 UTC, nodes not upgraded by then are paused by the notification oracle. That date is from the notes, not from a constant in the source | `release-notes/veruscoin-v1.3.0-1.md` |
+| When DeFi returns | **Community-reported by the wiki owner on 2026-12-13, not in the release notes or the source:** the balance adjustments ("rebalance") run on 2026-12-18 and DeFi is switched back on once the core developers have checked the result; expected 2026-12-18, possibly 2026-12-19. The source allows the cleanup window to stay open until 2026-12-23 19:00 UTC and lets the oracle close it earlier (`BridgeCleanupWindowClosedKey`). The restoration sequence is a comment in `src/txdb.cpp` (lines 722-744 at v1.3.0-1), which speaks of a "restitution currency"; no source names a new basket or token | owner, 2026-12-13; `src/coins.cpp:119-125`, `src/pbaas/crosschainrpc.h:1937-1938`, `src/txdb.cpp:722-760` at tag `v1.3.0-1` |
+| Daemon memory on v1.3.0-1 | Release notes: about half or less. Seen on this host on 2026-12-13 (`docker stats`): testnet node 342 MiB, mainnet node 1.14 GiB. No measurement of v1.3.0 was taken to compare | `release-notes/veruscoin-v1.3.0-1.md`; `docker stats`, 2026-12-13 |
 | Previous releases since the wiki's v1.2.14-2 | v1.2.17-6 (2026-08-23), v1.2.18 (2026-09-17), then v1.3.0 | GitHub releases list, retrieved 2026-12-11 |
 | Verus Mobile current release | v1.1.1, published 2026-11-15 | `release-notes/verus-mobile-v1.1.1.md` |
 

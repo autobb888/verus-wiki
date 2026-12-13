@@ -2,7 +2,7 @@
 
 Quick reference for the numeric values used in `definecurrency`. See also: [definecurrency command reference](../command-reference/multichain.md#definecurrency)
 
-> **Status (as of v1.3.0, December 2026):** defining a currency does not work on the network right now. The network's notification oracle has DeFi functions temporarily disabled (after the 2026-05-17 Ethereum bridge exploit), and a plain token definition was rejected on VRSCTEST on 2026-12-11. The values below were checked against the v1.3.0 help text and source; they could not be tested by broadcasting a definition.
+> **Status (as of v1.3.0, December 2026):** defining a currency does not work on the network right now. The network's notification oracle has DeFi functions temporarily disabled (after the 2026-05-17 Ethereum bridge exploit), and a plain token definition was rejected on VRSCTEST on 2026-12-11. The values below were checked against the v1.3.0 help text and source; they could not be tested by broadcasting a definition. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 ## `options` (Bitfield)
 

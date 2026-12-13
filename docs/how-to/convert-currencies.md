@@ -2,7 +2,7 @@
 
 > Swap between currencies using the protocol-level AMM — estimate first, then execute
 
-> **Status (as of v1.3.0, December 2026):** executing conversions does not work on the network right now. The network's notification oracle has DeFi functions temporarily disabled (after the 2026-05-17 Ethereum bridge exploit), and every transaction with a cross-chain import or export, which includes conversions, is rejected. The read-only calls in this guide (`getcurrencyconverters`, `estimateconversion`, `getcurrency`) still answer on VRSCTEST, but an estimate is not proof that a conversion would be mined.
+> **Status (as of v1.3.0, December 2026):** executing conversions does not work on the network right now. The network's notification oracle has DeFi functions temporarily disabled (after the 2026-05-17 Ethereum bridge exploit), and every transaction with a cross-chain import or export, which includes conversions, is rejected. The read-only calls in this guide (`getcurrencyconverters`, `estimateconversion`, `getcurrency`) still answer on VRSCTEST, but an estimate is not proof that a conversion would be mined. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 ---
 

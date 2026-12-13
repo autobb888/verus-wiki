@@ -12,7 +12,7 @@ VerusID names must be properly qualified. The `@` suffix is always required, and
 - **`alice.yourapp@`** — SubID: "alice" under the "yourapp" namespace  
 - **`myid.VRSCTEST@`** — Fully qualified with chain suffix (equivalent to `myid@` on testnet)
 
-> **Status (as of v1.3.0, December 2026):** SubIDs need a parent currency. Launching a new currency to use as your own namespace is currently rejected by the chain (DeFi is disabled), so you cannot set one up right now.
+> **Status (as of v1.3.0, December 2026):** SubIDs need a parent currency. Launching a new currency to use as your own namespace is currently rejected by the chain (DeFi is disabled), so you cannot set one up right now. Expected timeline: [When will DeFi be back?](/faq/defi/#when-will-defi-be-back).
 
 ⚠️ **`alice@` ≠ `alice.yourapp@`** — The first looks for a top-level identity "alice" (which may not exist, or may be someone else's). The second correctly references the SubID. Always use the fully qualified name when working with SubIDs.
 
