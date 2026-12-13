@@ -76,11 +76,11 @@ Find them with: `grep -rn "December 2026" docs/`
 | 10 | 278 | definecurrency | `curl --user rpcuser:rpcpassword --data-binary '{"jsonrpc":"1.0","id":"curltest","method":"definecurrency","params":[{"name":"tokenname","options":32,"proofprotocol":2,"idregistrationfees":0.01,"idreferrallevels":0}]}' -H 'content-type: t…` | help/definecurrency.txt, facts.md |
 | 11 | 328 | estimateconversion | `verus estimateconversion '{"currency":"name","convertto":"name","amount":n}'` | help/estimateconversion.txt |
 | 23 | 730 | getcurrencyconverters | `verus getcurrencyconverters '{"convertto":"name","fromcurrency":"name","amount":n,"slippage":0.01}'` | help/getcurrencyconverters.txt |
-| 77 | 2243 | sendcurrency | `./verus -testnet sendcurrency "*" '[{ "address":"myid@", "amount":10, "currency":"VRSCTEST", "convertto":"VRSC-USD" }]'` | help/sendcurrency.txt, facts.md |
-| 78 | 2256 | sendcurrency | `./verus -testnet sendcurrency "*" '[{ "address":"myid@", "amount":100, "currency":"VRSCTEST", "convertto":"USD", "via":"VRSC-USD" }]'` | help/sendcurrency.txt, facts.md |
-| 79 | 2270 | sendcurrency | `./verus -testnet sendcurrency "*" '[{ "address":"myid@", "amount":10, "currency":"VRSCTEST", "exportto":"vETH", "feecurrency":"veth" }]'` | help/sendcurrency.txt, facts.md |
-| 80 | 2284 | sendcurrency | `./verus -testnet sendcurrency "yourapp@" '[{ "address":"myid@", "amount":10, "currency":"yourapp", "mintnew":true }]'` | help/sendcurrency.txt, facts.md, src/rpc/pbaasrpc.cpp:11716 |
-| 81 | 2297 | sendcurrency | `./verus -testnet sendcurrency "*" '[{ "address":"myid@", "amount":5, "currency":"yourapp", "burn":true }]'` | help/sendcurrency.txt, facts.md |
+| 77 | 2244 | sendcurrency | `./verus -testnet sendcurrency "*" '[{ "address":"myid@", "amount":10, "currency":"VRSCTEST", "convertto":"VRSC-USD" }]'` | help/sendcurrency.txt, facts.md |
+| 78 | 2257 | sendcurrency | `./verus -testnet sendcurrency "*" '[{ "address":"myid@", "amount":100, "currency":"VRSCTEST", "convertto":"USD", "via":"VRSC-USD" }]'` | help/sendcurrency.txt, facts.md |
+| 79 | 2271 | sendcurrency | `./verus -testnet sendcurrency "*" '[{ "address":"myid@", "amount":10, "currency":"VRSCTEST", "exportto":"vETH", "feecurrency":"veth" }]'` | help/sendcurrency.txt, facts.md |
+| 80 | 2285 | sendcurrency | `./verus -testnet sendcurrency "yourapp@" '[{ "address":"myid@", "amount":10, "currency":"yourapp", "mintnew":true }]'` | help/sendcurrency.txt, facts.md, src/rpc/pbaasrpc.cpp:11716 |
+| 81 | 2298 | sendcurrency | `./verus -testnet sendcurrency "*" '[{ "address":"myid@", "amount":5, "currency":"yourapp", "burn":true }]'` | help/sendcurrency.txt, facts.md |
 | s3 |  | definecurrency | Parameter table checked against help and src/pbaas/crosschainrpc.cpp: removed notarizationreward (never read), corrected notarizationprotocol meaning, added idimportfees, optional status of idregistrationfees/idreferrallevels, limits (20 reserves, 5% weights, endblock >= 480 blocks after start, 3 er | help/definecurrency.txt, src/pbaas/crosschainrpc.cpp:1119-1245, src/pbaas/crosschainrpc.h:537-538, facts.md |
 | s22 |  | sendcurrency | Every output field in help is on the page and none invented; fromaddress wording and "*" explained, minconf default, feeamount "-0", returntxtemplate result (feeamount, hextxwithoutz) corrected | help/sendcurrency.txt, src/rpc/pbaasrpc.cpp:11187, src/rpc/pbaasrpc.cpp:12938-12975, src/wallet/asyncrpcoperation_sendmany.cpp:104 |
 | c3 |  |  | definecurrency result: page showed top-level txid, tx, hex; real result is {tx (decoded, with tx.txid), hex} | facts.md |
@@ -206,9 +206,9 @@ Find them with: `grep -rn "December 2026" docs/`
 
 | Item | Page line | Command | What to run or check | Verified meanwhile against |
 |---|---|---|---|---|
-| 1 | 80 | sendcurrency | `verus sendcurrency '*' '[{"currency":"VRSC","convertto":"Bridge.vETH","amount":100,"address":"your_address@"}]'` | help/sendcurrency.txt, src/rpc/pbaasrpc.cpp:8051 |
-| 3 | 100 | definecurrency | `verus -chain=vrsctest definecurrency '{"name":"MyToken","options":32,"preallocations":[{"my_address@":1000000}]}'` | help/definecurrency.txt, src/pbaas/crosschainrpc.h:579 |
-| 4 | 105 | definecurrency | `verus definecurrency '{"name":"MyBasket","options":33,"currencies":["VRSC","Bridge.vETH"],"initialcontributions":[1000,5],"conversions":[1,1],"initialsupply":1000}'` | help/definecurrency.txt, src/pbaas/crosschainrpc.cpp:657, src/pbaas/crosschainrpc.cpp:868-883, E000386 |
+| 1 | 108 | sendcurrency | `verus sendcurrency '*' '[{"currency":"VRSC","convertto":"Bridge.vETH","amount":100,"address":"your_address@"}]'` | help/sendcurrency.txt, src/rpc/pbaasrpc.cpp:8051 |
+| 3 | 128 | definecurrency | `verus -chain=vrsctest definecurrency '{"name":"MyToken","options":32,"preallocations":[{"my_address@":1000000}]}'` | help/definecurrency.txt, src/pbaas/crosschainrpc.h:579 |
+| 4 | 133 | definecurrency | `verus definecurrency '{"name":"MyBasket","options":33,"currencies":["VRSC","Bridge.vETH"],"initialcontributions":[1000,5],"conversions":[1,1],"initialsupply":1000}'` | help/definecurrency.txt, src/pbaas/crosschainrpc.cpp:657, src/pbaas/crosschainrpc.cpp:868-883, E000386 |
 | c12 |  |  | Basket currencies are created with a single CLI command (definecurrency); the token exists as a first-class object that can be sent, converted and traded immediately | help/definecurrency.txt, facts.md |
 | c13 |  |  | Bridge allows transfers of ETH, ERC-20 tokens, VRSC and Verus currencies between the two networks; ETH and ERC-20 usable in baskets | E000386 |
 
