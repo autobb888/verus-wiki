@@ -42,6 +42,7 @@ Documentation for the CLI commands across 14 categories:
 ### [Concepts](concepts/identity-system.md)
 Deep dives into how Verus works:
 - [VerusID](concepts/identity-system.md) — Self-sovereign identity system
+- [DREAM App Model](concepts/dream-app-model.md) — Apps that ask the wallet, with the user approving sign-in, payments and data
 - [Currencies & Tokens](concepts/currencies-and-tokens.md) — Tokens, baskets, and on-chain DeFi
 - [Privacy & Shielded Transactions](concepts/privacy-shielded-tx.md) — Zero-knowledge privacy
 - [Basket Currencies & DeFi](concepts/basket-currencies-defi.md) — Protocol-level AMM

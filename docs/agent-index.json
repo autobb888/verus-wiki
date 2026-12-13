@@ -148,6 +148,12 @@
       "description": "Deep dives into how Verus protocol features work",
       "pages": [
         {
+          "path": "/concepts/dream-app-model/",
+          "title": "DREAM App Model",
+          "description": "Decentralized, Rights-preserving, Encrypted Application Model: apps request sign-in, payments, identity updates and encryption through the user's wallet",
+          "tags": ["dream", "app model", "verusid", "wallet", "genericrequest", "encryption"]
+        },
+        {
           "path": "/concepts/identity-system/",
           "title": "The Verus Identity System",
           "description": "Self-sovereign, on-chain, human-readable identity with revocation and recovery",
@@ -396,6 +402,12 @@
           "title": "Testnet Guide",
           "description": "Set up a Verus testnet node for safe development and testing",
           "tags": ["testnet", "development", "testing"]
+        },
+        {
+          "path": "/developers/wallet-requests-genericrequest/",
+          "title": "Wallet Requests with GenericRequest",
+          "description": "Build, sign and verify GenericRequest wallet requests for sign-in, payment, identity update and app encryption; replaces LoginConsent",
+          "tags": ["genericrequest", "dream", "login", "authentication", "verus mobile", "deeplink", "developer"]
         },
         {
           "path": "/developers/verusid-login-guide/",

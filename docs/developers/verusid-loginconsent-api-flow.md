@@ -10,6 +10,10 @@ The VerusID LoginConsent protocol provides mutual authentication between service
 
 Verus Mobile handles LoginConsent via deep links and QR codes. But Desktop GUI and CLI users don't need deep links at all. This guide shows how to implement the full LoginConsent protocol using a synchronous API-based flow that works with any wallet that has `signmessage` and `verifysignature`.
 
+!!!warning LoginConsent is the legacy flow
+The `verusid-ts-client` library now marks its LoginConsent methods `@deprecated` in favour of `GenericRequest`. Verus Mobile v1.1.1 still accepts LoginConsent requests. For new integrations see [Wallet Requests with GenericRequest](wallet-requests-genericrequest.md).
+!!!
+
 ## Overview
 
 ```

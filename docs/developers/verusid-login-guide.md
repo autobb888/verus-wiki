@@ -10,6 +10,10 @@ _How to implement passwordless authentication using VerusID signatures — from 
 
 ---
 
+!!!warning Method 2 on this page is the legacy flow
+The Verus Mobile QR method below uses the LoginConsent calls of `verusid-ts-client`. The library now marks them `@deprecated` ("Legacy VerusID login, use GenericRequest class with login objects in details array"). Verus Mobile v1.1.1 still accepts LoginConsent requests, so existing integrations keep working, but new ones should use [Wallet Requests with GenericRequest](wallet-requests-genericrequest.md). For the model behind it, see [DREAM App Model](../concepts/dream-app-model.md). Methods 1 and 3 (signing with `signmessage`) are unaffected.
+!!!
+
 ## Why This Guide Exists
 
 I spent weeks getting VerusID login working across three different methods: CLI, GUI desktop, and Verus Mobile QR scanning. There's almost no documentation on this in the wild. This is the guide I wish I had.
@@ -190,7 +194,9 @@ function LoginPage() {
 
 ---
 
-## Method 2: Verus Mobile QR Login
+## Method 2: Verus Mobile QR Login (Legacy LoginConsent)
+
+> **Legacy.** This method uses the deprecated LoginConsent calls. It still works with Verus Mobile v1.1.1. For new work use [Wallet Requests with GenericRequest](wallet-requests-genericrequest.md).
 
 This is the best UX but the hardest to implement. The user scans a QR code with Verus Mobile, approves the login, and they're authenticated. No copy-pasting.
 
@@ -227,11 +233,12 @@ This is the piece that talks to Verus Mobile. It uses the `verusid-ts-client` li
 {
   "dependencies": {
     "verusid-ts-client": "github:VerusCoin/verusid-ts-client",
-    "verus-typescript-primitives": "github:VerusCoin/verus-typescript-primitives",
-    "@bitgo/utxo-lib": "github:AYCEchain/BitGoJS"
+    "verus-typescript-primitives": "github:VerusCoin/verus-typescript-primitives"
   }
 }
 ```
+
+`verusid-ts-client` declares its own dependency on the VerusCoin fork of `@bitgo/utxo-lib` (`github.com/VerusCoin/BitGoJS`), so you do not need to add a fork of that package yourself. Older versions of this guide listed a different fork.
 
 **Install with `yarn`, not `npm`.** The GitHub dependencies have resolution issues with npm.
 
@@ -640,7 +647,8 @@ app.listen({ port: 3000 });
 ## Resources
 
 - [Verus RPC Documentation](https://wiki.verus.io/#!faq-cli/clifaq-02_verus_commands.md) — `signmessage`, `verifymessage`, `getidentity`
-- [VerusCoin/verusid-ts-client](https://github.com/VerusCoin/verusid-ts-client) — TypeScript library for VerusID Login Consent Protocol
+- [Wallet Requests with GenericRequest](wallet-requests-genericrequest.md) — the current request flow that replaces LoginConsent
+- [VerusCoin/verusid-ts-client](https://github.com/VerusCoin/verusid-ts-client) — TypeScript library for wallet requests (GenericRequest) and the legacy Login Consent Protocol
 - [VerusCoin/verus-typescript-primitives](https://github.com/VerusCoin/verus-typescript-primitives) — Core Verus types
 - [Verus Mobile](https://verus.io/wallet/verus-mobile) — Mobile wallet with QR login support
 

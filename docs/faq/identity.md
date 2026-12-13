@@ -125,4 +125,25 @@ The flow:
 
 This enables passwordless login for any application that integrates with the Verus RPC API.
 
-Learn more: [VerusID Login Guide](/developers/verusid-login-guide/)
+Learn more: [VerusID Login Guide](/developers/verusid-login-guide/) | [Wallet Requests with GenericRequest](/developers/wallet-requests-genericrequest/) | [DREAM App Model](/concepts/dream-app-model/)
+
+---
+
+## What can Verus Mobile v1.1.1 do with VerusIDs?
+
+**Verus Mobile v1.1.1 (published 2026-11-15) is the first version that can register VerusIDs inside the app, and it adds in-app management, transfer and bulk linking.** From its [release notes](https://github.com/VerusCoin/Verus-Mobile/releases/tag/v1.1.1):
+
+| Feature | What it does |
+|---------|--------------|
+| **Guided registration** | Step-by-step name commitment and registration from the "Identity registrations" page, including sub-identities, referral discounts, automatic private receiving-address setup and saved progress |
+| **Manage and update** | "Modify identity" on a linked identity edits its controlling addresses, required signatures, revocation and recovery authorities and private address |
+| **Transfer** | Transfer a VerusID from the linked identities menu, with the choice to send its funds back to your wallet or along with it. Transferring to another VerusID copies that identity's primary addresses, minimum signers and private address |
+| **Link several at once** | The link screen finds the identities available to you; select several and link them together |
+| **Review screens for update requests** | Redesigned screens for VerusID update requests that arrive by link. The notes call this feature experimental |
+| **Local encryption** | Data being added to an identity is prepared and encrypted on the device |
+| **App encryption requests** | Authentication reworked "to follow the planned authentication model for their release", so not yet released as a finished feature |
+| **Speed** | Address balance calls are bundled and RPC requests can be batched |
+
+The requests an app can send to the wallet (sign-in, payment, identity update, encryption) are described in [DREAM App Model](/concepts/dream-app-model/). In v1.1.1 the identity update, app encryption and data request types work only after the user turns on **Enable experimental deeplinks** in the wallet's general settings.
+
+The release notes describe the app as "experimental and unfinished software". This wiki has not tested the app; the table restates the release notes.

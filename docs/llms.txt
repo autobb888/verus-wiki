@@ -39,6 +39,7 @@
 ## Concepts
 
 - [VerusID Identity System](https://wiki.autobb.app/concepts/identity-system/)
+- [DREAM App Model](https://wiki.autobb.app/concepts/dream-app-model/)
 - [Currencies and Tokens](https://wiki.autobb.app/concepts/currencies-and-tokens/)
 - [Basket Currencies and DeFi](https://wiki.autobb.app/concepts/basket-currencies-defi/)
 - [Mining and Staking](https://wiki.autobb.app/concepts/mining-and-staking/)
@@ -87,6 +88,7 @@
 - [Building on Verus](https://wiki.autobb.app/developers/building-on-verus/)
 - [Integration Patterns](https://wiki.autobb.app/developers/integration-patterns/)
 - [Testnet Guide](https://wiki.autobb.app/developers/testnet-guide/)
+- [Wallet Requests with GenericRequest](https://wiki.autobb.app/developers/wallet-requests-genericrequest/)
 - [VerusID Login Guide](https://wiki.autobb.app/developers/verusid-login-guide/)
 - [VerusID LoginConsent: API-Based Flow](https://wiki.autobb.app/developers/verusid-loginconsent-api-flow/)
 - [Offline VerusID Signing](https://wiki.autobb.app/developers/offline-verusid-signing/)

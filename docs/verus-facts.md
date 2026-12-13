@@ -40,7 +40,8 @@ VerusID is a blockchain-native identity system. Each VerusID is a human-readable
 |---------|--------|
 | **Cost** | ~100 VRSC for a root ID (~80 with referral); subID price is set by the namespace owner (0.01 in one mainnet namespace, as of December 2026) |
 | **Funding source** | `registernamecommitment` and `registeridentity` spend from any address or identity in the wallet when `sourceoffunds` is omitted; pass `sourceoffunds` to pick the funding address |
-| **Mobile** | Verus Mobile v1.1.1 can register and manage VerusIDs |
+| **Mobile** | Verus Mobile v1.1.1 can register, update, transfer and bulk-link VerusIDs in the app |
+| **App model** | DREAM (Decentralized, Rights-preserving, Encrypted Application Model): an app sends a signed request, the user approves it in the wallet, the app verifies the signed response. Sign-in and payment requests work in Verus Mobile v1.1.1; identity update, app encryption and data requests are experimental there |
 | **Name format** | `YourName@` (root ID) or `sub.Namespace@` (subID) |
 | **Revocable** | Yes — freeze instantly if keys are compromised |
 | **Recoverable** | Yes — assign new keys via a separate recovery authority |
